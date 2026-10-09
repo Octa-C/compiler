@@ -131,16 +131,16 @@ namespace octac::parser {
         return peek().type == type;
     }
 
-    void Parser::shift(ParseNode &parent) {
+    void Parser::consume(ParseNode &parent) {
         parent.children.emplace_back(peek());
         skip();
     }
 
-    void Parser::expect(TokenType type, ParseNode &parent) {
+    void Parser::match(TokenType type, ParseNode &parent) {
         if (!check(type)) {
             fail(lexer::tokenTypeDescription(type));
         }
-        shift(parent);
+        consume(parent);
     }
 
     void Parser::reportExpected(const std::string &what) {
@@ -206,20 +206,20 @@ namespace octac::parser {
     }
 
     void Parser::function(ParseNode &parent) {
-        expect(TokenType::Function, parent);
-        expect(TokenType::Identifier, parent);
-        expect(TokenType::LParen, parent);
+        match(TokenType::Function, parent);
+        match(TokenType::Identifier, parent);
+        match(TokenType::LParen, parent);
         parent.children.push_back(params());
-        expect(TokenType::RParen, parent);
-        expect(TokenType::Arrow, parent);
+        match(TokenType::RParen, parent);
+        match(TokenType::Arrow, parent);
         parent.children.push_back(type());
         bracedStmts(parent);
     }
 
     void Parser::bracedStmts(ParseNode &parent) {
-        expect(TokenType::LBrace, parent);
+        match(TokenType::LBrace, parent);
         parent.children.push_back(stmts());
-        expect(TokenType::RBrace, parent);
+        match(TokenType::RBrace, parent);
     }
 
     ParseNode Parser::program() {
@@ -261,7 +261,7 @@ namespace octac::parser {
     ParseNode Parser::paramList() {
         ParseNode node(NonTerminal::ParamList);
         node.children.push_back(type());
-        expect(TokenType::Identifier, node);
+        match(TokenType::Identifier, node);
         node.children.push_back(paramListP());
         return node;
     }
@@ -269,9 +269,9 @@ namespace octac::parser {
     ParseNode Parser::paramListP() {
         ParseNode node(NonTerminal::ParamListP);
         if (check(TokenType::Comma)) {
-            shift(node);
+            consume(node);
             node.children.push_back(type());
-            expect(TokenType::Identifier, node);
+            match(TokenType::Identifier, node);
             node.children.push_back(paramListP());
         }
         return node;
@@ -281,17 +281,17 @@ namespace octac::parser {
         ParseNode node(NonTerminal::Type);
         switch (peek().type) {
         case TokenType::Scalar:
-        case TokenType::String: shift(node); break;
+        case TokenType::String: consume(node); break;
         case TokenType::Vector:
-            shift(node);
-            expect(TokenType::Less, node);
-            expect(TokenType::Scalar, node);
+            consume(node);
+            match(TokenType::Less, node);
+            match(TokenType::Scalar, node);
             node.children.push_back(typeP());
             break;
         case TokenType::Matrix:
-            shift(node);
-            expect(TokenType::Less, node);
-            expect(TokenType::Scalar, node);
+            consume(node);
+            match(TokenType::Less, node);
+            match(TokenType::Scalar, node);
             node.children.push_back(typeP2());
             break;
         default: fail("a type");
@@ -302,11 +302,11 @@ namespace octac::parser {
     ParseNode Parser::typeP() {
         ParseNode node(NonTerminal::TypeP);
         switch (peek().type) {
-        case TokenType::Greater: shift(node); break;
+        case TokenType::Greater: consume(node); break;
         case TokenType::Comma:
-            shift(node);
-            expect(TokenType::Int, node);
-            expect(TokenType::Greater, node);
+            consume(node);
+            match(TokenType::Int, node);
+            match(TokenType::Greater, node);
             break;
         default: fail("'>' or ','");
         }
@@ -316,13 +316,13 @@ namespace octac::parser {
     ParseNode Parser::typeP2() {
         ParseNode node(NonTerminal::TypeP2);
         switch (peek().type) {
-        case TokenType::Greater: shift(node); break;
+        case TokenType::Greater: consume(node); break;
         case TokenType::Comma:
-            shift(node);
-            expect(TokenType::Int, node);
-            expect(TokenType::Comma, node);
-            expect(TokenType::Int, node);
-            expect(TokenType::Greater, node);
+            consume(node);
+            match(TokenType::Int, node);
+            match(TokenType::Comma, node);
+            match(TokenType::Int, node);
+            match(TokenType::Greater, node);
             break;
         default: fail("'>' or ','");
         }
@@ -361,65 +361,65 @@ namespace octac::parser {
         case TokenType::Vector:
         case TokenType::Matrix:
             node.children.push_back(type());
-            expect(TokenType::Identifier, node);
-            expect(TokenType::Assignment, node);
+            match(TokenType::Identifier, node);
+            match(TokenType::Assignment, node);
             node.children.push_back(expr());
-            expect(TokenType::Semicolon, node);
+            match(TokenType::Semicolon, node);
             break;
         case TokenType::Identifier:
-            shift(node);
+            consume(node);
             node.children.push_back(stmtP());
             break;
         case TokenType::If:
-            shift(node);
-            expect(TokenType::LParen, node);
+            consume(node);
+            match(TokenType::LParen, node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
+            match(TokenType::RParen, node);
             bracedStmts(node);
             node.children.push_back(elseIfs());
             node.children.push_back(stmtP2());
             break;
         case TokenType::For:
-            shift(node);
-            expect(TokenType::LParen, node);
+            consume(node);
+            match(TokenType::LParen, node);
             node.children.push_back(type());
-            expect(TokenType::Identifier, node);
+            match(TokenType::Identifier, node);
             node.children.push_back(stmtP3());
             break;
         case TokenType::Until:
-            shift(node);
-            expect(TokenType::LParen, node);
+            consume(node);
+            match(TokenType::LParen, node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
+            match(TokenType::RParen, node);
             bracedStmts(node);
             break;
         case TokenType::Do:
-            shift(node);
+            consume(node);
             bracedStmts(node);
-            expect(TokenType::Until, node);
-            expect(TokenType::LParen, node);
+            match(TokenType::Until, node);
+            match(TokenType::LParen, node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
-            expect(TokenType::Semicolon, node);
+            match(TokenType::RParen, node);
+            match(TokenType::Semicolon, node);
             break;
         case TokenType::CaseOf:
-            shift(node);
-            expect(TokenType::LParen, node);
+            consume(node);
+            match(TokenType::LParen, node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
-            expect(TokenType::LBrace, node);
+            match(TokenType::RParen, node);
+            match(TokenType::LBrace, node);
             node.children.push_back(cases());
             node.children.push_back(stmtP4());
             break;
         case TokenType::Return:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::Semicolon, node);
+            match(TokenType::Semicolon, node);
             break;
         case TokenType::Break:
         case TokenType::Continue:
-            shift(node);
-            expect(TokenType::Semicolon, node);
+            consume(node);
+            match(TokenType::Semicolon, node);
             break;
         default: fail("a statement");
         }
@@ -430,21 +430,21 @@ namespace octac::parser {
         ParseNode node(NonTerminal::StmtP);
         switch (peek().type) {
         case TokenType::Assignment:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::Semicolon, node);
+            match(TokenType::Semicolon, node);
             break;
         case TokenType::LBracket:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::RBracket, node);
+            match(TokenType::RBracket, node);
             node.children.push_back(stmtP5());
             break;
         case TokenType::LParen:
-            shift(node);
+            consume(node);
             node.children.push_back(args());
-            expect(TokenType::RParen, node);
-            expect(TokenType::Semicolon, node);
+            match(TokenType::RParen, node);
+            match(TokenType::Semicolon, node);
             break;
         default: fail("'(', '[' or an assignment operator");
         }
@@ -454,7 +454,7 @@ namespace octac::parser {
     ParseNode Parser::stmtP2() {
         ParseNode node(NonTerminal::StmtP2);
         if (check(TokenType::Else)) {
-            shift(node);
+            consume(node);
             bracedStmts(node);
         }
         return node;
@@ -464,17 +464,17 @@ namespace octac::parser {
         ParseNode node(NonTerminal::StmtP3);
         switch (peek().type) {
         case TokenType::Assignment:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::Ellipsis, node);
+            match(TokenType::Ellipsis, node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
+            match(TokenType::RParen, node);
             bracedStmts(node);
             break;
         case TokenType::In:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
+            match(TokenType::RParen, node);
             bracedStmts(node);
             break;
         default: fail("an assignment operator or 'in'");
@@ -485,12 +485,12 @@ namespace octac::parser {
     ParseNode Parser::stmtP4() {
         ParseNode node(NonTerminal::StmtP4);
         switch (peek().type) {
-        case TokenType::RBrace: shift(node); break;
+        case TokenType::RBrace: consume(node); break;
         case TokenType::Default:
-            shift(node);
-            expect(TokenType::Colon, node);
+            consume(node);
+            match(TokenType::Colon, node);
             node.children.push_back(stmts());
-            expect(TokenType::RBrace, node);
+            match(TokenType::RBrace, node);
             break;
         default: fail("'default' or '}'");
         }
@@ -501,17 +501,17 @@ namespace octac::parser {
         ParseNode node(NonTerminal::StmtP5);
         switch (peek().type) {
         case TokenType::Assignment:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::Semicolon, node);
+            match(TokenType::Semicolon, node);
             break;
         case TokenType::LBracket:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::RBracket, node);
-            expect(TokenType::Assignment, node);
+            match(TokenType::RBracket, node);
+            match(TokenType::Assignment, node);
             node.children.push_back(expr());
-            expect(TokenType::Semicolon, node);
+            match(TokenType::Semicolon, node);
             break;
         default: fail("an assignment operator or '['");
         }
@@ -527,10 +527,10 @@ namespace octac::parser {
     ParseNode Parser::elseIfsP() {
         ParseNode node(NonTerminal::ElseIfsP);
         if (check(TokenType::ElseIf)) {
-            shift(node);
-            expect(TokenType::LParen, node);
+            consume(node);
+            match(TokenType::LParen, node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
+            match(TokenType::RParen, node);
             bracedStmts(node);
             node.children.push_back(elseIfsP());
         }
@@ -546,9 +546,9 @@ namespace octac::parser {
     ParseNode Parser::casesP() {
         ParseNode node(NonTerminal::CasesP);
         if (check(TokenType::Case)) {
-            shift(node);
+            consume(node);
             node.children.push_back(caseVal());
-            expect(TokenType::Colon, node);
+            match(TokenType::Colon, node);
             node.children.push_back(stmts());
             node.children.push_back(casesP());
         }
@@ -561,9 +561,9 @@ namespace octac::parser {
         case TokenType::Int:
         case TokenType::Float:
         case TokenType::StringLit:
-        case TokenType::BoolLit:   shift(node); break;
+        case TokenType::BoolLit:   consume(node); break;
         case TokenType::PlusMinus:
-            shift(node);
+            consume(node);
             node.children.push_back(caseValP());
             break;
         default: fail("a case value");
@@ -574,7 +574,7 @@ namespace octac::parser {
     ParseNode Parser::caseValP() {
         ParseNode node(NonTerminal::CaseValP);
         if (check(TokenType::Int) || check(TokenType::Float)) {
-            shift(node);
+            consume(node);
         } else {
             fail("an integer or float literal");
         }
@@ -591,7 +591,7 @@ namespace octac::parser {
     ParseNode Parser::exprP() {
         ParseNode node(NonTerminal::ExprP);
         if (check(TokenType::Or)) {
-            shift(node);
+            consume(node);
             node.children.push_back(andExpr());
             node.children.push_back(exprP());
         }
@@ -608,7 +608,7 @@ namespace octac::parser {
     ParseNode Parser::andExprP() {
         ParseNode node(NonTerminal::AndExprP);
         if (check(TokenType::And)) {
-            shift(node);
+            consume(node);
             node.children.push_back(notExpr());
             node.children.push_back(andExprP());
         }
@@ -618,7 +618,7 @@ namespace octac::parser {
     ParseNode Parser::notExpr() {
         ParseNode node(NonTerminal::NotExpr);
         if (check(TokenType::Not)) {
-            shift(node);
+            consume(node);
             node.children.push_back(notExpr());
         } else {
             node.children.push_back(comp());
@@ -640,11 +640,11 @@ namespace octac::parser {
         case TokenType::Greater:
         case TokenType::LessEq:
         case TokenType::GreaterEq:
-            shift(node);
+            consume(node);
             node.children.push_back(sum());
             break;
         case TokenType::Is:
-            shift(node);
+            consume(node);
             node.children.push_back(compP2());
             break;
         default: break;
@@ -655,7 +655,7 @@ namespace octac::parser {
     ParseNode Parser::compP2() {
         ParseNode node(NonTerminal::CompP2);
         if (check(TokenType::Not)) {
-            shift(node);
+            consume(node);
         }
         node.children.push_back(sum());
         return node;
@@ -671,7 +671,7 @@ namespace octac::parser {
     ParseNode Parser::sumP() {
         ParseNode node(NonTerminal::SumP);
         if (check(TokenType::PlusMinus)) {
-            shift(node);
+            consume(node);
             node.children.push_back(product());
             node.children.push_back(sumP());
         }
@@ -691,7 +691,7 @@ namespace octac::parser {
         case TokenType::StarSlashMod:
         case TokenType::DotStar:
         case TokenType::DotSlash:
-            shift(node);
+            consume(node);
             node.children.push_back(operand());
             node.children.push_back(productP());
             break;
@@ -703,7 +703,7 @@ namespace octac::parser {
     ParseNode Parser::operand() {
         ParseNode node(NonTerminal::Operand);
         if (check(TokenType::PlusMinus)) {
-            shift(node);
+            consume(node);
             node.children.push_back(operand());
         } else {
             node.children.push_back(indexedData());
@@ -722,13 +722,13 @@ namespace octac::parser {
         ParseNode node(NonTerminal::IndexedDataP);
         switch (peek().type) {
         case TokenType::Transpose:
-            shift(node);
+            consume(node);
             node.children.push_back(indexedDataP());
             break;
         case TokenType::LBracket:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::RBracket, node);
+            match(TokenType::RBracket, node);
             node.children.push_back(indexedDataP());
             break;
         default: break;
@@ -740,22 +740,22 @@ namespace octac::parser {
         ParseNode node(NonTerminal::Data);
         switch (peek().type) {
         case TokenType::Identifier:
-            shift(node);
+            consume(node);
             node.children.push_back(dataP());
             break;
         case TokenType::Int:
         case TokenType::Float:
         case TokenType::StringLit:
-        case TokenType::BoolLit:   shift(node); break;
+        case TokenType::BoolLit:   consume(node); break;
         case TokenType::LParen:
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
-            expect(TokenType::RParen, node);
+            match(TokenType::RParen, node);
             break;
         case TokenType::LBracket:
-            shift(node);
+            consume(node);
             node.children.push_back(args());
-            expect(TokenType::RBracket, node);
+            match(TokenType::RBracket, node);
             break;
         default: fail("an expression");
         }
@@ -765,9 +765,9 @@ namespace octac::parser {
     ParseNode Parser::dataP() {
         ParseNode node(NonTerminal::DataP);
         if (check(TokenType::LParen)) {
-            shift(node);
+            consume(node);
             node.children.push_back(args());
-            expect(TokenType::RParen, node);
+            match(TokenType::RParen, node);
         }
         return node;
     }
@@ -790,7 +790,7 @@ namespace octac::parser {
     ParseNode Parser::argListP() {
         ParseNode node(NonTerminal::ArgListP);
         if (check(TokenType::Comma)) {
-            shift(node);
+            consume(node);
             node.children.push_back(expr());
             node.children.push_back(argListP());
         }

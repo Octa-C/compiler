@@ -109,10 +109,10 @@ lookahead picks every production.
 2. **Lookahead.** A function looks at the next token with `peek` and `check`, and
    chooses the production from it. An empty production is taken when the next token
    is not the start of the non-empty one.
-3. **Matching terminals.** `expect` consumes a token of the required type and adds
-   it to the node as a leaf. `shift` does the same for the token already known to
+3. **Matching terminals.** `match` consumes a token of the required type and adds
+   it to the node as a leaf. `consume` does the same for the token already known to
    be there.
-4. **Errors and recovery.** `expect` and the failing branches of a function throw
+4. **Errors and recovery.** `match` and the failing branches of a function throw
    `SyntaxError` after reporting. `stmtsP` catches it and skips the rest of the
    statement, and `program` and `programP` catch it and skip to the next function.
    Brace depth is tracked, so skipping a broken statement leaves the enclosing

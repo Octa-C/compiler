@@ -74,7 +74,7 @@ namespace octac::parser {
          *
          * @param parent The node that receives the leaf.
          */
-        void shift(ParseNode &parent);
+        void consume(ParseNode &parent);
 
         /**
          * @brief Consumes a token of a given type, or reports a syntax error.
@@ -83,7 +83,7 @@ namespace octac::parser {
          * @param parent The node that receives the leaf.
          * @throws SyntaxError If the next token has another type.
          */
-        void expect(lexer::TokenType type, ParseNode &parent);
+        void match(lexer::TokenType type, ParseNode &parent);
 
         /**
          * @brief Reports that the next token is not what the grammar allows.
