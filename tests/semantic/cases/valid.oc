@@ -85,6 +85,76 @@ function arrays() -> i32 {
     return cell;
 }
 
+// control: every kind of loop, break and continue, caseof on numbers and strings
+function control(vector<i32, 3> v) -> i32 {
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    i32 total = 0;
+    for (i32 i = 0 ... 10) {
+        if (i > 5) {
+            break;
+        } elseif (i is 2) {
+            continue;
+        } else {
+            total += i;
+        }
+    }
+    for (i64 x in v) {
+        total += 1;
+    }
+    for (vector<i32, 3> row in m) {
+        total += row[0];
+    }
+    until (total > 100) {
+        total *= 2;
+    }
+    do {
+        total -= 1;
+        caseof (total) {
+            case 1:
+                break;
+            case -1:
+                continue;
+        }
+    } until (total < 0);
+    string name = "b";
+    caseof (name) {
+        case "a":
+            total = 1;
+        case "b":
+            total = 2;
+        default:
+            total = 3;
+    }
+    f64 r = 0.5;
+    caseof (r) {
+        case 1:
+            total = 4;
+        case 2.5:
+            total = 5;
+    }
+    return total;
+}
+
+// reachability: every path returns, so there is no missing-return warning
+function sign(f64 x) -> i32 {
+    if (x < 0.0) {
+        return -1;
+    } elseif (x is 0.0) {
+        return 0;
+    } else {
+        return 1;
+    }
+}
+
+function grade(i32 n) -> string {
+    caseof (n) {
+        case 1:
+            return "one";
+        default:
+            return "many";
+    }
+}
+
 function main() -> i32 {
     return 0;
 }

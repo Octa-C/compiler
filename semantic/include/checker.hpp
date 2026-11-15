@@ -13,6 +13,18 @@
 namespace octac::semantic {
 
     /**
+     * @brief The ways control can leave a statement, as a set of bits.
+     *
+     * A statement can fall through to the next one (Next), return from the function (Returns),
+     * leave the loop or caseof around it (Breaks), or go to the next iteration (Continues).
+     */
+    using Outcomes = unsigned;
+    inline constexpr Outcomes Next = 1U;       ///< control goes on to the next statement
+    inline constexpr Outcomes Returns = 2U;    ///< a return leaves the function
+    inline constexpr Outcomes Breaks = 4U;     ///< a break leaves the loop or caseof
+    inline constexpr Outcomes Continues = 8U;  ///< a continue goes to the next iteration
+
+    /**
      * @brief The semantic analyzer: a second pass over the parse tree.
      *
      * There is one private function per nonterminal it needs, in the same order as the parser.
@@ -42,6 +54,8 @@ namespace octac::semantic {
         SymbolTable symbols;                  ///< the names visible at the current node
         std::string current;                  ///< the name of the function being checked
         Type returnType;                      ///< the return type of the function being checked
+        int loops = 0;                        ///< how many loops enclose the current statement
+        int caseofs = 0;                      ///< how many caseofs enclose the current statement
 
         /**
          * @brief Reports an error and underlines the token where it is.
@@ -138,25 +152,38 @@ namespace octac::semantic {
                     const Type &value);
 
         /**
+         * @brief Checks that the condition of an `if`, `elseif` or `until` is a bool.
+         *
+         * @param type The type of the condition.
+         * @param keyword The keyword before the condition, where an error is reported.
+         */
+        void condition(const Type &type, const lexer::Token &keyword);
+
+        /**
          * @brief Checks a braced block in a new scope.
          *
          * @param node The Stmts node between the braces.
+         * @return How control can leave the block.
          */
-        void block(const parser::ParseNode &node);
+        Outcomes block(const parser::ParseNode &node);
 
         /**
          * @brief Checks a statement list in the current scope.
          *
+         * Warns once at the first statement that control cannot reach.
+         *
          * @param node A Stmts node.
+         * @return How control can leave the list. An empty list gives Next.
          */
-        void stmts(const parser::ParseNode &node);
+        Outcomes stmts(const parser::ParseNode &node);
 
         /**
          * @brief Checks one statement.
          *
          * @param node A Stmt node.
+         * @return How control can leave the statement.
          */
-        void stmt(const parser::ParseNode &node);
+        Outcomes stmt(const parser::ParseNode &node);
 
         /**
          * @brief Checks the rest of a statement that starts with an identifier.
@@ -170,27 +197,37 @@ namespace octac::semantic {
          * @brief Checks the header and body of a `for` loop.
          *
          * The bounds are checked before the loop variable is declared. The loop variable and the
-         * body share one scope.
+         * body share one scope. A counting loop needs an integer variable and `=`, and a loop
+         * with `in` goes over the elements of a vector or the rows of a matrix.
          *
          * @param declared The type of the loop variable.
          * @param name The loop variable.
          * @param node The StmtP3 node after it.
+         * @return How control can leave the loop.
          */
-        void forLoop(const Type &declared, const lexer::Token &name, const parser::ParseNode &node);
+        Outcomes forLoop(const Type &declared, const lexer::Token &name,
+                         const parser::ParseNode &node);
 
         /**
          * @brief Checks the `elseif` branches of an `if`.
          *
          * @param node An ElseIfs node.
+         * @return How control can leave the branches. No branch gives the empty set.
          */
-        void elseIfs(const parser::ParseNode &node);
+        Outcomes elseIfs(const parser::ParseNode &node);
 
         /**
          * @brief Checks the `case` arms of a `caseof`.
          *
+         * Each label must be comparable with the value being matched, and no value may appear
+         * twice: labels are compared by value after conversion to the type of the subject, so
+         * 1 and 1.0 are the same label when the subject is a float.
+         *
          * @param node A Cases node.
+         * @param subject The type of the value being matched.
+         * @return How control can leave the arms. A break that leaves an arm gives Next.
          */
-        void cases(const parser::ParseNode &node);
+        Outcomes cases(const parser::ParseNode &node, const Type &subject);
 
         /**
          * @brief Checks an `or` expression.

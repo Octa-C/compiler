@@ -128,6 +128,91 @@ function arrays() -> i32 {
     return 0;
 }
 
+// control flow
+function control() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    i32 n = 1;
+    i16 s = 1;
+    f64 r = 0.5;
+    if (n) {
+        n = 2;
+    } elseif (v) {
+        n = 3;
+    }
+    until ("x") {
+        n = 4;
+    }
+    do {
+        n = 5;
+    } until (n + 1);
+    for (bool b = 0 ... 3) {
+        n = 6;
+    }
+    for (f64 x = 0 ... 3) {
+        n = 6;
+    }
+    for (i32 i = r ... 3) {
+        n = 7;
+    }
+    for (i32 j += 0 ... 3) {
+        n = 7;
+    }
+    for (i32 x in n) {
+        n = 8;
+    }
+    for (bool y in v) {
+        n = 9;
+    }
+    for (i16 z in [1, 40000]) {
+        n = 9;
+    }
+    caseof (v) {
+        case 1:
+            n = 10;
+    }
+    caseof (n) {
+        case 1:
+            n = 11;
+        case "one":
+            n = 12;
+        case 1:
+            n = 13;
+        case 1.5:
+            n = 14;
+    }
+    caseof (r) {
+        case 1:
+            n = 15;
+        case 1.0:
+            n = 16;
+    }
+    caseof (s) {
+        case 40000:
+            n = 17;
+    }
+    break;
+    continue;
+    caseof (n) {
+        case 2:
+            continue;
+    }
+    return 0;
+}
+
+// reachability
+function unreachable(i32 n) -> i32 {
+    until (n > 10) {
+        n += 1;
+        break;
+        n = 0;
+    }
+    do {
+        return 0;
+    } until (n > 0);
+    n = 2;
+    return n;
+}
+
 function main() -> i32 {
     return 0;
 }

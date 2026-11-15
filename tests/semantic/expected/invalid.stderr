@@ -199,3 +199,75 @@ invalid.oc:126:20: warning: implicit conversion from 'vector<i32, 3>' to 'vector
 invalid.oc:127:20: warning: constant -40000 does not fit in 'i16' in initialization of 'negated'
  127 |     vector<i16, 2> negated = -[40000, 1];
      |                    ^~~~~~~
+invalid.oc:137:5: error: condition must be 'bool', got 'i32'
+ 137 |     if (n) {
+     |     ^~
+invalid.oc:139:7: error: condition must be 'bool', got 'vector<i32, 3>'
+ 139 |     } elseif (v) {
+     |       ^~~~~~
+invalid.oc:142:5: error: condition must be 'bool', got 'string'
+ 142 |     until ("x") {
+     |     ^~~~~
+invalid.oc:147:7: error: condition must be 'bool', got 'i32'
+ 147 |     } until (n + 1);
+     |       ^~~~~
+invalid.oc:148:15: error: loop variable 'b' must have an integer type, got 'bool'
+ 148 |     for (bool b = 0 ... 3) {
+     |               ^
+invalid.oc:151:14: error: loop variable 'x' must have an integer type, got 'f64'
+ 151 |     for (f64 x = 0 ... 3) {
+     |              ^
+invalid.oc:154:16: warning: implicit conversion from 'f64' to 'i32' truncates in bound of 'i'
+ 154 |     for (i32 i = r ... 3) {
+     |                ^
+invalid.oc:157:16: error: '+=' cannot be used in a declaration
+ 157 |     for (i32 j += 0 ... 3) {
+     |                ^~
+invalid.oc:160:16: error: cannot loop over 'i32'
+ 160 |     for (i32 x in n) {
+     |                ^~
+invalid.oc:163:15: error: cannot convert 'i32' to 'bool' in loop variable 'y'
+ 163 |     for (bool y in v) {
+     |               ^
+invalid.oc:166:14: warning: constant 40000 does not fit in 'i16' in loop variable 'z'
+ 166 |     for (i16 z in [1, 40000]) {
+     |              ^
+invalid.oc:169:5: error: caseof value must be a scalar or a string, got 'vector<i32, 3>'
+ 169 |     caseof (v) {
+     |     ^~~~~~
+invalid.oc:176:14: error: case label '"one"' cannot be compared with 'i32'
+ 176 |         case "one":
+     |              ^~~~~
+invalid.oc:178:14: error: duplicate case label '1'
+ 178 |         case 1:
+     |              ^
+invalid.oc:174:14: note: first used here
+ 174 |         case 1:
+     |              ^
+invalid.oc:180:14: error: case label '1.5' cannot be compared with 'i32'
+ 180 |         case 1.5:
+     |              ^~~
+invalid.oc:186:14: error: duplicate case label '1.0'
+ 186 |         case 1.0:
+     |              ^~~
+invalid.oc:184:14: note: first used here
+ 184 |         case 1:
+     |              ^
+invalid.oc:190:14: warning: constant 40000 does not fit in 'i16' in case label
+ 190 |         case 40000:
+     |              ^~~~~
+invalid.oc:193:5: error: 'break' is not inside a loop or caseof
+ 193 |     break;
+     |     ^~~~~
+invalid.oc:194:5: error: 'continue' is not inside a loop
+ 194 |     continue;
+     |     ^~~~~~~~
+invalid.oc:197:13: error: 'continue' is not inside a loop
+ 197 |             continue;
+     |             ^~~~~~~~
+invalid.oc:207:9: warning: unreachable code
+ 207 |         n = 0;
+     |         ^
+invalid.oc:212:5: warning: unreachable code
+ 212 |     n = 2;
+     |     ^

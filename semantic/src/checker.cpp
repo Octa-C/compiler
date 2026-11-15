@@ -4,6 +4,8 @@
 #include <climits>
 #include <cstdint>
 #include <cstdlib>
+#include <map>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -29,6 +31,23 @@ namespace octac::semantic {
          */
         bool isToken(const ParseNode &node, TokenType type) {
             return node.isLeaf() && node.token().type == type;
+        }
+
+        /**
+         * @brief Finds the first token of a subtree, where a diagnostic about it is reported.
+         *
+         * @param node Any node.
+         * @return The leftmost token, or nullptr when the subtree derives the empty string.
+         */
+        const Token *firstToken(const ParseNode &node) {
+            const ParseNode *current = &node;
+            while (!current->isLeaf()) {
+                if (current->children.empty()) {
+                    return nullptr;
+                }
+                current = &current->children[0];
+            }
+            return &current->token();
         }
 
         /**
@@ -83,6 +102,20 @@ namespace octac::semantic {
             case TokenType::DotSlash:  return "./";
             default: return token.value;  // identifiers, literals, SCALAR and the other operators
             }
+        }
+
+        /**
+         * @brief Tells whether a case label can be compared with the value of a caseof.
+         *
+         * @param subject The type of the value being matched.
+         * @param label The type of the label.
+         * @return true when both are strings, both are bools or both are numbers.
+         */
+        bool comparable(const Type &subject, const Type &label) {
+            if (subject.kind == TypeKind::String || label.kind == TypeKind::String) {
+                return subject.kind == label.kind;
+            }
+            return isBool(subject) == isBool(label);
         }
 
         /**
@@ -150,6 +183,44 @@ namespace octac::semantic {
          */
         bool isZero(const Constant &value) {
             return value.real ? value.number == 0.0 : value.integer == 0;
+        }
+
+        /**
+         * @brief Gives the outcomes of a `until` or `for` loop from those of its body.
+         *
+         * The condition is tested first, so the body may never run. A break or continue ends
+         * inside the loop, and a return still leaves the function.
+         *
+         * @param body How control can leave the body.
+         * @return How control can leave the loop.
+         */
+        Outcomes testedFirst(Outcomes body) {
+            return Next | (body & Returns);
+        }
+
+        /**
+         * @brief Gives the outcomes of a `do ... until` loop from those of its body.
+         *
+         * The body runs at least once. If it can reach the condition, or break, the statement
+         * after the loop can be reached.
+         *
+         * @param body How control can leave the body.
+         * @return How control can leave the loop.
+         */
+        Outcomes testedLast(Outcomes body) {
+            const bool ends = (body & (Next | Breaks | Continues)) != 0;
+            return (body & Returns) | (ends ? Next : 0U);
+        }
+
+        /**
+         * @brief Gives the outcomes of a caseof arm: a break leaves the caseof.
+         *
+         * @param arm How control can leave the arm.
+         * @return The same set, with Breaks turned into Next.
+         */
+        Outcomes leaveArm(Outcomes arm) {
+            const bool breaks = (arm & Breaks) != 0;
+            return (arm & ~Breaks) | (breaks ? Next : 0U);
         }
 
     }  // namespace
@@ -311,22 +382,43 @@ namespace octac::semantic {
         convert(stored, target, name, " in assignment to '" + name.value + "'");
     }
 
-    void Checker::block(const ParseNode &node) {
+    void Checker::condition(const Type &type, const Token &keyword) {
+        if (isError(type) || isBool(type)) {
+            return;
+        }
+        error(keyword, "condition must be 'bool', got '" + typeName(type) + "'");
+    }
+
+    Outcomes Checker::block(const ParseNode &node) {
         symbols.enterScope();
-        stmts(node);
+        const Outcomes result = stmts(node);
         symbols.exitScope();
+        return result;
     }
 
     // Stmts: StmtsP, StmtsP: Stmt StmtsP | ε
-    void Checker::stmts(const ParseNode &node) {
+    Outcomes Checker::stmts(const ParseNode &node) {
+        Outcomes result = Next;
+        bool warned = false;
         const ParseNode *list = &node.children[0];
         while (!list->children.empty()) {
-            stmt(list->children[0]);
+            const ParseNode &statement = list->children[0];
+            if ((result & Next) == 0 && !warned) {
+                if (const Token *first = firstToken(statement)) {
+                    warning(*first, "unreachable code");
+                }
+                warned = true;  // one warning for the whole dead stretch
+            }
+            const Outcomes outcomes = stmt(statement);
+            if ((result & Next) != 0) {
+                result = (result & ~Next) | outcomes;
+            }
             list = &list->children[1];
         }
+        return result;
     }
 
-    void Checker::stmt(const ParseNode &node) {
+    Outcomes Checker::stmt(const ParseNode &node) {
         const ParseNode &first = node.children[0];
         if (!first.isLeaf()) {
             // Type ID = Expr ;  The initializer is checked before the name is declared.
@@ -340,45 +432,74 @@ namespace octac::semantic {
                 convert(value, declared, name, " in initialization of '" + name.value + "'");
             }
             declare(declared, name);
-            return;
+            return Next;
         }
         const Token &keyword = first.token();  // IF, FOR, RETURN, ... or the ID of an assignment
         switch (keyword.type) {
         case TokenType::Identifier:  // ID StmtP
             stmtP(keyword, node.children[1]);
-            break;
-        case TokenType::If:  // IF ( Expr ) { Stmts } ElseIfs StmtP2
-            expr(node.children[2]);
-            block(node.children[5]);
-            elseIfs(node.children[7]);
+            return Next;
+        case TokenType::If: {  // IF ( Expr ) { Stmts } ElseIfs StmtP2
+            condition(expr(node.children[2]), keyword);
+            Outcomes result = block(node.children[5]);
+            result |= elseIfs(node.children[7]);
             if (!node.children[8].children.empty()) {  // ELSE { Stmts }
-                block(node.children[8].children[2]);
+                result |= block(node.children[8].children[2]);
+            } else {
+                result |= Next;  // no else: the condition can be false
             }
-            break;
+            return result;
+        }
         case TokenType::For:  // FOR ( Type ID StmtP3
-            forLoop(type(node.children[2]), node.children[3].token(), node.children[4]);
-            break;
-        case TokenType::Until:  // UNTIL ( Expr ) { Stmts }
-            expr(node.children[2]);
-            block(node.children[5]);
-            break;
-        case TokenType::Do:  // DO { Stmts } UNTIL ( Expr ) ;
-            block(node.children[2]);
-            expr(node.children[6]);
-            break;
-        case TokenType::CaseOf:  // CASEOF ( Expr ) { Cases StmtP4
-            expr(node.children[2]);
-            cases(node.children[5]);
-            if (node.children[6].children.size() > 1) {  // DEFAULT : Stmts }
-                block(node.children[6].children[2]);
+            return forLoop(type(node.children[2]), node.children[3].token(), node.children[4]);
+        case TokenType::Until: {  // UNTIL ( Expr ) { Stmts }
+            condition(expr(node.children[2]), keyword);
+            ++loops;
+            const Outcomes body = block(node.children[5]);
+            --loops;
+            return testedFirst(body);
+        }
+        case TokenType::Do: {  // DO { Stmts } UNTIL ( Expr ) ;
+            ++loops;
+            const Outcomes body = block(node.children[2]);
+            --loops;
+            condition(expr(node.children[6]), node.children[4].token());
+            return testedLast(body);
+        }
+        case TokenType::CaseOf: {  // CASEOF ( Expr ) { Cases StmtP4
+            Type subject = expr(node.children[2]);
+            if (!isError(subject) && subject.kind != TypeKind::Scalar &&
+                subject.kind != TypeKind::String) {
+                error(keyword,
+                      "caseof value must be a scalar or a string, got '" + typeName(subject) + "'");
+                subject = Type{};  // the labels cannot be checked against it
             }
-            break;
+            ++caseofs;
+            Outcomes result = cases(node.children[5], subject);
+            if (node.children[6].children.size() > 1) {  // DEFAULT : Stmts }
+                result |= leaveArm(block(node.children[6].children[2]));
+            } else {
+                result |= Next;  // no default: no arm may match
+            }
+            --caseofs;
+            return result;
+        }
         case TokenType::Return:  // RETURN Expr ;
             convert(expr(node.children[1]), returnType, keyword,
                     " in return from '" + current + "'");
-            break;
-        default:  // BREAK ; and CONTINUE ;
-            break;
+            return Returns;
+        case TokenType::Break:  // BREAK ;
+            if (loops == 0 && caseofs == 0) {
+                error(keyword, "'break' is not inside a loop or caseof");
+                return Next;
+            }
+            return Breaks;
+        default:  // CONTINUE ;
+            if (loops == 0) {
+                error(keyword, "'continue' is not inside a loop");
+                return Next;
+            }
+            return Continues;
         }
     }
 
@@ -406,34 +527,125 @@ namespace octac::semantic {
     }
 
     // StmtP3: = Expr ... Expr ) { Stmts } | IN Expr ) { Stmts }
-    void Checker::forLoop(const Type &declared, const Token &name, const ParseNode &node) {
+    Outcomes Checker::forLoop(const Type &declared, const Token &name, const ParseNode &node) {
         symbols.enterScope();
-        expr(node.children[1]);
-        if (isToken(node.children[0], TokenType::Assignment)) {
-            expr(node.children[3]);
+        const Token &op = node.children[0].token();
+        const Type first = expr(node.children[1]);
+        if (op.type == TokenType::Assignment) {
+            // FOR ( T i = a ... b ) counts from a to b, so i must be an integer
+            const Type last = expr(node.children[3]);
+            const bool plain = op.value == "=";
+            if (!plain) {
+                error(op, "'" + op.value + "' cannot be used in a declaration");
+            }
+            if (!isInteger(declared)) {
+                error(name, "loop variable '" + name.value + "' must have an integer type, got '" +
+                                typeName(declared) + "'");
+            } else if (plain) {
+                const std::string context = " in bound of '" + name.value + "'";
+                convert(first, declared, op, context);
+                convert(last, declared, node.children[2].token(), context);
+            }
+        } else if (isArray(first)) {
+            // FOR ( T x IN a ) takes each element of a vector, or each row of a matrix
+            Type each = element(first);
+            each.values = first.values;  // every element of a constant is checked
+            convert(each, declared, name, " in loop variable '" + name.value + "'");
+        } else if (!isError(first)) {
+            error(op, "cannot loop over '" + typeName(first) + "'");
         }
         declare(declared, name);
-        stmts(node.children[node.children.size() - 2]);  // the Stmts before }
+        ++loops;
+        const Outcomes body = stmts(node.children[node.children.size() - 2]);  // before }
+        --loops;
         symbols.exitScope();
+        return testedFirst(body);
     }
 
     // ElseIfs: ElseIfsP, ElseIfsP: ELSEIF ( Expr ) { Stmts } ElseIfsP | ε
-    void Checker::elseIfs(const ParseNode &node) {
+    Outcomes Checker::elseIfs(const ParseNode &node) {
+        Outcomes result = 0;
         const ParseNode *list = &node.children[0];
         while (!list->children.empty()) {
-            expr(list->children[2]);
-            block(list->children[5]);
+            condition(expr(list->children[2]), list->children[0].token());
+            result |= block(list->children[5]);
             list = &list->children[7];
         }
+        return result;
     }
 
     // Cases: CasesP, CasesP: CASE CaseVal : Stmts CasesP | ε
-    void Checker::cases(const ParseNode &node) {
+    // CaseVal: INT | FLOAT | STRING_LIT | BOOL_LIT | PLUSMINUS CaseValP,  CaseValP: INT | FLOAT
+    Outcomes Checker::cases(const ParseNode &node, const Type &subject) {
+        struct Label {
+            Token token;         ///< where the label first appears
+            std::size_t length;  ///< how long it is as written
+        };
+        std::map<std::string, Label> labels;  // each label value, and where it first appears
+        Outcomes result = 0;
         const ParseNode *list = &node.children[0];
         while (!list->children.empty()) {
-            block(list->children[3]);
+            const ParseNode &value = list->children[1];
+            const Token &label = value.children[0].token();
+            std::string text = label.value;
+            Type type;
+            bool negative = false;
+            if (label.type == TokenType::PlusMinus) {
+                const Token &number = value.children[1].children[0].token();
+                text += number.value;
+                type = literal(number);
+                negative = label.value == "-";
+            } else {
+                type = literal(label);
+            }
+            bool checked = !isError(subject) && !isError(type);
+            const bool floatForInteger =
+                isInteger(subject) && isNumber(type) && isFloat(type.scalar);
+            if (checked && (!comparable(subject, type) || floatForInteger)) {
+                reporter.error(label.line, label.column, text.size(),
+                               "case label '" + text + "' cannot be compared with '" +
+                                   typeName(subject) + "'");
+                checked = false;
+            }
+            if (checked) {
+                std::string key = "s" + text;  // a string is its own value
+                if (isNumber(subject)) {
+                    Constant number = type.values[0];
+                    if (negative) {
+                        number.integer = -number.integer;
+                        number.number = -number.number;
+                    }
+                    if (!fits(number, subject.scalar)) {
+                        reporter.warning(label.line, label.column, text.size(),
+                                         "constant " + constantText(number) + " does not fit in '" +
+                                             typeName(subject) + "' in case label");
+                    }
+                    if (isFloat(subject.scalar)) {
+                        // compared as reals, so 1 and 1.0 are the same label
+                        const double exact = real(number) == 0.0 ? 0.0 : real(number);
+                        std::ostringstream bits;
+                        bits << std::hexfloat << exact;
+                        key = "f" + bits.str();
+                    } else {
+                        key = "i" + std::to_string(number.integer);
+                    }
+                } else if (isBool(subject)) {
+                    key = "b" + std::to_string(type.values[0].integer);
+                }
+                const auto previous = labels.find(key);
+                if (previous != labels.end()) {
+                    reporter.error(label.line, label.column, text.size(),
+                                   "duplicate case label '" + text + "'");
+                    reporter.note(previous->second.token.line, previous->second.token.column,
+                                  previous->second.length, "first used here");
+                } else {
+                    labels.emplace(key, Label{label, text.size()});
+                }
+            }
+            result |= leaveArm(block(list->children[3]));
             list = &list->children[4];
         }
+        return result;
     }
 
     // Expr: AndExpr ExprP,  ExprP: OR AndExpr ExprP | ε
