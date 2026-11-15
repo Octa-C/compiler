@@ -95,6 +95,39 @@ function conversions() -> i32 {
     return 0;
 }
 
+// vectors and matrices
+function resize(vector<i32, 3> v) -> i32 {
+    vector<i32, 4> w = v;
+    vector<i32> any = v;
+    return 0;
+}
+
+function arrays() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    vector<i32, 2> u = [1, 2];
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    i32 n = 4;
+    vector<i32, 3> a = v + u;
+    vector<i32, 3> b = v * v;
+    matrix<i32, 2, 3> c = m * m;
+    vector<i32, 2> mu = m * u;
+    vector<i32, 3> d = v';
+    i32 e = n[0];
+    i32 f = v[1.5];
+    vector<i32, 2> g = [1, true];
+    vector<i32, 2> h = [];
+    vector<i32, 1> s = ["x"];
+    i32 k = v % 2;
+    bool l = v and v;
+    v[0] = true;
+    bool p = v > 1;
+    vector<i32, 0> empty = v;
+    matrix<f64, 2, 99999999999> large = m;
+    vector<i16, 3> shorts = v;
+    vector<i16, 2> negated = -[40000, 1];
+    return 0;
+}
+
 function main() -> i32 {
     return 0;
 }

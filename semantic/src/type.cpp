@@ -86,6 +86,51 @@ namespace octac::semantic {
         return isNumber(type) && !isFloat(type.scalar);
     }
 
+    bool isArray(const Type &type) {
+        return type.kind == TypeKind::Vector || type.kind == TypeKind::Matrix;
+    }
+
+    bool hasNumbers(const Type &type) {
+        return (type.kind == TypeKind::Scalar || isArray(type)) && type.scalar != Scalar::Bool;
+    }
+
+    bool hasBools(const Type &type) {
+        return (type.kind == TypeKind::Scalar || isArray(type)) && type.scalar == Scalar::Bool;
+    }
+
+    bool sameSize(std::size_t left, std::size_t right) {
+        return left == 0 || right == 0 || left == right;
+    }
+
+    bool sameShape(const Type &left, const Type &right) {
+        return left.kind == right.kind && sameSize(left.rows, right.rows) &&
+               sameSize(left.cols, right.cols);
+    }
+
+    Type merge(const Type &left, const Type &right) {
+        Type result = left;
+        if (result.rows == 0) {
+            result.rows = right.rows;
+        }
+        if (result.cols == 0) {
+            result.cols = right.cols;
+        }
+        return result;
+    }
+
+    Type element(const Type &array) {
+        if (array.kind == TypeKind::Vector) {
+            return scalarType(array.scalar);
+        }
+        Type result;
+        if (array.kind == TypeKind::Matrix) {
+            result.kind = TypeKind::Vector;
+            result.scalar = array.scalar;
+            result.cols = array.cols;
+        }
+        return result;
+    }
+
     bool isFloat(Scalar scalar) {
         return scalar >= Scalar::F16;
     }

@@ -142,3 +142,60 @@ invalid.oc:93:11: error: '+=' cannot be used in a declaration
 invalid.oc:94:5: warning: implicit conversion from 'f64' to 'i32' truncates in assignment to 'narrow'
  94 |     narrow = real;
     |     ^~~~~~
+invalid.oc:100:20: error: cannot convert 'vector<i32, 3>' to 'vector<i32, 4>' in initialization of 'w'
+ 100 |     vector<i32, 4> w = v;
+     |                    ^
+invalid.oc:110:26: error: dimension mismatch in '+' ('vector<i32, 3>' and 'vector<i32, 2>')
+ 110 |     vector<i32, 3> a = v + u;
+     |                          ^
+invalid.oc:111:26: error: invalid operands to '*' ('vector<i32, 3>' and 'vector<i32, 3>')
+ 111 |     vector<i32, 3> b = v * v;
+     |                          ^
+invalid.oc:112:29: error: dimension mismatch in '*' ('matrix<i32, 2, 3>' and 'matrix<i32, 2, 3>')
+ 112 |     matrix<i32, 2, 3> c = m * m;
+     |                             ^
+invalid.oc:113:27: error: dimension mismatch in '*' ('matrix<i32, 2, 3>' and 'vector<i32, 2>')
+ 113 |     vector<i32, 2> mu = m * u;
+     |                           ^
+invalid.oc:114:25: error: cannot transpose 'vector<i32, 3>'
+ 114 |     vector<i32, 3> d = v';
+     |                         ^
+invalid.oc:115:14: error: cannot subscript 'i32'
+ 115 |     i32 e = n[0];
+     |              ^
+invalid.oc:116:14: error: index must be an integer, got 'f64'
+ 116 |     i32 f = v[1.5];
+     |              ^
+invalid.oc:117:24: error: invalid element 'bool' in array literal
+ 117 |     vector<i32, 2> g = [1, true];
+     |                        ^
+invalid.oc:118:24: error: empty array literal
+ 118 |     vector<i32, 2> h = [];
+     |                        ^
+invalid.oc:119:24: error: invalid element 'string' in array literal
+ 119 |     vector<i32, 1> s = ["x"];
+     |                        ^
+invalid.oc:120:15: error: invalid operands to '%' ('vector<i32, 3>' and 'i32')
+ 120 |     i32 k = v % 2;
+     |               ^
+invalid.oc:121:16: error: invalid operands to 'and' ('vector<i32, 3>' and 'vector<i32, 3>')
+ 121 |     bool l = v and v;
+     |                ^~~
+invalid.oc:122:5: error: cannot convert 'bool' to 'i32' in assignment to 'v'
+ 122 |     v[0] = true;
+     |     ^
+invalid.oc:123:16: error: invalid operands to '>' ('vector<i32, 3>' and 'i32')
+ 123 |     bool p = v > 1;
+     |                ^
+invalid.oc:124:17: error: dimension must be a positive integer
+ 124 |     vector<i32, 0> empty = v;
+     |                 ^
+invalid.oc:125:20: error: dimension is too large
+ 125 |     matrix<f64, 2, 99999999999> large = m;
+     |                    ^~~~~~~~~~~
+invalid.oc:126:20: warning: implicit conversion from 'vector<i32, 3>' to 'vector<i16, 3>' may truncate in initialization of 'shorts'
+ 126 |     vector<i16, 3> shorts = v;
+     |                    ^~~~~~
+invalid.oc:127:20: warning: constant -40000 does not fit in 'i16' in initialization of 'negated'
+ 127 |     vector<i16, 2> negated = -[40000, 1];
+     |                    ^~~~~~~

@@ -6,6 +6,7 @@
 #include "token.hpp"
 #include "type.hpp"
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -79,6 +80,16 @@ namespace octac::semantic {
          * @return The type it spells.
          */
         Type type(const parser::ParseNode &node);
+
+        /**
+         * @brief Reads the size written in a vector or matrix type.
+         *
+         * Reports a size of 0 and a size too large to be stored.
+         *
+         * @param node A leaf holding an INT token.
+         * @return The size, or 0 (not written) after an error.
+         */
+        std::size_t dimension(const parser::ParseNode &node);
 
         /**
          * @brief Declares a variable or parameter in the innermost scope.
@@ -232,6 +243,8 @@ namespace octac::semantic {
         /**
          * @brief Checks a unary plus or minus.
          *
+         * A minus on a vector or matrix keeps its type. On a scalar it widens i16 to i32.
+         *
          * @param node An Operand node.
          * @return The type of the expression.
          */
@@ -262,6 +275,28 @@ namespace octac::semantic {
         std::vector<Type> args(const parser::ParseNode &node);
 
         /**
+         * @brief Checks one subscript `a[i]`.
+         *
+         * @param array The type of the subscripted value.
+         * @param index The type of the index.
+         * @param bracket The `[` token, where an error is reported.
+         * @return The element type: a scalar for a vector, a row vector for a matrix.
+         */
+        Type subscript(const Type &array, const Type &index, const lexer::Token &bracket);
+
+        /**
+         * @brief Checks an array literal `[a, b, ...]`.
+         *
+         * Scalars make a vector and vectors make a matrix whose rows they are. The elements must
+         * all be numbers or all be bools.
+         *
+         * @param bracket The `[` token, where an error is reported.
+         * @param elements The type of each element.
+         * @return The type of the literal, with its values when every element is a constant.
+         */
+        Type arrayLiteral(const lexer::Token &bracket, const std::vector<Type> &elements);
+
+        /**
          * @brief Gives the type of a literal.
          *
          * @param token An INT, FLOAT, STRING_LIT or BOOL_LIT token.
@@ -272,6 +307,8 @@ namespace octac::semantic {
         /**
          * @brief Checks the operands of `and` and `or`.
          *
+         * Both must be single bools. Vectors and matrices of bools are not allowed.
+         *
          * @param left The type of the left operand.
          * @param right The type of the right operand.
          * @param op The operator token, where an error is reported.
@@ -281,6 +318,9 @@ namespace octac::semantic {
 
         /**
          * @brief Checks the operands of `<`, `>`, `<=`, `>=`, `is` and `is not`.
+         *
+         * Two numbers, or two strings, can be compared, and two bools with `is`. Vectors and
+         * matrices cannot be compared. The result is always a single bool.
          *
          * @param left The type of the left operand.
          * @param right The type of the right operand.
@@ -311,6 +351,16 @@ namespace octac::semantic {
          * @return The Error type, so that the expression around it reports nothing more.
          */
         Type invalidOperands(const Type &left, const Type &right, const lexer::Token &op);
+
+        /**
+         * @brief Reports arrays an operator accepts except that their sizes do not match.
+         *
+         * @param left The type of the left operand.
+         * @param right The type of the right operand.
+         * @param op The operator token.
+         * @return The Error type, so that the expression around it reports nothing more.
+         */
+        Type dimensionMismatch(const Type &left, const Type &right, const lexer::Token &op);
     };
 
 }  // namespace octac::semantic

@@ -62,6 +62,29 @@ function conversions(i16 s) -> f64 {
     return exact + real;
 }
 
+// arrays: literals, transpose, products, subscripts, element assignment
+function arrays() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    vector<f64, 2> w = [1.5, 2.5];
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 3, 2> t = m';
+    matrix<i32, 2, 2> square = m * t;
+    vector<i32, 2> mv = m * v;
+    vector<i32, 3> scaled = 2 * v + v / 2;
+    vector<i32, 3> product = v .* v ./ v;
+    vector<i32, 3> row = m[0];
+    i32 cell = m[1][2] + v[0];
+    bool both = cell > 1 and not (v[1] is v[2]);
+    vector<i32, 3> negated = -v;
+    vector<i16, 2> shorts = [1, 2];
+    vector<i16, 2> flipped = -shorts;
+    vector<i32> any = v;
+    m[1][2] = cell;
+    m[0] = row;
+    v[2] = 7;
+    return cell;
+}
+
 function main() -> i32 {
     return 0;
 }

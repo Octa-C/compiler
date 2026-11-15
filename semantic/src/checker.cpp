@@ -32,16 +32,6 @@ namespace octac::semantic {
         }
 
         /**
-         * @brief Reads the size written in a vector or matrix type.
-         *
-         * @param node A leaf holding an INT token.
-         * @return The value of the literal.
-         */
-        std::size_t dimension(const ParseNode &node) {
-            return std::stoul(node.token().value);
-        }
-
-        /**
          * @brief Spells a token as it is written in the source.
          *
          * Keyword and punctuation tokens have an empty value, so their spelling comes from the
@@ -238,6 +228,21 @@ namespace octac::semantic {
         return result;
     }
 
+    std::size_t Checker::dimension(const ParseNode &node) {
+        const Token &size = node.token();
+        // strtoull gives ULLONG_MAX for a value that does not fit, which is also too large
+        const unsigned long long value = std::strtoull(size.value.c_str(), nullptr, 10);
+        if (value == 0) {
+            error(size, "dimension must be a positive integer");
+            return 0;
+        }
+        if (value > INT32_MAX) {
+            error(size, "dimension is too large");
+            return 0;
+        }
+        return static_cast<std::size_t>(value);
+    }
+
     void Checker::declare(const Type &declared, const Token &name) {
         if (const Symbol *previous = symbols.lookupCurrent(name.value)) {
             error(name, "redeclaration of '" + name.value + "'");
@@ -262,12 +267,8 @@ namespace octac::semantic {
         if (isError(from) || isError(to)) {
             return;
         }
-        // a dimension of 0 was not written, so it matches any size
-        const bool sameShape = from.kind == to.kind &&
-                               (from.rows == 0 || to.rows == 0 || from.rows == to.rows) &&
-                               (from.cols == 0 || to.cols == 0 || from.cols == to.cols);
         const bool boolAndNumber = (from.scalar == Scalar::Bool) != (to.scalar == Scalar::Bool);
-        if (!sameShape || (from.kind != TypeKind::String && boolAndNumber)) {
+        if (!sameShape(from, to) || (from.kind != TypeKind::String && boolAndNumber)) {
             error(where,
                   "cannot convert '" + typeName(from) + "' to '" + typeName(to) + "'" + context);
             return;
@@ -393,15 +394,15 @@ namespace octac::semantic {
             assign(target, name, node.children[0].token(), expr(node.children[1]));
             return;
         }
-        expr(node.children[1]);
+        // ID [ Expr ] = Expr ;  or  ID [ Expr ] [ Expr ] = Expr ;
+        const Type row = subscript(target, expr(node.children[1]), node.children[0].token());
         const ParseNode &rest = node.children[3];
         if (isToken(rest.children[0], TokenType::Assignment)) {
-            // the element type of a subscript is added in a later commit
-            assign(Type{}, name, rest.children[0].token(), expr(rest.children[1]));
+            assign(row, name, rest.children[0].token(), expr(rest.children[1]));
             return;
         }
-        expr(rest.children[1]);
-        assign(Type{}, name, rest.children[3].token(), expr(rest.children[4]));
+        const Type cell = subscript(row, expr(rest.children[1]), rest.children[0].token());
+        assign(cell, name, rest.children[3].token(), expr(rest.children[4]));
     }
 
     // StmtP3: = Expr ... Expr ) { Stmts } | IN Expr ) { Stmts }
@@ -468,9 +469,8 @@ namespace octac::semantic {
             return operand;
         }
         if (isBool(operand)) {
-            return scalarType(Scalar::Bool);
+            return scalarType(Scalar::Bool);  // only a single bool can be negated
         }
-        // vectors and matrices of bool are added in a later commit
         error(op, "invalid operand to 'not' ('" + typeName(operand) + "')");
         return Type{};
     }
@@ -523,12 +523,13 @@ namespace octac::semantic {
         if (isError(result)) {
             return result;
         }
-        if (!isNumber(result)) {
-            // vectors and matrices are added in a later commit
+        if (!hasNumbers(result)) {
             error(op, "invalid operand to unary '" + op.value + "' ('" + typeName(result) + "')");
             return Type{};
         }
-        result.scalar = widen(result.scalar);
+        if (result.kind == TypeKind::Scalar) {
+            result.scalar = widen(result.scalar);  // a vector or matrix keeps its type
+        }
         if (op.value != "-") {
             return result;
         }
@@ -554,13 +555,20 @@ namespace octac::semantic {
         Type result = data(node.children[0]);
         const ParseNode *rest = &node.children[1];
         while (!rest->children.empty()) {
-            if (isToken(rest->children[0], TokenType::Transpose)) {
+            const Token &op = rest->children[0].token();
+            if (op.type == TokenType::Transpose) {
+                if (result.kind == TypeKind::Matrix) {
+                    std::swap(result.rows, result.cols);
+                    result.values.clear();  // the values are kept row by row
+                } else if (!isError(result)) {
+                    error(op, "cannot transpose '" + typeName(result) + "'");
+                    result = Type{};
+                }
                 rest = &rest->children[1];
             } else {
-                expr(rest->children[1]);
+                result = subscript(result, expr(rest->children[1]), op);
                 rest = &rest->children[3];
             }
-            result = Type{};  // subscripts and transposes are added in a later commit
         }
         return result;
     }
@@ -576,11 +584,9 @@ namespace octac::semantic {
             }
             args(node.children[1].children[1]);
             return Type{};  // calls are added in a later commit
-        case TokenType::LParen: return expr(node.children[1]);
-        case TokenType::LBracket:
-            args(node.children[1]);
-            return Type{};  // array literals are added in a later commit
-        default: return literal(first);
+        case TokenType::LParen:   return expr(node.children[1]);
+        case TokenType::LBracket: return arrayLiteral(first, args(node.children[1]));
+        default:                  return literal(first);
         }
     }
 
@@ -596,6 +602,53 @@ namespace octac::semantic {
         while (!rest->children.empty()) {
             result.push_back(expr(rest->children[1]));
             rest = &rest->children[2];
+        }
+        return result;
+    }
+
+    Type Checker::subscript(const Type &array, const Type &index, const Token &bracket) {
+        if (!isError(index) && !isInteger(index)) {
+            error(bracket, "index must be an integer, got '" + typeName(index) + "'");
+        }
+        if (!isError(array) && !isArray(array)) {
+            error(bracket, "cannot subscript '" + typeName(array) + "'");
+        }
+        return element(array);
+    }
+
+    Type Checker::arrayLiteral(const Token &bracket, const std::vector<Type> &elements) {
+        if (elements.empty()) {
+            error(bracket, "empty array literal");
+            return Type{};
+        }
+        const Type &first = elements[0];
+        Type result = first;
+        bool known = true;  // every element is a constant
+        std::vector<Constant> values;
+        for (const Type &item : elements) {
+            if (isError(item)) {
+                return Type{};
+            }
+            const bool fitsShape = item.kind == first.kind && hasBools(item) == hasBools(first) &&
+                                   sameSize(item.cols, first.cols);
+            if (!fitsShape || (item.kind != TypeKind::Scalar && item.kind != TypeKind::Vector)) {
+                error(bracket, "invalid element '" + typeName(item) + "' in array literal");
+                return Type{};
+            }
+            result.scalar = std::max(result.scalar, item.scalar);
+            result.cols = std::max(result.cols, item.cols);
+            known = known && !item.values.empty();
+            if (known) {
+                values.insert(values.end(), item.values.begin(), item.values.end());
+            }
+        }
+        result.values = known ? values : std::vector<Constant>{};
+        if (first.kind == TypeKind::Scalar) {
+            result.kind = TypeKind::Vector;  // scalars make a vector
+            result.cols = elements.size();
+        } else {
+            result.kind = TypeKind::Matrix;  // vectors are the rows of a matrix
+            result.rows = elements.size();
         }
         return result;
     }
@@ -632,9 +685,8 @@ namespace octac::semantic {
             return Type{};
         }
         if (isBool(left) && isBool(right)) {
-            return scalarType(Scalar::Bool);
+            return scalarType(Scalar::Bool);  // only single bools, never vectors or matrices
         }
-        // vectors and matrices of bool are added in a later commit
         return invalidOperands(left, right, op);
     }
 
@@ -642,13 +694,13 @@ namespace octac::semantic {
         if (isError(left) || isError(right)) {
             return Type{};
         }
+        // only scalars and strings are compared; vectors and matrices are not
         const bool numbers = isNumber(left) && isNumber(right);
         const bool strings = left.kind == TypeKind::String && right.kind == TypeKind::String;
         const bool bools = isBool(left) && isBool(right) && op.type == TokenType::Is;
         if (numbers || strings || bools) {
             return scalarType(Scalar::Bool);
         }
-        // vectors and matrices are added in a later commit
         return invalidOperands(left, right, op);
     }
 
@@ -660,22 +712,52 @@ namespace octac::semantic {
         if (name == "+" && left.kind == TypeKind::String && right.kind == TypeKind::String) {
             return left;
         }
-        if (!isNumber(left) || !isNumber(right) || name == ".*" || name == "./") {
-            // vectors and matrices are added in a later commit
+        const bool scalars = left.kind == TypeKind::Scalar && right.kind == TypeKind::Scalar;
+        const bool elementwise = name == "+" || name == "-" || name == ".*" || name == "./";
+        Type result;
+        if (!hasNumbers(left) || !hasNumbers(right)) {
+            return invalidOperands(left, right, op);
+        } else if (scalars && name != ".*" && name != "./") {
+            if (name == "%" && !(isInteger(left) && isInteger(right))) {
+                return invalidOperands(left, right, op);
+            }
+            result = left;  // two numbers
+        } else if (elementwise && isArray(left) && left.kind == right.kind) {
+            if (!sameShape(left, right)) {
+                return dimensionMismatch(left, right, op);
+            }
+            result = merge(left, right);  // element by element
+        } else if ((name == "*" || name == "/") && isArray(left) &&
+                   right.kind == TypeKind::Scalar) {
+            result = left;  // every element times or divided by a number
+        } else if (name == "*" && left.kind == TypeKind::Scalar && isArray(right)) {
+            result = right;  // a number times every element
+        } else if (name == "*" && left.kind == TypeKind::Matrix && right.kind == TypeKind::Matrix) {
+            if (!sameSize(left.cols, right.rows)) {
+                return dimensionMismatch(left, right, op);
+            }
+            result = left;  // (r x k) * (k x c) is r x c
+            result.cols = right.cols;
+        } else if (name == "*" && left.kind == TypeKind::Matrix && right.kind == TypeKind::Vector) {
+            if (!sameSize(left.cols, right.cols)) {
+                return dimensionMismatch(left, right, op);
+            }
+            result = right;  // (r x k) * (k) is a vector of r
+            result.cols = left.rows;
+        } else {
             return invalidOperands(left, right, op);
         }
-        if (name == "%" && !(isInteger(left) && isInteger(right))) {
-            return invalidOperands(left, right, op);
-        }
-        Type result = scalarType(common(left.scalar, right.scalar));
+        result.scalar = common(left.scalar, right.scalar);
+        result.values.clear();
 
         const bool divides = name == "/" || name == "%";
-        const bool zero = !right.values.empty() && isZero(right.values[0]);
+        const bool zero = right.kind == TypeKind::Scalar && !right.values.empty() &&
+                          isZero(right.values[0]);
         if (divides && zero) {
             warning(op, "division by zero");
         }
-        if (left.values.empty() || right.values.empty() || (divides && zero)) {
-            return result;  // only arithmetic on two constants is done now
+        if (!scalars || left.values.empty() || right.values.empty() || (divides && zero)) {
+            return result;  // only arithmetic on two scalar constants is done now
         }
         const Constant &a = left.values[0];
         const Constant &b = right.values[0];
@@ -721,6 +803,13 @@ namespace octac::semantic {
     Type Checker::invalidOperands(const Type &left, const Type &right, const Token &op) {
         const std::string name = spelling(op);
         error(op, "invalid operands to '" + name + "' ('" + typeName(left) + "' and '" +
+                      typeName(right) + "')");
+        return Type{};
+    }
+
+    Type Checker::dimensionMismatch(const Type &left, const Type &right, const Token &op) {
+        const std::string name = spelling(op);
+        error(op, "dimension mismatch in '" + name + "' ('" + typeName(left) + "' and '" +
                       typeName(right) + "')");
         return Type{};
     }

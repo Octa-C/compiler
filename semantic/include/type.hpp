@@ -121,6 +121,65 @@ namespace octac::semantic {
     bool isInteger(const Type &type);
 
     /**
+     * @brief Tells whether a type is a vector or a matrix.
+     *
+     * @param type The type to test.
+     * @return true for a vector or matrix.
+     */
+    bool isArray(const Type &type);
+
+    /**
+     * @brief Tells whether a type holds numbers.
+     *
+     * @param type The type to test.
+     * @return true for a number, or a vector or matrix of numbers.
+     */
+    bool hasNumbers(const Type &type);
+
+    /**
+     * @brief Tells whether a type holds bools.
+     *
+     * @param type The type to test.
+     * @return true for a bool, or a vector or matrix of bools.
+     */
+    bool hasBools(const Type &type);
+
+    /**
+     * @brief Tells whether two sizes can be the same. A size of 0 was not written.
+     *
+     * @param left One size.
+     * @param right The other size.
+     * @return true if either size is 0 or they are equal.
+     */
+    bool sameSize(std::size_t left, std::size_t right);
+
+    /**
+     * @brief Tells whether two types have the same kind and sizes, ignoring the element type.
+     *
+     * @param left One type.
+     * @param right The other type.
+     * @return true if the kinds are equal and every pair of sizes passes sameSize.
+     */
+    bool sameShape(const Type &left, const Type &right);
+
+    /**
+     * @brief Gives the shape that two types of the same shape share.
+     *
+     * @param left One type. Its element type is kept.
+     * @param right The other type, whose sizes are used where @p left has none.
+     * @return @p left with every unwritten size taken from @p right.
+     */
+    Type merge(const Type &left, const Type &right);
+
+    /**
+     * @brief Gives the type of one element of a vector or matrix.
+     *
+     * @param array The vector or matrix.
+     * @return The scalar of a vector, a row vector of a matrix, otherwise the Error type.
+     */
+    Type element(const Type &array);
+
+    /**
      * @brief Tells whether a scalar type is a floating-point type.
      *
      * @param scalar The scalar type.
