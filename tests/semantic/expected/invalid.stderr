@@ -43,3 +43,48 @@ invalid.oc:32:14: error: use of undeclared identifier 'd'
 invalid.oc:33:9: error: use of undeclared identifier 'later'
  33 |     a = later;
     |         ^~~~~
+invalid.oc:43:18: error: invalid operands to '+' ('bool' and 'i32')
+ 43 |     i32 a = flag + 1;
+    |                  ^
+invalid.oc:44:15: error: invalid operands to '-' ('string' and 'string')
+ 44 |     i32 b = s - "b";
+    |               ^
+invalid.oc:45:15: error: invalid operands to '%' ('f32' and 'i32')
+ 45 |     i32 c = x % 2;
+    |               ^
+invalid.oc:46:19: error: invalid operands to '<' ('bool' and 'bool')
+ 46 |     bool d = flag < true;
+    |                   ^
+invalid.oc:47:16: error: invalid operands to 'and' ('i32' and 'bool')
+ 47 |     bool e = 1 and flag;
+    |                ^~~
+invalid.oc:48:14: error: invalid operand to 'not' ('i32')
+ 48 |     bool f = not 3;
+    |              ^~~
+invalid.oc:49:13: error: invalid operand to unary '-' ('string')
+ 49 |     i32 g = -s;
+    |             ^
+invalid.oc:50:13: error: integer literal is too large
+ 50 |     i64 h = 99999999999999999999;
+    |             ^~~~~~~~~~~~~~~~~~~~
+invalid.oc:51:19: error: invalid operands to '+' ('bool' and 'i32')
+ 51 |     i32 k = (flag + 1) * 2;
+    |                   ^
+invalid.oc:57:26: warning: overflow in constant expression: 2147483648 does not fit in 'i32'
+ 57 |     i32 big = 2147483647 + 1;
+    |                          ^
+invalid.oc:58:36: warning: overflow in constant expression: 18446744073709551614 does not fit in 'i64'
+ 58 |     i64 huge = 9223372036854775807 * 2;
+    |                                    ^
+invalid.oc:59:15: warning: overflow in constant expression: 9223372036854775808 does not fit in 'i64'
+ 59 |     i64 low = -(-9223372036854775807 - 1);
+    |               ^
+invalid.oc:60:16: warning: division by zero
+ 60 |     i32 q = 10 / 0;
+    |                ^
+invalid.oc:61:16: warning: division by zero
+ 61 |     i32 r = 10 % (2 - 2);
+    |                ^
+invalid.oc:62:17: warning: division by zero
+ 62 |     f64 z = 1.5 / 0.0;
+    |                 ^

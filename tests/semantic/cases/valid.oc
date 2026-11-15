@@ -34,6 +34,21 @@ function scopes(i32 n, vector<f32, 3> v) -> i32 {
     return total;
 }
 
+// expressions: promotion, mixed operands, strings, comparisons, constants that fold
+function expressions() -> i32 {
+    i16 small = 2;
+    i64 big = 3000000000;
+    f32 x = 1.5;
+    string name = "octa" + "c";
+    bool ok = small < big and not (x >= 2.0) or name is "octac";
+    bool same = ok is not true;
+    i64 mixed = -small * big % 7 + 1;
+    f64 ratio = big / x - 0.5;
+    i16 folded = 100 * 300;
+    i32 quotient = 7 / 2;
+    return quotient;
+}
+
 function main() -> i32 {
     return 0;
 }

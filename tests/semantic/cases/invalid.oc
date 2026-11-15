@@ -35,6 +35,34 @@ function undeclared() -> i32 {
     return a;
 }
 
+// operators
+function operators() -> i32 {
+    bool flag = true;
+    string s = "a";
+    f32 x = 1.5;
+    i32 a = flag + 1;
+    i32 b = s - "b";
+    i32 c = x % 2;
+    bool d = flag < true;
+    bool e = 1 and flag;
+    bool f = not 3;
+    i32 g = -s;
+    i64 h = 99999999999999999999;
+    i32 k = (flag + 1) * 2;
+    return 0;
+}
+
+// constant expressions
+function constants() -> i32 {
+    i32 big = 2147483647 + 1;
+    i64 huge = 9223372036854775807 * 2;
+    i64 low = -(-9223372036854775807 - 1);
+    i32 q = 10 / 0;
+    i32 r = 10 % (2 - 2);
+    f64 z = 1.5 / 0.0;
+    return 0;
+}
+
 function main() -> i32 {
     return 0;
 }

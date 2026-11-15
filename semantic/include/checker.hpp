@@ -6,6 +6,8 @@
 #include "token.hpp"
 #include "type.hpp"
 
+#include <vector>
+
 namespace octac::semantic {
 
     /**
@@ -22,7 +24,7 @@ namespace octac::semantic {
         /**
          * @brief Creates a checker.
          *
-         * @param diagnostics Receives one diagnostic for every semantic error.
+         * @param diagnostics Receives one diagnostic for every semantic error and warning.
          */
         explicit Checker(utils::DiagnosticReporter &diagnostics);
 
@@ -34,7 +36,7 @@ namespace octac::semantic {
         void check(const parser::ParseNode &program);
 
     private:
-        utils::DiagnosticReporter &reporter;  ///< receives semantic errors
+        utils::DiagnosticReporter &reporter;  ///< receives semantic errors and warnings
         SymbolTable symbols;                  ///< the names visible at the current node
 
         /**
@@ -44,6 +46,14 @@ namespace octac::semantic {
          * @param message What is wrong.
          */
         void error(const lexer::Token &at, const std::string &message);
+
+        /**
+         * @brief Reports a warning and underlines the token where it is.
+         *
+         * @param at The token to underline.
+         * @param message What may be wrong.
+         */
+        void warning(const lexer::Token &at, const std::string &message);
 
         /**
          * @brief Checks one function and the functions after it.
@@ -81,8 +91,9 @@ namespace octac::semantic {
          * @brief Checks that a used name has been declared.
          *
          * @param name The identifier token being used.
+         * @return The declared type, or the Error type for an undeclared name.
          */
-        void use(const lexer::Token &name);
+        Type use(const lexer::Token &name);
 
         /**
          * @brief Checks a braced block in a new scope.
@@ -140,11 +151,135 @@ namespace octac::semantic {
         void cases(const parser::ParseNode &node);
 
         /**
-         * @brief Checks the names used in an expression.
+         * @brief Checks an `or` expression.
          *
-         * @param node An expression node, or any node below one.
+         * @param node An Expr node.
+         * @return The type of the expression.
          */
-        void expr(const parser::ParseNode &node);
+        Type expr(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks an `and` expression.
+         *
+         * @param node An AndExpr node.
+         * @return The type of the expression.
+         */
+        Type andExpr(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks a `not` expression.
+         *
+         * @param node A NotExpr node.
+         * @return The type of the expression.
+         */
+        Type notExpr(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks a comparison.
+         *
+         * @param node A Comp node.
+         * @return The type of the expression.
+         */
+        Type comp(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks a sum or difference.
+         *
+         * @param node A Sum node.
+         * @return The type of the expression.
+         */
+        Type sum(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks a product, quotient or remainder.
+         *
+         * @param node A Product node.
+         * @return The type of the expression.
+         */
+        Type product(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks a unary plus or minus.
+         *
+         * @param node An Operand node.
+         * @return The type of the expression.
+         */
+        Type operand(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks the subscripts and transposes after an operand.
+         *
+         * @param node An IndexedData node.
+         * @return The type of the expression.
+         */
+        Type indexedData(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks a name, call, literal, parenthesized expression or array literal.
+         *
+         * @param node A Data node.
+         * @return The type of the expression.
+         */
+        Type data(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks the arguments of a call or the elements of an array literal.
+         *
+         * @param node An Args node.
+         * @return The type of each argument, in order.
+         */
+        std::vector<Type> args(const parser::ParseNode &node);
+
+        /**
+         * @brief Gives the type of a literal.
+         *
+         * @param token An INT, FLOAT, STRING_LIT or BOOL_LIT token.
+         * @return Its type and value. An integer literal is i32 when it fits, otherwise i64.
+         */
+        Type literal(const lexer::Token &token);
+
+        /**
+         * @brief Checks the operands of `and` and `or`.
+         *
+         * @param left The type of the left operand.
+         * @param right The type of the right operand.
+         * @param op The operator token, where an error is reported.
+         * @return The type of the result.
+         */
+        Type logical(const Type &left, const Type &right, const lexer::Token &op);
+
+        /**
+         * @brief Checks the operands of `<`, `>`, `<=`, `>=`, `is` and `is not`.
+         *
+         * @param left The type of the left operand.
+         * @param right The type of the right operand.
+         * @param op The operator token, where an error is reported.
+         * @return The type of the result.
+         */
+        Type comparison(const Type &left, const Type &right, const lexer::Token &op);
+
+        /**
+         * @brief Checks the operands of `+`, `-`, `*`, `/`, `%`, `.*` and `./`.
+         *
+         * Arithmetic on two scalar constants is done at compile time. Division by a constant 0
+         * and a constant result that does not fit the result type are warnings.
+         *
+         * @param left The type of the left operand.
+         * @param right The type of the right operand.
+         * @param op The operator token, where an error is reported.
+         * @return The type of the result.
+         */
+        Type arithmetic(const Type &left, const Type &right, const lexer::Token &op);
+
+        /**
+         * @brief Reports operands that an operator does not accept.
+         *
+         * @param left The type of the left operand.
+         * @param right The type of the right operand.
+         * @param op The operator token.
+         * @return The Error type, so that the expression around it reports nothing more.
+         */
+        Type invalidOperands(const Type &left, const Type &right, const lexer::Token &op);
     };
 
 }  // namespace octac::semantic
