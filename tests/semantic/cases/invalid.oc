@@ -63,6 +63,38 @@ function constants() -> i32 {
     return 0;
 }
 
+// conversions
+function shrink(f64 v) -> f32 {
+    return v;
+}
+
+function flag() -> bool {
+    return 1;
+}
+
+function conversions() -> i32 {
+    i16 small = 2;
+    i64 wide = small;
+    f64 real = wide;
+    i32 narrow = wide;
+    f32 half = real;
+    i32 whole = real;
+    f16 tiny = small;
+    f32 single = narrow;
+    i16 lit = 40000;
+    f16 inexact = 4097;
+    i32 fraction = 7.5;
+    f32 val = 10;
+    val /= 2.0;
+    bool b = 1;
+    i32 n = true;
+    string s = 5;
+    i32 t = "x";
+    i32 c += 1;
+    narrow = real;
+    return 0;
+}
+
 function main() -> i32 {
     return 0;
 }

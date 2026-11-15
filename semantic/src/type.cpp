@@ -181,6 +181,21 @@ namespace octac::semantic {
         return value.integer >= low && value.integer <= high;
     }
 
+    bool narrowing(Scalar from, Scalar to) {
+        if (from == to || from == Scalar::Bool || to == Scalar::Bool) {
+            return false;
+        }
+        if (isFloat(from) != isFloat(to)) {
+            if (isFloat(from)) {
+                return true;  // a float loses its fraction in an integer
+            }
+            // the mantissa holds every i16 from f32 on, and every i32 only in f64
+            return !((from == Scalar::I16 && to >= Scalar::F32) ||
+                     (from == Scalar::I32 && to == Scalar::F64));
+        }
+        return from > to;
+    }
+
     std::string constantText(const Constant &value) {
         if (!value.real) {
             return std::to_string(value.integer);

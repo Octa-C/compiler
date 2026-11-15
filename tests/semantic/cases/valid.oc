@@ -49,6 +49,19 @@ function expressions() -> i32 {
     return quotient;
 }
 
+// conversions: widening is silent, and a constant is judged by its value
+function conversions(i16 s) -> f64 {
+    i32 widened = s;
+    i64 wider = widened;
+    f32 real = s;
+    f64 exact = widened;
+    i16 lit = 7;
+    f16 h = 2048;
+    f32 one = 1;
+    exact += 1;
+    return exact + real;
+}
+
 function main() -> i32 {
     return 0;
 }

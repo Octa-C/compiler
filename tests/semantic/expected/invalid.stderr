@@ -88,3 +88,57 @@ invalid.oc:61:16: warning: division by zero
 invalid.oc:62:17: warning: division by zero
  62 |     f64 z = 1.5 / 0.0;
     |                 ^
+invalid.oc:68:5: warning: implicit conversion from 'f64' to 'f32' may lose precision in return from 'shrink'
+ 68 |     return v;
+    |     ^~~~~~
+invalid.oc:72:5: error: cannot convert 'i32' to 'bool' in return from 'flag'
+ 72 |     return 1;
+    |     ^~~~~~
+invalid.oc:78:9: warning: implicit conversion from 'i64' to 'f64' may lose precision in initialization of 'real'
+ 78 |     f64 real = wide;
+    |         ^~~~
+invalid.oc:79:9: warning: implicit conversion from 'i64' to 'i32' may truncate in initialization of 'narrow'
+ 79 |     i32 narrow = wide;
+    |         ^~~~~~
+invalid.oc:80:9: warning: implicit conversion from 'f64' to 'f32' may lose precision in initialization of 'half'
+ 80 |     f32 half = real;
+    |         ^~~~
+invalid.oc:81:9: warning: implicit conversion from 'f64' to 'i32' truncates in initialization of 'whole'
+ 81 |     i32 whole = real;
+    |         ^~~~~
+invalid.oc:82:9: warning: implicit conversion from 'i16' to 'f16' may lose precision in initialization of 'tiny'
+ 82 |     f16 tiny = small;
+    |         ^~~~
+invalid.oc:83:9: warning: implicit conversion from 'i32' to 'f32' may lose precision in initialization of 'single'
+ 83 |     f32 single = narrow;
+    |         ^~~~~~
+invalid.oc:84:9: warning: constant 40000 does not fit in 'i16' in initialization of 'lit'
+ 84 |     i16 lit = 40000;
+    |         ^~~
+invalid.oc:85:9: warning: constant 4097 does not fit in 'f16' in initialization of 'inexact'
+ 85 |     f16 inexact = 4097;
+    |         ^~~~~~~
+invalid.oc:86:9: warning: constant 7.5 does not fit in 'i32' in initialization of 'fraction'
+ 86 |     i32 fraction = 7.5;
+    |         ^~~~~~~~
+invalid.oc:88:5: warning: implicit conversion from 'f64' to 'f32' may lose precision in assignment to 'val'
+ 88 |     val /= 2.0;
+    |     ^~~
+invalid.oc:89:10: error: cannot convert 'i32' to 'bool' in initialization of 'b'
+ 89 |     bool b = 1;
+    |          ^
+invalid.oc:90:9: error: cannot convert 'bool' to 'i32' in initialization of 'n'
+ 90 |     i32 n = true;
+    |         ^
+invalid.oc:91:12: error: cannot convert 'i32' to 'string' in initialization of 's'
+ 91 |     string s = 5;
+    |            ^
+invalid.oc:92:9: error: cannot convert 'string' to 'i32' in initialization of 't'
+ 92 |     i32 t = "x";
+    |         ^
+invalid.oc:93:11: error: '+=' cannot be used in a declaration
+ 93 |     i32 c += 1;
+    |           ^~
+invalid.oc:94:5: warning: implicit conversion from 'f64' to 'i32' truncates in assignment to 'narrow'
+ 94 |     narrow = real;
+    |     ^~~~~~

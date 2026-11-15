@@ -184,6 +184,8 @@ namespace octac::semantic {
         if (node.children.empty()) {
             return;
         }
+        current = node.children[1].token().value;
+        returnType = type(node.children[6]);
         symbols.enterScope();
         params(node.children[3]);
         stmts(node.children[8]);
@@ -255,6 +257,59 @@ namespace octac::semantic {
         return Type{};
     }
 
+    void Checker::convert(const Type &from, const Type &to, const Token &where,
+                          const std::string &context) {
+        if (isError(from) || isError(to)) {
+            return;
+        }
+        // a dimension of 0 was not written, so it matches any size
+        const bool sameShape = from.kind == to.kind &&
+                               (from.rows == 0 || to.rows == 0 || from.rows == to.rows) &&
+                               (from.cols == 0 || to.cols == 0 || from.cols == to.cols);
+        const bool boolAndNumber = (from.scalar == Scalar::Bool) != (to.scalar == Scalar::Bool);
+        if (!sameShape || (from.kind != TypeKind::String && boolAndNumber)) {
+            error(where,
+                  "cannot convert '" + typeName(from) + "' to '" + typeName(to) + "'" + context);
+            return;
+        }
+        if (from.kind == TypeKind::String) {
+            return;
+        }
+        if (!from.values.empty()) {
+            // a constant is judged by its value, not by its type
+            for (const Constant &value : from.values) {
+                if (!fits(value, to.scalar)) {
+                    warning(where, "constant " + constantText(value) + " does not fit in '" +
+                                       scalarName(to.scalar) + "'" + context);
+                    return;
+                }
+            }
+            return;
+        }
+        if (!narrowing(from.scalar, to.scalar)) {
+            return;
+        }
+        std::string effect = "may lose precision";  // a float to a float, an integer to a float
+        if (isFloat(from.scalar) && !isFloat(to.scalar)) {
+            effect = "truncates";
+        } else if (!isFloat(to.scalar)) {
+            effect = "may truncate";  // an integer to a narrower integer
+        }
+        warning(where, "implicit conversion from '" + typeName(from) + "' to '" + typeName(to) +
+                           "' " + effect + context);
+    }
+
+    void Checker::assign(const Type &target, const Token &name, const Token &op,
+                         const Type &value) {
+        Type stored = value;
+        if (op.value != "=") {
+            Token arithmeticOp = op;
+            arithmeticOp.value.pop_back();  // x += e is checked as x = x + e
+            stored = arithmetic(target, value, arithmeticOp);
+        }
+        convert(stored, target, name, " in assignment to '" + name.value + "'");
+    }
+
     void Checker::block(const ParseNode &node) {
         symbols.enterScope();
         stmts(node);
@@ -274,8 +329,16 @@ namespace octac::semantic {
         const ParseNode &first = node.children[0];
         if (!first.isLeaf()) {
             // Type ID = Expr ;  The initializer is checked before the name is declared.
-            expr(node.children[3]);
-            declare(type(first), node.children[1].token());
+            const Type declared = type(first);
+            const Token &name = node.children[1].token();
+            const Token &op = node.children[2].token();
+            const Type value = expr(node.children[3]);
+            if (op.value != "=") {
+                error(op, "'" + op.value + "' cannot be used in a declaration");
+            } else {
+                convert(value, declared, name, " in initialization of '" + name.value + "'");
+            }
+            declare(declared, name);
             return;
         }
         const Token &keyword = first.token();  // IF, FOR, RETURN, ... or the ID of an assignment
@@ -310,7 +373,8 @@ namespace octac::semantic {
             }
             break;
         case TokenType::Return:  // RETURN Expr ;
-            expr(node.children[1]);
+            convert(expr(node.children[1]), returnType, keyword,
+                    " in return from '" + current + "'");
             break;
         default:  // BREAK ; and CONTINUE ;
             break;
@@ -324,15 +388,20 @@ namespace octac::semantic {
             args(node.children[1]);  // a call: function names are checked in a later commit
             return;
         }
-        use(name);
-        expr(node.children[1]);
-        if (isToken(node.children[0], TokenType::LBracket)) {
-            const ParseNode &rest = node.children[3];
-            expr(rest.children[1]);
-            if (isToken(rest.children[0], TokenType::LBracket)) {
-                expr(rest.children[4]);
-            }
+        const Type target = use(name);
+        if (isToken(node.children[0], TokenType::Assignment)) {
+            assign(target, name, node.children[0].token(), expr(node.children[1]));
+            return;
         }
+        expr(node.children[1]);
+        const ParseNode &rest = node.children[3];
+        if (isToken(rest.children[0], TokenType::Assignment)) {
+            // the element type of a subscript is added in a later commit
+            assign(Type{}, name, rest.children[0].token(), expr(rest.children[1]));
+            return;
+        }
+        expr(rest.children[1]);
+        assign(Type{}, name, rest.children[3].token(), expr(rest.children[4]));
     }
 
     // StmtP3: = Expr ... Expr ) { Stmts } | IN Expr ) { Stmts }

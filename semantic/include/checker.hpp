@@ -6,6 +6,7 @@
 #include "token.hpp"
 #include "type.hpp"
 
+#include <string>
 #include <vector>
 
 namespace octac::semantic {
@@ -38,6 +39,8 @@ namespace octac::semantic {
     private:
         utils::DiagnosticReporter &reporter;  ///< receives semantic errors and warnings
         SymbolTable symbols;                  ///< the names visible at the current node
+        std::string current;                  ///< the name of the function being checked
+        Type returnType;                      ///< the return type of the function being checked
 
         /**
          * @brief Reports an error and underlines the token where it is.
@@ -94,6 +97,34 @@ namespace octac::semantic {
          * @return The declared type, or the Error type for an undeclared name.
          */
         Type use(const lexer::Token &name);
+
+        /**
+         * @brief Checks that a value can be stored in a place of another type.
+         *
+         * Widening is silent. A constant is checked by its value: a warning when it does not fit
+         * the type. Narrowing a value that is not constant is a warning. A different shape, and
+         * a conversion between bool and a number, is an error.
+         *
+         * @param from The type of the value.
+         * @param to The type of the place it is stored in.
+         * @param where The token where a diagnostic is reported.
+         * @param context The end of the message, such as " in initialization of 'x'".
+         */
+        void convert(const Type &from, const Type &to, const lexer::Token &where,
+                     const std::string &context);
+
+        /**
+         * @brief Checks an assignment `x = e`, or a compound one such as `x += e`.
+         *
+         * A compound assignment `x op= e` is checked as `x = x op e`.
+         *
+         * @param target The type of the place assigned to.
+         * @param name The variable assigned to.
+         * @param op The ASSIGNMENT token.
+         * @param value The type of the right-hand side.
+         */
+        void assign(const Type &target, const lexer::Token &name, const lexer::Token &op,
+                    const Type &value);
 
         /**
          * @brief Checks a braced block in a new scope.

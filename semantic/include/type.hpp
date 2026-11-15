@@ -161,6 +161,20 @@ namespace octac::semantic {
     bool fits(const Constant &value, Scalar scalar);
 
     /**
+     * @brief Tells whether converting one number type to another can lose information.
+     *
+     * Float to integer, a wider type to a narrower one of the same family, and an integer to a
+     * float whose mantissa is too short for it (i16 to f16, i32 to f16 or f32, i64 to any float)
+     * are narrowing.
+     *
+     * @param from The type of the value.
+     * @param to The type it is converted to.
+     * @return true for a narrowing conversion. Conversions with bool are never narrowing: they
+     * are not allowed at all.
+     */
+    bool narrowing(Scalar from, Scalar to);
+
+    /**
      * @brief Writes a constant for a diagnostic.
      *
      * @param value The constant.
