@@ -10,11 +10,21 @@
 namespace octac::semantic {
 
     /**
+     * @brief What a Symbol names. Functions are kept apart, as Function records.
+     */
+    enum class SymbolKind {
+        Variable,  ///< a local variable or a loop variable
+        Parameter  ///< a parameter of a function
+    };
+
+    /**
      * @brief A declared name and what the checker knows about it.
      */
     struct Symbol {
         std::string name;    ///< the identifier as written
+        SymbolKind kind;     ///< a variable or a parameter
         Type type;           ///< the declared type
+        std::size_t level;   ///< the scope it is declared in; 0 is the function scope
         std::size_t line;    ///< 1-based line of the declaring identifier
         std::size_t column;  ///< 1-based column of the declaring identifier
     };
@@ -46,6 +56,13 @@ namespace octac::semantic {
          * @brief Closes the innermost scope and forgets the names declared in it.
          */
         void exitScope();
+
+        /**
+         * @brief Gives the level of the innermost scope.
+         *
+         * @return 0 for the function scope, one more for each block inside it.
+         */
+        std::size_t level() const;
 
         /**
          * @brief Adds a symbol to the innermost scope.

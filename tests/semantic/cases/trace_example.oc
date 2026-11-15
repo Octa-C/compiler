@@ -1,0 +1,12 @@
+function scale(f64 x, i32 n) -> f64 {
+    f64 total = x * n + 1.5;
+    if (n > 2) {
+        i32 x = n - 2;
+        total = total + x;    // A
+    }
+    return total;             // B
+}
+function main() -> i32 {
+    f64 r = scale(1.5, 4);
+    return 0;
+}

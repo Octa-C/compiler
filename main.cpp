@@ -38,6 +38,13 @@ namespace {
     }
 
     /**
+     * @brief Writes a count with the right plural, such as "1 warning" or "2 warnings".
+     */
+    std::string count(std::size_t number, const std::string &what) {
+        return std::to_string(number) + " " + what + (number == 1 ? "" : "s");
+    }
+
+    /**
      * @brief Flushes the output stream and picks the exit code.
      *
      * @param out The stream the output was written to.
@@ -63,6 +70,9 @@ static int run(int argc, char **argv) {
     args.addFlag("emit-tokens", '\0', "Stop after lexical analysis and print the token stream.");
     args.addFlag("emit-parse-tree", '\0', "Stop after parsing and print the parse tree.");
     args.addOption("output", 'o', "file", "Write the output to <file> instead of standard output.");
+    args.addFlag("report", '\0',
+                 "End with one line that names the kind of errors found, or says that the "
+                 "semantic analysis succeeded.");
     args.addPositional("input", "The OctaC source file to compile.");
 
     switch (args.parse(argc, argv)) {
@@ -78,9 +88,14 @@ static int run(int argc, char **argv) {
     const std::optional<std::string> outputPath = args.option("output");
     const bool emitTokens = args.flag("emit-tokens");
     const bool emitParseTree = args.flag("emit-parse-tree");
+    const bool report = args.flag("report");
 
     if (emitTokens && emitParseTree) {
         fatal("options '--emit-tokens' and '--emit-parse-tree' cannot be combined");
+        return kExitUsage;
+    }
+    if (report && (emitTokens || emitParseTree)) {
+        fatal("option '--report' cannot be combined with '--emit-tokens' or '--emit-parse-tree'");
         return kExitUsage;
     }
     if (outputPath && !emitTokens && !emitParseTree) {
@@ -116,6 +131,10 @@ static int run(int argc, char **argv) {
     }
 
     if (reporter.errorCount() > 0) {
+        if (report) {
+            std::cerr << "octacc: " << count(reporter.errorCount(), "lexical error")
+                      << "; the program was not parsed\n";
+        }
         return kExitErrors;
     }
 
@@ -127,6 +146,19 @@ static int run(int argc, char **argv) {
     if (tree && !emitParseTree) {
         Checker checker(reporter);
         checker.check(*tree);
+    }
+    if (report) {
+        // the phases never mix: a syntax error stops before the checker runs
+        if (!tree) {
+            std::cerr << "octacc: " << count(reporter.errorCount(), "syntax error")
+                      << "; semantic analysis was not run\n";
+        } else if (reporter.errorCount() > 0) {
+            std::cerr << "octacc: " << count(reporter.errorCount(), "semantic error") << ", "
+                      << count(reporter.warningCount(), "warning") << '\n';
+        } else {
+            out << "octacc: semantic analysis succeeded, "
+                << count(reporter.warningCount(), "warning") << '\n';
+        }
     }
     return finish(out, outputPath, reporter);
 }

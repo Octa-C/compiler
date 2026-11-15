@@ -10,6 +10,10 @@ namespace octac::semantic {
         scopes.pop_back();
     }
 
+    std::size_t SymbolTable::level() const {
+        return scopes.size() - 1;
+    }
+
     void SymbolTable::declare(const Symbol &symbol) {
         scopes.back().emplace(symbol.name, symbol);
     }

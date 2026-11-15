@@ -295,7 +295,7 @@ namespace octac::semantic {
             // a ParamListP starts with a comma, a ParamList does not
             const std::size_t first = isToken(list->children[0], TokenType::Comma) ? 1 : 0;
             result.push_back(type(list->children[first]));
-            declare(result.back(), list->children[first + 1].token());
+            declare(result.back(), list->children[first + 1].token(), SymbolKind::Parameter);
             list = &list->children[first + 2];
         }
         return result;
@@ -373,14 +373,15 @@ namespace octac::semantic {
         return static_cast<std::size_t>(value);
     }
 
-    void Checker::declare(const Type &declared, const Token &name) {
+    void Checker::declare(const Type &declared, const Token &name, SymbolKind kind) {
         if (const Symbol *previous = symbols.lookupCurrent(name.value)) {
             error(name, "redeclaration of '" + name.value + "'");
             reporter.note(previous->line, previous->column, name.value.size(),
                           "'" + name.value + "' was first declared here");
             return;
         }
-        symbols.declare(Symbol{name.value, declared, name.line, name.column});
+        symbols.declare(
+            Symbol{name.value, kind, declared, symbols.level(), name.line, name.column});
     }
 
     Type Checker::use(const Token &name) {
@@ -494,7 +495,7 @@ namespace octac::semantic {
             } else {
                 convert(value, declared, name, " in initialization of '" + name.value + "'");
             }
-            declare(withSizes(declared, value), name);
+            declare(withSizes(declared, value), name, SymbolKind::Variable);
             return Next;
         }
         const Token &keyword = first.token();  // IF, FOR, RETURN, ... or the ID of an assignment
@@ -619,7 +620,7 @@ namespace octac::semantic {
         } else if (!isError(first)) {
             error(op, "cannot loop over '" + typeName(first) + "'");
         }
-        declare(loopType, name);
+        declare(loopType, name, SymbolKind::Variable);
         ++loops;
         const Outcomes body = stmts(node.children[node.children.size() - 2]);  // before }
         --loops;

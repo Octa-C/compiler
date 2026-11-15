@@ -131,8 +131,9 @@ namespace octac::semantic {
          *
          * @param declared The declared type.
          * @param name The identifier token being declared.
+         * @param kind Whether it is a variable or a parameter.
          */
-        void declare(const Type &declared, const lexer::Token &name);
+        void declare(const Type &declared, const lexer::Token &name, SymbolKind kind);
 
         /**
          * @brief Checks that a used name has been declared.

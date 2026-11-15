@@ -181,3 +181,44 @@ def test_emit_flags_cannot_be_combined(compiler, source):
     proc = run(compiler, "--emit-tokens", "--emit-parse-tree", str(source))
     assert proc.returncode == 2
     assert "cannot be combined" in proc.stderr
+
+
+def write(tmp_path, text):
+    path = tmp_path / "prog.oc"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_report_says_a_valid_program_succeeded(compiler, tmp_path):
+    path = write(tmp_path, "function main() -> i32 {\n    return 0;\n}\n")
+    proc = run(compiler, "--report", str(path))
+    assert proc.returncode == 0
+    assert proc.stdout == "octacc: semantic analysis succeeded, 0 warnings\n"
+    assert proc.stderr == ""
+
+
+def test_report_names_semantic_errors(compiler, tmp_path):
+    path = write(tmp_path, "function main() -> i32 {\n    i32 a = b;\n    return 0;\n}\n")
+    proc = run(compiler, "--report", str(path))
+    assert proc.returncode == 1
+    assert proc.stderr.splitlines()[-1] == "octacc: 1 semantic error, 0 warnings"
+
+
+def test_report_names_syntax_errors(compiler, tmp_path):
+    path = write(tmp_path, "function main() -> i32 {\n    i32 a = ;\n    return 0;\n}\n")
+    proc = run(compiler, "--report", str(path))
+    assert proc.returncode == 1
+    assert proc.stderr.splitlines()[-1] == "octacc: 1 syntax error; semantic analysis was not run"
+
+
+def test_report_names_lexical_errors(compiler, tmp_path):
+    path = write(tmp_path, "function main() -> i32 {\n    i32 a = 1 # 2;\n    return 0;\n}\n")
+    proc = run(compiler, "--report", str(path))
+    assert proc.returncode == 1
+    assert proc.stderr.splitlines()[-1] == "octacc: 1 lexical error; the program was not parsed"
+
+
+def test_report_cannot_be_combined_with_an_emit_flag(compiler, source):
+    proc = run(compiler, "--report", "--emit-tokens", str(source))
+    assert proc.returncode == 2
+    assert "cannot be combined" in proc.stderr

@@ -39,7 +39,7 @@ its test suite.
 |---|---|
 | Lexical analysis | Done ([lexer/](lexer/README.md)) |
 | Parsing | Done ([parser/](parser/README.md)) |
-| Semantic analysis | Not started |
+| Semantic analysis | Done ([semantic/](semantic/)) |
 | Code generation | Not started |
 
 ## Quick Start
@@ -48,8 +48,17 @@ Requires `g++`, `make` and Python 3.
 
 ```sh
 make
+build/octacc tests/semantic/cases/trace_example.oc            # lex, parse and check
+build/octacc --report tests/semantic/cases/trace_example.oc   # the same, then a summary line
 build/octacc --emit-tokens tests/lexer/cases/sample.oc
 ```
+
+Without an option the compiler lexes, parses and checks the program. It prints
+nothing for a valid program and exits with 0; otherwise it prints each error and
+warning with its line and column, and exits with 1 if there was an error.
+`--report` adds a last line that names the kind of errors found (lexical, syntax
+or semantic), or says `octacc: semantic analysis succeeded`. A lexical error
+stops before parsing, and a syntax error stops before checking.
 
 `--emit-tokens` stops after lexical analysis and prints each token as
 `<TYPE, value>`, one per line, ending with `<COMPILER_EOF,>`. See the
@@ -103,12 +112,22 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 │   │   │   └── parse_tree_view.js    # expand, collapse, pan and zoom in the HTML page
 │   │   └── visualize_parse_tree.py   # draws a parse tree as SVG or HTML
 │   └── README.md                     # parse tree format, error recovery and design
+├── semantic
+│   ├── include
+│   │   ├── checker.hpp               # Checker class, the semantic analyzer
+│   │   ├── symbol_table.hpp          # Symbol and Function records, SymbolTable
+│   │   └── type.hpp                  # Type struct, conversion and constant helpers
+│   └── src
+│       ├── checker.cpp               # one function per nonterminal, every semantic check
+│       ├── symbol_table.cpp          # the stack of scopes
+│       └── type.cpp                  # type names, widening, narrowing, constant fits
 ├── specs
 │   └── tokens.txt                    # the token set, source of truth for the lexer
 ├── tests
 │   ├── driver/                       # command line tests
 │   ├── lexer/                        # token stream and diagnostics tests
-│   └── parser/                       # parse tree, diagnostics and tools tests
+│   ├── parser/                       # parse tree, diagnostics and tools tests
+│   └── semantic/                     # programs and their expected semantic diagnostics
 ├── utils
 │   ├── include
 │   │   ├── arg_parser.hpp            # ArgParser, a command line parser
