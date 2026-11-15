@@ -1,0 +1,138 @@
+constants.oc:4:9: warning: constant 2147483648 does not fit in 'i32' in initialization of 'b'
+ 4 |     i32 b = 2147483648;
+   |         ^
+constants.oc:12:13: error: integer literal is too large
+ 12 |     i64 a = 9223372036854775808;
+    |             ^~~~~~~~~~~~~~~~~~~
+constants.oc:19:9: warning: constant -2147483649 does not fit in 'i32' in initialization of 'b'
+ 19 |     i32 b = -2147483649;
+    |         ^
+constants.oc:21:9: warning: constant -32769 does not fit in 'i16' in initialization of 'd'
+ 21 |     i16 d = -32769;
+    |         ^
+constants.oc:37:9: warning: constant 1e+39 does not fit in 'f32' in initialization of 'b'
+ 37 |     f32 b = 1e39;
+    |         ^
+constants.oc:39:9: warning: constant 65505 does not fit in 'f16' in initialization of 'd'
+ 39 |     f16 d = 65505.0;
+    |         ^
+constants.oc:40:9: warning: constant 70000 does not fit in 'f16' in initialization of 'e'
+ 40 |     f16 e = 70000.0;
+    |         ^
+constants.oc:49:9: warning: constant 4097 does not fit in 'f16' in initialization of 'c'
+ 49 |     f16 c = 4097;
+    |         ^
+constants.oc:51:9: warning: constant 16777217 does not fit in 'f32' in initialization of 'e'
+ 51 |     f32 e = 16777217;
+    |         ^
+constants.oc:53:9: warning: constant 9007199254740993 does not fit in 'f64' in initialization of 'g'
+ 53 |     f64 g = 9007199254740993;
+    |         ^
+constants.oc:62:9: warning: implicit conversion from 'i16' to 'f16' may lose precision in initialization of 'a'
+ 62 |     f16 a = s;
+    |         ^
+constants.oc:65:9: warning: implicit conversion from 'i32' to 'f16' may lose precision in initialization of 'd'
+ 65 |     f16 d = n;
+    |         ^
+constants.oc:66:9: warning: implicit conversion from 'i32' to 'f32' may lose precision in initialization of 'e'
+ 66 |     f32 e = n;
+    |         ^
+constants.oc:68:9: warning: implicit conversion from 'i64' to 'f16' may lose precision in initialization of 'g'
+ 68 |     f16 g = big;
+    |         ^
+constants.oc:69:9: warning: implicit conversion from 'i64' to 'f32' may lose precision in initialization of 'h'
+ 69 |     f32 h = big;
+    |         ^
+constants.oc:70:9: warning: implicit conversion from 'i64' to 'f64' may lose precision in initialization of 'i'
+ 70 |     f64 i = big;
+    |         ^
+constants.oc:79:9: warning: implicit conversion from 'f64' to 'f32' may lose precision in initialization of 'd'
+ 79 |     f32 d = a;
+    |         ^
+constants.oc:80:9: warning: implicit conversion from 'f64' to 'f16' may lose precision in initialization of 'e'
+ 80 |     f16 e = a;
+    |         ^
+constants.oc:81:9: warning: implicit conversion from 'f32' to 'f16' may lose precision in initialization of 'f'
+ 81 |     f16 f = b;
+    |         ^
+constants.oc:90:9: warning: implicit conversion from 'f64' to 'i32' truncates in initialization of 'b'
+ 90 |     i32 b = a;
+    |         ^
+constants.oc:92:9: warning: implicit conversion from 'i64' to 'i32' may truncate in initialization of 'c'
+ 92 |     i32 c = big;
+    |         ^
+constants.oc:93:9: warning: implicit conversion from 'i64' to 'f64' may lose precision in initialization of 'd'
+ 93 |     f64 d = big;
+    |         ^
+constants.oc:94:9: warning: implicit conversion from 'f64' to 'f32' may lose precision in initialization of 'e'
+ 94 |     f32 e = a;
+    |         ^
+constants.oc:100:26: warning: overflow in constant expression: 4000000000 does not fit in 'i32'
+ 100 |     i64 big = 2000000000 + 2000000000;
+     |                          ^
+constants.oc:102:24: warning: overflow in constant expression: 2147483648 does not fit in 'i32'
+ 102 |     i32 a = 2147483647 + 1;
+     |                        ^
+constants.oc:110:9: warning: constant 40000 does not fit in 'i16' in initialization of 'b'
+ 110 |     i16 b = 100 * 400;
+     |         ^
+constants.oc:114:9: warning: constant 40000 does not fit in 'i16' in initialization of 'f'
+ 114 |     i16 f = 80000 / 2;
+     |         ^
+constants.oc:120:9: warning: constant 40000 does not fit in 'i16' in initialization of 'a'
+ 120 |     i16 a = (200 * 200);
+     |         ^
+constants.oc:121:9: warning: constant -40000 does not fit in 'i16' in initialization of 'b'
+ 121 |     i16 b = -(200 * 200);
+     |         ^
+constants.oc:130:9: warning: implicit conversion from 'i32' to 'i16' may truncate in initialization of 'a'
+ 130 |     i16 a = n;
+     |         ^
+constants.oc:138:9: warning: implicit conversion from 'i32' to 'i16' may truncate in initialization of 'c'
+ 138 |     i16 c = a + b;
+     |         ^
+constants.oc:140:9: warning: implicit conversion from 'i32' to 'i16' may truncate in initialization of 'e'
+ 140 |     i16 e = -a;
+     |         ^
+constants.oc:152:9: warning: implicit conversion from 'i64' to 'i32' may truncate in initialization of 'f'
+ 152 |     i32 f = a + b;
+     |         ^
+constants.oc:155:9: warning: implicit conversion from 'f64' to 'f32' may lose precision in initialization of 'i'
+ 155 |     f32 i = c + d;
+     |         ^
+constants.oc:163:15: error: invalid operands to '%' ('i32' and 'f64')
+ 163 |     i32 b = 5 % 2.0;
+     |               ^
+constants.oc:164:17: error: invalid operands to '%' ('f64' and 'i32')
+ 164 |     f64 c = 5.0 % 2;
+     |                 ^
+constants.oc:165:17: error: invalid operands to '%' ('f64' and 'f64')
+ 165 |     f64 d = 5.5 % 2.5;
+     |                 ^
+constants.oc:171:15: warning: division by zero
+ 171 |     i32 a = 1 / (2 - 2);
+     |               ^
+constants.oc:174:17: warning: division by zero
+ 174 |     f64 c = 1.5 / 0.0;
+     |                 ^
+constants.oc:181:5: warning: implicit conversion from 'i32' to 'i16' may truncate in assignment to 's'
+ 181 |     s += 1;
+     |     ^
+constants.oc:182:5: warning: implicit conversion from 'i32' to 'i16' may truncate in assignment to 's'
+ 182 |     s = s + 1;
+     |     ^
+constants.oc:186:5: warning: implicit conversion from 'f64' to 'f32' may lose precision in assignment to 'f'
+ 186 |     f /= 2.0;
+     |     ^
+constants.oc:195:7: warning: division by zero
+ 195 |     n /= 0;
+     |       ^
+constants.oc:201:11: error: '+=' cannot be used in a declaration
+ 201 |     i32 a += 1;
+     |           ^~
+constants.oc:202:11: error: '-=' cannot be used in a declaration
+ 202 |     i32 b -= 1;
+     |           ^~
+constants.oc:208:16: error: '+=' cannot be used in a declaration
+ 208 |     for (i32 i += 0 ... 3) {
+     |                ^~

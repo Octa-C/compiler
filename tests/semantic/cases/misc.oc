@@ -1,0 +1,141 @@
+// many errors are all reported
+function many_errors_are_all_reported() -> i32 {
+    i32 a = "x";
+    string b = 1;
+    c = 1;
+    i32 d = e;
+    return 0;
+}
+
+// error in one function does not hide another
+
+function error_in_one_function_does_not_hide_another_f() -> i32 {
+    i32 a = "x";
+    return a;
+}
+function error_in_one_function_does_not_hide_another_g() -> i32 {
+    string b = 1;
+    return 0;
+}
+function error_in_one_function_does_not_hide_another() -> i32 {
+    return 0;
+}
+
+// undeclared variable reported each time
+function undeclared_variable_reported_each_time() -> i32 {
+    i32 a = zz + zz;
+    i32 b = zz;
+    return 0;
+}
+
+// failed declaration still declares name
+function failed_declaration_still_declares_name() -> i32 {
+    i32 a = "x";
+    i32 b = a + 1;
+    return 0;
+}
+
+// failed declaration with undeclared initializer declares name
+function failed_declaration_with_undeclared_initializer_declares_name() -> i32 {
+    i32 a = zz;
+    i32 b = a + 1;
+    return 0;
+}
+
+// operators on error operands do not cascade
+function operators_on_error_operands_do_not_cascade() -> i32 {
+    i32 a = zz + 1 * 2;
+    bool b = zz is 1;
+    bool c = not zz;
+    bool d = zz and 1 < 2;
+    i32 e = zz + "x";
+    i32 f = zz[0] + zz(1);
+    return 0;
+}
+
+// error in condition does not cascade
+function error_in_condition_does_not_cascade() -> i32 {
+    if (zz) {
+    }
+    until (zz is 1) {
+    }
+    return 0;
+}
+
+// statement after error is still checked
+function statement_after_error_is_still_checked() -> i32 {
+    i32 a = "x";
+    i32 b = "y";
+    return 0;
+}
+
+// same name as variable in different functions
+
+function same_name_as_variable_in_different_functions_f() -> i32 {
+    i32 a = 1;
+    return a;
+}
+function same_name_as_variable_in_different_functions_g() -> i32 {
+    i32 a = 2;
+    return a;
+}
+function same_name_as_variable_in_different_functions() -> i32 {
+    return same_name_as_variable_in_different_functions_f() + same_name_as_variable_in_different_functions_g();
+}
+
+// deep nesting
+function deep_nesting() -> i32 {
+    i32 a = 1;
+    if (true) {
+        until (false) {
+            for (i32 i = 0 ... 3) {
+                caseof (i) {
+                    case 1:
+                        if (a is 1) {
+                            break;
+                        }
+                    default:
+                        continue;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// long expression chain
+function long_expression_chain() -> i32 {
+    i32 a = 1 + 2 - 3 * 4 / 5 % 6 + 7 - 8;
+    bool b = a < 1 and a > 0 or not (a is 3) and a <= 4 or a >= 5;
+    return 0;
+}
+
+// shadowing in every construct
+function shadowing_in_every_construct() -> i32 {
+    i32 a = 1;
+    if (true) {
+        string a = "x";
+    } elseif (true) {
+        vector<i32> a = [1];
+    } else {
+        bool a = true;
+    }
+    until (false) {
+        f64 a = 1.5;
+        break;
+    }
+    do {
+        i64 a = 1;
+    } until (true);
+    caseof (1) {
+        case 1:
+            string a = "y";
+        default:
+            string a = "z";
+    }
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

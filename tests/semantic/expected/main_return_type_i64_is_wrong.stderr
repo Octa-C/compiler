@@ -1,0 +1,3 @@
+main_return_type_i64_is_wrong.oc:2:10: error: 'main' must have no parameters and return 'i32'
+ 2 | function main() -> i64 {
+   |          ^~~~

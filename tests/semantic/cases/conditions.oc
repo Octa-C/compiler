@@ -1,0 +1,46 @@
+// condition bool ok
+function condition_bool_ok() -> i32 {
+    if (true) {
+    }
+    until (false) {
+    }
+    do {
+    } until (1 < 2);
+    return 0;
+}
+
+// condition not bool is error
+function condition_not_bool_is_error() -> i32 {
+    if (1) {
+    }
+    until (2) {
+    }
+    do {
+    } until (3);
+    return 0;
+}
+
+// condition string error
+function condition_string_error() -> i32 {
+    if ("a") {
+    }
+    until ("b") {
+    }
+    do {
+    } until ("c");
+    return 0;
+}
+
+// elseif conditions
+function elseif_conditions() -> i32 {
+    if (true) {
+    } elseif (1) {
+    } elseif ("a") {
+    } else {
+    }
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

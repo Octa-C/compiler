@@ -1,0 +1,3 @@
+main_cannot_be_called.oc:3:12: error: 'main' cannot be called
+ 3 |     return main();
+   |            ^~~~

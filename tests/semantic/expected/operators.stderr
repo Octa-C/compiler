@@ -1,0 +1,144 @@
+operators.oc:11:20: error: invalid operands to '-' ('string' and 'string')
+ 11 |     string s = "a" - "b";
+    |                    ^
+operators.oc:12:17: error: invalid operands to '*' ('string' and 'i32')
+ 12 |     i32 n = "a" * 2;
+    |                 ^
+operators.oc:13:15: error: invalid operands to '-' ('i32' and 'string')
+ 13 |     i32 m = 1 - "a";
+    |               ^
+operators.oc:19:18: error: invalid operands to '+' ('bool' and 'bool')
+ 19 |     i32 a = true + true;
+    |                  ^
+operators.oc:20:19: error: invalid operands to '<' ('bool' and 'bool')
+ 20 |     bool b = true < false;
+    |                   ^
+operators.oc:30:16: error: invalid operand to unary '-' ('string')
+ 30 |     string t = -s;
+    |                ^
+operators.oc:46:12: error: cannot convert 'bool' to 'string' in initialization of 's'
+ 46 |     string s = 1 < 2;
+    |            ^
+operators.oc:52:18: error: invalid operands to '<' ('string' and 'i32')
+ 52 |     bool a = "a" < 1;
+    |                  ^
+operators.oc:53:16: error: invalid operands to '>' ('i32' and 'string')
+ 53 |     bool b = 1 > "a";
+    |                ^
+operators.oc:69:16: error: invalid operands to 'is' ('i32' and 'string')
+ 69 |     bool a = 1 is "a";
+    |                ^~
+operators.oc:70:18: error: invalid operands to 'is' ('string' and 'i32')
+ 70 |     bool b = "a" is not 1;
+    |                  ^~
+operators.oc:85:18: error: invalid operands to 'and' ('string' and 'bool')
+ 85 |     bool a = "a" and true;
+    |                  ^~~
+operators.oc:86:19: error: invalid operands to 'or' ('bool' and 'string')
+ 86 |     bool b = true or "b";
+    |                   ^~
+operators.oc:87:14: error: invalid operand to 'not' ('string')
+ 87 |     bool c = not "a";
+    |              ^~~
+operators.oc:93:12: error: cannot convert 'bool' to 'string' in initialization of 's'
+ 93 |     string s = true and false;
+    |            ^
+operators.oc:99:16: error: invalid operands to '+' ('i32' and 'string')
+ 99 |     i32 a = (1 + "a") * 2;
+    |                ^
+operators.oc:100:18: error: use of undeclared identifier 'undefined1'
+ 100 |     i32 b = a + (undefined1 + 1);
+     |                  ^~~~~~~~~~
+operators.oc:108:19: error: invalid operands to 'is' ('bool' and 'i32')
+ 108 |     bool c = true is 1;
+     |                   ^~
+operators.oc:109:16: error: invalid operands to 'is' ('i32' and 'bool')
+ 109 |     bool d = 1 is true;
+     |                ^~
+operators.oc:110:19: error: invalid operands to '<' ('bool' and 'bool')
+ 110 |     bool e = true < false;
+     |                   ^
+operators.oc:111:13: error: invalid operand to unary '-' ('bool')
+ 111 |     i32 f = -true;
+     |             ^
+operators.oc:118:26: error: invalid operands to '+' ('vector<i32, 3>' and 'i32')
+ 118 |     vector<i32, 3> a = v + 1;
+     |                          ^
+operators.oc:119:26: error: invalid operands to '+' ('i32' and 'vector<i32, 3>')
+ 119 |     vector<i32, 3> b = 1 + v;
+     |                          ^
+operators.oc:120:26: error: invalid operands to '-' ('vector<i32, 3>' and 'i32')
+ 120 |     vector<i32, 3> c = v - 1;
+     |                          ^
+operators.oc:128:26: error: invalid operands to '/' ('i32' and 'vector<i32, 3>')
+ 128 |     vector<i32, 3> b = 2 / v;
+     |                          ^
+operators.oc:129:26: error: invalid operands to '%' ('vector<i32, 3>' and 'i32')
+ 129 |     vector<i32, 3> c = v % 2;
+     |                          ^
+operators.oc:132:29: error: invalid operands to '/' ('i32' and 'matrix<i32, 2, 2>')
+ 132 |     matrix<i32, 2, 2> e = 2 / m;
+     |                             ^
+operators.oc:140:23: error: dimension mismatch in '+' ('vector<i32, 3>' and 'vector<i32, 4>')
+ 140 |     vector<i32> c = a + b;
+     |                       ^
+operators.oc:141:23: error: dimension mismatch in '.*' ('vector<i32, 3>' and 'vector<i32, 4>')
+ 141 |     vector<i32> d = a .* b;
+     |                       ^~
+operators.oc:142:23: error: dimension mismatch in './' ('vector<i32, 3>' and 'vector<i32, 4>')
+ 142 |     vector<i32> e = a ./ b;
+     |                       ^~
+operators.oc:150:26: error: invalid operands to '+' ('vector<i32, 3>' and 'matrix<i32, 3, 3>')
+ 150 |     vector<i32, 3> b = a + m;
+     |                          ^
+operators.oc:151:26: error: invalid operands to '*' ('vector<i32, 3>' and 'vector<i32, 3>')
+ 151 |     vector<i32, 3> c = a * a;
+     |                          ^
+operators.oc:152:26: error: invalid operands to '/' ('vector<i32, 3>' and 'vector<i32, 3>')
+ 152 |     vector<i32, 3> d = a / a;
+     |                          ^
+operators.oc:161:20: error: cannot convert 'vector<i32, 2>' to 'vector<i32, 3>' in initialization of 'x'
+ 161 |     vector<i32, 3> x = m * v;
+     |                    ^
+operators.oc:162:26: error: invalid operands to '*' ('vector<i32, 3>' and 'matrix<i32, 2, 3>')
+ 162 |     vector<i32, 2> y = v * m;
+     |                          ^
+operators.oc:163:26: error: dimension mismatch in '*' ('matrix<i32, 2, 3>' and 'vector<i32, 2>')
+ 163 |     vector<i32, 2> z = m * w;
+     |                          ^
+operators.oc:171:20: warning: implicit conversion from 'vector<i32, 2>' to 'vector<i16, 2>' may truncate in initialization of 'c'
+ 171 |     vector<i16, 2> c = a + a;
+     |                    ^
+operators.oc:182:16: error: invalid operand to unary '+' ('string')
+ 182 |     string t = +s;
+     |                ^
+operators.oc:184:14: error: invalid operand to unary '-' ('bool')
+ 184 |     bool d = -c;
+     |              ^
+operators.oc:192:16: error: invalid operands to 'is' ('vector<i32, 2>' and 'vector<i32, 2>')
+ 192 |     bool c = a is b;
+     |                ^~
+operators.oc:193:16: error: invalid operands to 'is' ('vector<i32, 2>' and 'vector<i32, 2>')
+ 193 |     bool d = a is not b;
+     |                ^~
+operators.oc:194:16: error: invalid operands to '>' ('vector<i32, 2>' and 'vector<i32, 2>')
+ 194 |     bool e = a > b;
+     |                ^
+operators.oc:203:16: error: invalid operands to 'and' ('vector<bool, 2>' and 'bool')
+ 203 |     bool b = a and true;
+     |                ^~~
+operators.oc:204:14: error: invalid operand to 'not' ('vector<bool, 2>')
+ 204 |     bool c = not a;
+     |              ^~~
+operators.oc:205:19: error: invalid operands to 'or' ('bool' and 'i32')
+ 205 |     bool d = true or 1;
+     |                   ^~
+operators.oc:222:28: error: cannot transpose 'vector<i32, 3>'
+ 222 |     matrix<i32, 3, 1> t = v';
+     |                            ^
+operators.oc:231:23: warning: implicit conversion from 'matrix<i32, 3, 2>' to 'matrix<i16, 3, 2>' may truncate in initialization of 'x'
+ 231 |     matrix<i16, 3, 2> x = m' + m';
+     |                       ^
+operators.oc:232:30: error: dimension mismatch in '*' ('matrix<i16, 3, 2>' and 'matrix<i16, 3, 2>')
+ 232 |     matrix<i16, 2, 3> y = m' * m';
+     |                              ^

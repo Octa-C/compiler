@@ -1,0 +1,603 @@
+// vector literals ok
+function vector_literals_ok() -> i32 {
+    vector<i32> a = [1, 2, 3];
+    vector<i32, 3> b = [1, 2, 3];
+    vector<f64> c = [1, 2, 3];
+    vector<f64> d = [1.5, 2.5];
+    vector<bool> f = [true, false];
+    return 0;
+}
+
+// vector length mismatch
+function vector_length_mismatch() -> i32 {
+    vector<i32, 3> a = [1, 2];
+    vector<i32, 2> b = [1, 2, 3];
+    return 0;
+}
+
+// vector empty literal
+function vector_empty_literal() -> i32 {
+    vector<i32> a = [];
+    return 0;
+}
+
+// vector mixed literal
+function vector_mixed_literal() -> i32 {
+    vector<i32> a = [1, "a"];
+    return 0;
+}
+
+// vector element narrowing warns
+function vector_element_narrowing_warns() -> i32 {
+    vector<i32> a = [1.5, 2.5];
+    return 0;
+}
+
+// vector element type error
+function vector_element_type_error() -> i32 {
+    vector<i32> a = ["a", "b"];
+    vector<bool> b = [1, 2];
+    return 0;
+}
+
+// vector literal into scalar
+function vector_literal_into_scalar() -> i32 {
+    i32 a = [1, 2];
+    return 0;
+}
+
+// scalar into vector
+function scalar_into_vector() -> i32 {
+    vector<i32> a = 1;
+    return 0;
+}
+
+// vector into matrix
+function vector_into_matrix() -> i32 {
+    vector<i32> a = [1, 2];
+    matrix<i32> m = a;
+    matrix<i32> n = [1, 2];
+    return 0;
+}
+
+// vector copy and unknown dimension
+function vector_copy_and_unknown_dimension() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32> b = a;
+    vector<i32, 3> c = b;
+    return 0;
+}
+
+// vector dimension conflict between variables
+function vector_dimension_conflict_between_variables() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32, 4> b = a;
+    return 0;
+}
+
+// vector element type conversion between variables
+function vector_element_type_conversion_between_variables() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    vector<f64, 2> b = a;
+    vector<f64, 2> c = [1.5, 2.5];
+    vector<i32, 2> d = c;
+    vector<bool, 2> e = a;
+    return 0;
+}
+
+// matrix literals ok
+function matrix_literals_ok() -> i32 {
+    matrix<i32> a = [[1, 2], [3, 4]];
+    matrix<i32, 2, 2> b = [[1, 2], [3, 4]];
+    matrix<i32, 2, 3> c = [[1, 2, 3], [4, 5, 6]];
+    matrix<f64> d = [[1, 2], [3, 4]];
+    return 0;
+}
+
+// matrix dimension mismatch
+function matrix_dimension_mismatch() -> i32 {
+    matrix<i32, 2, 3> a = [[1, 2], [3, 4]];
+    matrix<i32, 3, 2> b = [[1, 2], [3, 4]];
+    matrix<i32, 3, 3> c = [[1, 2, 3], [4, 5, 6]];
+    return 0;
+}
+
+// matrix ragged literal
+function matrix_ragged_literal() -> i32 {
+    matrix<i32> a = [[1, 2], [3]];
+    return 0;
+}
+
+// matrix literal with mixed rows
+function matrix_literal_with_mixed_rows() -> i32 {
+    matrix<i32> a = [[1, 2], 3];
+    return 0;
+}
+
+// vector indexing
+function vector_indexing() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    i32 x = v[0];
+    i32 i = 1;
+    i32 y = v[i];
+    i32 z = v[i + 1];
+    return 0;
+}
+
+// vector index not integer
+function vector_index_not_integer() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    i32 a = v[1.5];
+    i32 b = v["a"];
+    return 0;
+}
+
+// vector double index
+function vector_double_index() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    i32 a = v[0][0];
+    return 0;
+}
+
+// index into scalar
+function index_into_scalar() -> i32 {
+    i32 n = 5;
+    i32 a = n[0];
+    string s = "abc";
+    string t = s[0];
+    return 0;
+}
+
+// vector element type
+function vector_element_type() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    string s = v[0];
+    f64 f = v[0];
+    i16 h = v[0];
+    return 0;
+}
+
+// matrix indexing
+function matrix_indexing() -> i32 {
+    matrix<i32> m = [[1, 2], [3, 4]];
+    i32 a = m[0][1];
+    vector<i32> row = m[0];
+    i32 b = m[0][0] + m[1][1];
+    return 0;
+}
+
+// matrix too many indices
+function matrix_too_many_indices() -> i32 {
+    matrix<i32> m = [[1, 2], [3, 4]];
+    i32 a = m[0][1][0];
+    return 0;
+}
+
+// matrix row into scalar
+function matrix_row_into_scalar() -> i32 {
+    matrix<i32> m = [[1, 2], [3, 4]];
+    i32 a = m[0];
+    return 0;
+}
+
+// matrix index not integer
+function matrix_index_not_integer() -> i32 {
+    matrix<i32> m = [[1, 2], [3, 4]];
+    i32 a = m[0.5][0];
+    i32 b = m[0]["x"];
+    return 0;
+}
+
+// element assignment
+function element_assignment() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    v[0] = 5;
+    v[1] = "a";
+    v[2] = 2.5;
+    v["x"] = 1;
+    matrix<i32> m = [[1, 2], [3, 4]];
+    m[0][1] = 7;
+    m[0][0] = "a";
+    m[1][1] = 1.5;
+    return 0;
+}
+
+// element assignment on scalar
+function element_assignment_on_scalar() -> i32 {
+    i32 n = 1;
+    n[0] = 1;
+    n[0][0] = 1;
+    return 0;
+}
+
+// element assignment too many indices
+function element_assignment_too_many_indices() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    v[0][0] = 1;
+    return 0;
+}
+
+// element assignment undeclared
+function element_assignment_undeclared() -> i32 {
+    nothing[0] = 1;
+    return 0;
+}
+
+// element assignment with matrix row index only
+function element_assignment_with_matrix_row_index_only() -> i32 {
+    matrix<i32> m = [[1, 2], [3, 4]];
+    m[0] = [5, 6];
+    return 0;
+}
+
+// transpose
+function transpose() -> i32 {
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 3, 2> t = m';
+    matrix<i32, 2, 3> u = m';
+    matrix<i32, 2, 3> w = m'';
+    return 0;
+}
+
+// transpose of scalar
+function transpose_of_scalar() -> i32 {
+    i32 n = 1;
+    i32 a = n';
+    string s = "a";
+    string t = s';
+    return 0;
+}
+
+// vector arithmetic
+function vector_arithmetic() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32, 3> b = [4, 5, 6];
+    vector<i32, 3> c = a + b;
+    vector<i32, 3> d = a - b;
+    vector<i32, 3> e = a .* b;
+    vector<i32, 3> f = a ./ b;
+    vector<i32, 3> g = a * 2;
+    vector<i32, 3> h = 2 * a;
+    return 0;
+}
+
+// vector times vector is error
+function vector_times_vector_is_error() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32, 3> b = [4, 5, 6];
+    vector<i32, 3> c = a * b;
+    vector<i32, 3> d = a / b;
+    return 0;
+}
+
+// vector arithmetic dimension mismatch
+function vector_arithmetic_dimension_mismatch() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32, 4> b = [1, 2, 3, 4];
+    vector<i32> c = a + b;
+    vector<i32> d = a .* b;
+    return 0;
+}
+
+// vector arithmetic unknown dimension compatible
+function vector_arithmetic_unknown_dimension_compatible() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32> b = [1, 2, 3];
+    vector<i32> c = a + b;
+    return 0;
+}
+
+// vector arithmetic with string
+function vector_arithmetic_with_string() -> i32 {
+    vector<i32> a = [1, 2, 3];
+    vector<i32> b = a + "x";
+    return 0;
+}
+
+// vector result type widens
+function vector_result_type_widens() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    vector<f64, 2> b = [1.5, 2.5];
+    vector<f64, 2> c = a + b;
+    vector<i32, 2> d = a + b;
+    return 0;
+}
+
+// vector in condition
+function vector_in_condition() -> i32 {
+    vector<i32> a = [1, 2, 3];
+    if (a) {
+    }
+    return 0;
+}
+
+// vector comparison
+function vector_comparison() -> i32 {
+    vector<i32> a = [1, 2, 3];
+    vector<i32> b = [1, 2, 3];
+    bool c = a < b;
+    return 0;
+}
+
+// matrix arithmetic
+function matrix_arithmetic() -> i32 {
+    matrix<i32, 2, 2> a = [[1, 2], [3, 4]];
+    matrix<i32, 2, 2> b = [[1, 2], [3, 4]];
+    matrix<i32, 2, 2> c = a + b;
+    matrix<i32, 2, 2> d = a - b;
+    matrix<i32, 2, 2> e = a .* b;
+    matrix<i32, 2, 2> f = a * b;
+    matrix<i32, 2, 2> g = a * 2;
+    return 0;
+}
+
+// matrix product dimensions
+function matrix_product_dimensions() -> i32 {
+    matrix<i32, 2, 3> a = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 3, 2> b = [[1, 2], [3, 4], [5, 6]];
+    matrix<i32, 2, 2> c = a * b;
+    matrix<i32, 3, 3> d = b * a;
+    matrix<i32, 2, 3> e = a * a;
+    return 0;
+}
+
+// matrix product result dimension mismatch
+function matrix_product_result_dimension_mismatch() -> i32 {
+    matrix<i32, 2, 3> a = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 3, 2> b = [[1, 2], [3, 4], [5, 6]];
+    matrix<i32, 3, 3> c = a * b;
+    return 0;
+}
+
+// matrix elementwise dimension mismatch
+function matrix_elementwise_dimension_mismatch() -> i32 {
+    matrix<i32, 2, 3> a = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 3, 2> b = [[1, 2], [3, 4], [5, 6]];
+    matrix<i32> c = a + b;
+    matrix<i32> d = a .* b;
+    return 0;
+}
+
+// array literal kinds
+function array_literal_kinds() -> i32 {
+    vector<f64> a = [1, 2.5];
+    vector<i32> b = [true, 1];
+    vector<i32> c = [1, [2]];
+    matrix<i32> d = [[[1]]];
+    vector<bool> e = [true, 1];
+    matrix<f64> f = [[1], [2.5]];
+    matrix<i32> g = [[1, 2], [3, 4], [5, 6]];
+    return 0;
+}
+
+// array literal elements are widened without warning
+function array_literal_elements_are_widened_without_warning() -> i32 {
+    vector<f64, 2> a = [1, 2.5];
+    vector<i16> b = [1, 2];
+    vector<i16> c = [1, 70000];
+    i16 s = 1;
+    i32 n = 1;
+    vector<i32, 2> d = [s, n];
+    return 0;
+}
+
+// array literal one warning per conversion
+function array_literal_one_warning_per_conversion() -> i32 {
+    vector<i32> a = [1.5, 2.5, 3.5];
+    return 0;
+}
+
+// array literal of calls and expressions
+
+function array_literal_of_calls_and_expressions_one() -> i32 {
+    return 1;
+}
+function array_literal_of_calls_and_expressions() -> i32 {
+    i32 n = 3;
+    vector<i32, 3> v = [array_literal_of_calls_and_expressions_one(), n, n * 2 + 1];
+    matrix<i32, 2, 2> m = [[array_literal_of_calls_and_expressions_one(), n], [n, array_literal_of_calls_and_expressions_one()]];
+    return 0;
+}
+
+// array literal as argument and operand
+
+function array_literal_as_argument_and_operand_sum(vector<i32, 2> v) -> i32 {
+    return v[0] + v[1];
+}
+function array_literal_as_argument_and_operand() -> i32 {
+    i32 a = array_literal_as_argument_and_operand_sum([1, 2]);
+    i32 b = array_literal_as_argument_and_operand_sum([1, 2, 3]);
+    vector<i32, 2> c = [1, 2] + [3, 4];
+    vector<i32, 2> d = [1, 2] .* [3, 4];
+    i32 e = [1, 2][0];
+    return 0;
+}
+
+// dimension bounds
+function dimension_bounds() -> i32 {
+    vector<i32, 0> a = [1];
+    matrix<i32, 0, 2> b = [[1, 2]];
+    matrix<i32, 2, 0> c = [[1, 2]];
+    vector<i32, 2147483647> d = [1];
+    vector<i32, 2147483648> e = [1];
+    vector<i32, 1> f = [1];
+    return 0;
+}
+
+// dimension in parameter and return types
+
+function dimension_in_parameter_and_return_types_f(vector<i32, 0> v) -> i32 {
+    return 0;
+}
+function dimension_in_parameter_and_return_types_g() -> matrix<i32, 0, 1> {
+    return [[1]];
+}
+function dimension_in_parameter_and_return_types() -> i32 {
+    return 0;
+}
+
+// unknown dimension takes the size of the value
+function unknown_dimension_takes_the_size_of_the_value() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    vector<i32, 4> a = v;
+    vector<i32, 3> b = v;
+    v = [1, 2, 3, 4];
+    v = [4, 5, 6];
+    matrix<i32> m = [[1, 2], [3, 4]];
+    m = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 2, 3> n = m;
+    return 0;
+}
+
+// unknown dimension in other variable stays independent
+function unknown_dimension_in_other_variable_stays_independent() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    vector<i32> w = [1, 2];
+    w = [1, 2];
+    return 0;
+}
+
+// parameter with unknown dimension accepts any size
+
+function parameter_with_unknown_dimension_accepts_any_size_first(vector<i32> v) -> i32 {
+    return v[0];
+}
+function parameter_with_unknown_dimension_accepts_any_size() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    vector<i32, 5> b = [1, 2, 3, 4, 5];
+    i32 x = parameter_with_unknown_dimension_accepts_any_size_first(a) + parameter_with_unknown_dimension_accepts_any_size_first(b);
+    return x;
+}
+
+// return type dimensions
+
+function return_type_dimensions_two() -> vector<i32, 2> {
+    return [1, 2];
+}
+function return_type_dimensions_any() -> vector<i32> {
+    return [1, 2, 3];
+}
+function return_type_dimensions() -> i32 {
+    vector<i32, 2> a = return_type_dimensions_two();
+    vector<i32, 3> b = return_type_dimensions_two();
+    vector<i32> c = return_type_dimensions_any();
+    vector<i32, 3> d = return_type_dimensions_any();
+    return 0;
+}
+
+// matrix row assignment
+function matrix_row_assignment() -> i32 {
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    m[0] = [7, 8, 9];
+    m[0] = [7, 8];
+    m[0] = 1;
+    m[1] = [1.5, 2.5, 3.5];
+    return 0;
+}
+
+// element compound assignment
+function element_compound_assignment() -> i32 {
+    vector<i32, 2> v = [1, 2];
+    v[0] += 1;
+    v[0] += "a";
+    v[1] *= 2.5;
+    matrix<i32, 2, 2> m = [[1, 2], [3, 4]];
+    m[0][0] += 1;
+    m[1][1] /= 2.0;
+    return 0;
+}
+
+// subscript integer types
+function subscript_integer_types() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    i16 a = 1;
+    i64 b = 1;
+    i32 x = v[a] + v[b] + v[1 + 1];
+    i32 y = v[true];
+    i32 z = v[1.0];
+    return 0;
+}
+
+// subscript on call result and literal
+
+function subscript_on_call_result_and_literal_make() -> vector<i32, 3> {
+    return [1, 2, 3];
+}
+function subscript_on_call_result_and_literal() -> i32 {
+    i32 a = subscript_on_call_result_and_literal_make()[0];
+    i32 b = subscript_on_call_result_and_literal_make()[0][0];
+    return a;
+}
+
+// subscript of transposed matrix
+function subscript_of_transposed_matrix() -> i32 {
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    vector<i32, 2> col = m'[0];
+    i32 e = m'[2][1];
+    i32 bad = m'[0][0][0];
+    return 0;
+}
+
+// assignment to function name
+
+function assignment_to_function_name_f() -> i32 {
+    return 1;
+}
+function assignment_to_function_name() -> i32 {
+    assignment_to_function_name_f = 2;
+    assignment_to_function_name_f[0] = 2;
+    return 0;
+}
+
+// declared size comes from the value
+function declared_size_comes_from_the_value() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    vector<i32, 4> a = v;
+    vector<i32, 3> b = v;
+    v = [1, 2, 3, 4];
+    v[0] = 5;
+    matrix<i32> m = [[1, 2], [3, 4]];
+    matrix<i32, 2, 2> n = m;
+    matrix<i32, 3, 2> o = m;
+    vector<i32> r = m[0];
+    vector<i32, 3> bad = m[0];
+    return 0;
+}
+
+// size comes from a call and a variable
+
+function size_comes_from_a_call_and_a_variable_three() -> vector<i32, 3> {
+    return [1, 2, 3];
+}
+function size_comes_from_a_call_and_a_variable() -> i32 {
+    vector<i32> a = size_comes_from_a_call_and_a_variable_three();
+    vector<i32, 4> b = a;
+    vector<i32> c = a;
+    vector<i32, 4> d = c;
+    return 0;
+}
+
+// size of for in variable comes from the rows
+function size_of_for_in_variable_comes_from_the_rows() -> i32 {
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    for (vector<i32> r in m) {
+        vector<i32, 4> bad = r;
+        vector<i32, 3> good = r;
+    }
+    return 0;
+}
+
+// dimension error makes the whole type an error
+function dimension_error_makes_the_whole_type_an_error() -> i32 {
+    vector<i32, 0> a = [1];
+    matrix<i32, 0, 2> b = [[1, 2]];
+    matrix<i32, 2, 0> c = [[1, 2]];
+    matrix<i32, 0, 0> d = [[1, 2]];
+    i32 e = a; 
+    i32 f = c[0][0];
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

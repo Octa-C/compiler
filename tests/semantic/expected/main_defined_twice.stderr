@@ -1,0 +1,6 @@
+main_defined_twice.oc:5:10: error: redefinition of function 'main'
+ 5 | function main() -> i32 {
+   |          ^~~~
+main_defined_twice.oc:2:10: note: 'main' was first defined here
+ 2 | function main() -> i32 {
+   |          ^~~~

@@ -1,0 +1,9 @@
+
+function f() -> i32 {
+}
+function g() -> string {
+}
+function h() -> vector<i32, 2> {
+}
+function main() -> i32 {
+}

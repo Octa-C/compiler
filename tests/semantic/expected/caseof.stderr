@@ -1,0 +1,84 @@
+caseof.oc:72:14: error: duplicate case label '1'
+ 72 |         case 1:
+    |              ^
+caseof.oc:68:14: note: first used here
+ 68 |         case 1:
+    |              ^
+caseof.oc:83:14: error: duplicate case label '"x"'
+ 83 |         case "x":
+    |              ^~~
+caseof.oc:81:14: note: first used here
+ 81 |         case "x":
+    |              ^~~
+caseof.oc:94:14: error: duplicate case label '-1'
+ 94 |         case -1:
+    |              ^~
+caseof.oc:92:14: note: first used here
+ 92 |         case -1:
+    |              ^~
+caseof.oc:105:14: error: case label '"a"' cannot be compared with 'i32'
+ 105 |         case "a":
+     |              ^~~
+caseof.oc:107:14: error: case label 'true' cannot be compared with 'i32'
+ 107 |         case true:
+     |              ^~~~
+caseof.oc:116:14: error: case label '1' cannot be compared with 'string'
+ 116 |         case 1:
+     |              ^
+caseof.oc:125:14: error: case label '1' cannot be compared with 'bool'
+ 125 |         case 1:
+     |              ^
+caseof.oc:134:5: error: caseof value must be a scalar or a string, got 'vector<i32, 2>'
+ 134 |     caseof (v) {
+     |     ^~~~~~
+caseof.oc:143:13: error: use of undeclared identifier 'nothing'
+ 143 |     caseof (nothing) {
+     |             ^~~~~~~
+caseof.oc:183:17: error: cannot convert 'string' to 'i32' in initialization of 'a'
+ 183 |             i32 a = "x";
+     |                 ^
+caseof.oc:185:13: error: use of undeclared identifier 'b'
+ 185 |             b = 1;
+     |             ^
+caseof.oc:215:14: error: case label '1.5' cannot be compared with 'i32'
+ 215 |         case 1.5:
+     |              ^~~
+caseof.oc:225:14: warning: constant 70000 does not fit in 'i16' in case label
+ 225 |         case 70000:
+     |              ^~~~~
+caseof.oc:229:14: warning: constant -40000 does not fit in 'i16' in case label
+ 229 |         case -40000:
+     |              ^~~~~~
+caseof.oc:241:14: error: duplicate case label '1.0'
+ 241 |         case 1.0:
+     |              ^~~
+caseof.oc:239:14: note: first used here
+ 239 |         case 1:
+     |              ^
+caseof.oc:254:14: error: duplicate case label '01'
+ 254 |         case 01:
+     |              ^~
+caseof.oc:252:14: note: first used here
+ 252 |         case 1:
+     |              ^
+caseof.oc:267:14: error: duplicate case label '+1'
+ 267 |         case +1:
+     |              ^~
+caseof.oc:263:14: note: first used here
+ 263 |         case 1:
+     |              ^
+caseof.oc:292:14: error: case label 'true' cannot be compared with 'string'
+ 292 |         case true:
+     |              ^~~~
+caseof.oc:303:14: error: duplicate case label 'true'
+ 303 |         case true:
+     |              ^~~~
+caseof.oc:301:14: note: first used here
+ 301 |         case true:
+     |              ^~~~
+caseof.oc:311:5: error: caseof value must be a scalar or a string, got 'vector<i32, 2>'
+ 311 |     caseof ([1, 2]) {
+     |     ^~~~~~
+caseof.oc:326:13: error: use of undeclared identifier 'q'
+ 326 |             q = 2;
+     |             ^

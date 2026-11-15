@@ -1,0 +1,42 @@
+returns.oc:22:5: error: cannot convert 'string' to 'i32' in return from 'return_type_mismatch_a'
+ 22 |     return "x";
+    |     ^~~~~~
+returns.oc:25:5: error: cannot convert 'i32' to 'string' in return from 'return_type_mismatch_b'
+ 25 |     return 1;
+    |     ^~~~~~
+returns.oc:34:5: warning: constant 1.5 does not fit in 'i32' in return from 'return_narrowing_warns_a'
+ 34 |     return 1.5;
+    |     ^~~~~~
+returns.oc:37:5: warning: constant 70000 does not fit in 'i16' in return from 'return_narrowing_warns_b'
+ 37 |     return 70000;
+    |     ^~~~~~
+returns.oc:40:5: error: cannot convert 'i32' to 'bool' in return from 'return_narrowing_warns_c'
+ 40 |     return 1;
+    |     ^~~~~~
+returns.oc:52:5: error: cannot convert 'vector<i32, 3>' to 'vector<i32, 2>' in return from 'return_vector_b'
+ 52 |     return [1, 2, 3];
+    |     ^~~~~~
+returns.oc:55:5: error: cannot convert 'i32' to 'vector<i32>' in return from 'return_vector_c'
+ 55 |     return 1;
+    |     ^~~~~~
+returns.oc:65:1: warning: control reaches the end of function 'missing_return_warns_f' without returning a value; it returns the zero value of 'i32'
+ 65 | }
+    | ^
+returns.oc:76:1: warning: control reaches the end of function 'missing_return_on_some_path_warns_f' without returning a value; it returns the zero value of 'i32'
+ 76 | }
+    | ^
+returns.oc:111:1: warning: control reaches the end of function 'return_in_elseif_chain_without_else_warns_g' without returning a value; it returns the zero value of 'i32'
+ 111 | }
+     | ^
+returns.oc:139:1: warning: control reaches the end of function 'return_in_caseof_without_default_warns_f' without returning a value; it returns the zero value of 'i32'
+ 139 | }
+     | ^
+returns.oc:153:1: warning: control reaches the end of function 'break_in_caseof_then_missing_return_warns_f' without returning a value; it returns the zero value of 'i32'
+ 153 | }
+     | ^
+returns.oc:164:1: warning: control reaches the end of function 'return_inside_loop_only_warns_f' without returning a value; it returns the zero value of 'i32'
+ 164 | }
+     | ^
+returns.oc:198:1: warning: control reaches the end of function 'return_in_for_only_warns_f' without returning a value; it returns the zero value of 'i32'
+ 198 | }
+     | ^

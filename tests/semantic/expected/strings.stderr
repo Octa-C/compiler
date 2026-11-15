@@ -1,0 +1,30 @@
+strings.oc:15:20: error: invalid operands to '-' ('string' and 'string')
+ 15 |     string a = "x" - "y";
+    |                    ^
+strings.oc:16:20: error: invalid operands to '*' ('string' and 'string')
+ 16 |     string b = "x" * "y";
+    |                    ^
+strings.oc:17:20: error: invalid operands to '/' ('string' and 'string')
+ 17 |     string c = "x" / "y";
+    |                    ^
+strings.oc:18:20: error: invalid operands to '+' ('string' and 'i32')
+ 18 |     string d = "x" + 1;
+    |                    ^
+strings.oc:19:18: error: invalid operands to '+' ('i32' and 'string')
+ 19 |     string e = 1 + "x";
+    |                  ^
+strings.oc:20:20: error: invalid operands to '%' ('string' and 'string')
+ 20 |     string f = "x" % "y";
+    |                    ^
+strings.oc:21:20: error: invalid operands to '.*' ('string' and 'string')
+ 21 |     string g = "x" .* "y";
+    |                    ^~
+strings.oc:23:7: error: invalid operands to '*' ('string' and 'i32')
+ 23 |     h *= 2;
+    |       ^
+strings.oc:24:7: error: invalid operands to '-' ('string' and 'string')
+ 24 |     h -= "x";
+    |       ^
+strings.oc:31:9: error: cannot convert 'string' to 'i32' in initialization of 'n'
+ 31 |     i32 n = s;
+    |         ^

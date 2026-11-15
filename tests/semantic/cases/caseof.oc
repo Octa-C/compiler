@@ -1,0 +1,343 @@
+// caseof ok
+function caseof_ok() -> i32 {
+    i32 n = 2;
+    caseof (n) {
+        case 1:
+            n = 3;
+        case 2:
+            n = 4;
+        case -1:
+            n = 5;
+        default:
+            n = 6;
+    }
+    return 0;
+}
+
+// caseof without default
+function caseof_without_default() -> i32 {
+    caseof (2) {
+        case 1:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof string
+function caseof_string() -> i32 {
+    string s = "a";
+    caseof (s) {
+        case "a":
+            i32 a = 1;
+        case "b":
+            i32 b = 1;
+        default:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof bool
+function caseof_bool() -> i32 {
+    caseof (true) {
+        case true:
+            i32 a = 1;
+        case false:
+            i32 b = 1;
+    }
+    return 0;
+}
+
+// caseof float
+function caseof_float() -> i32 {
+    f64 f = 1.5;
+    caseof (f) {
+        case 1.5:
+            i32 a = 1;
+        case 2.5:
+            i32 b = 1;
+        case -3.5:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof duplicate label
+function caseof_duplicate_label() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 a = 1;
+        case 2:
+            i32 b = 1;
+        case 1:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof duplicate string label
+function caseof_duplicate_string_label() -> i32 {
+    caseof ("a") {
+        case "x":
+            i32 a = 1;
+        case "x":
+            i32 b = 1;
+    }
+    return 0;
+}
+
+// caseof duplicate negative label
+function caseof_duplicate_negative_label() -> i32 {
+    caseof (1) {
+        case -1:
+            i32 a = 1;
+        case -1:
+            i32 b = 1;
+        case 1:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof label type mismatch
+function caseof_label_type_mismatch() -> i32 {
+    caseof (1) {
+        case "a":
+            i32 a = 1;
+        case true:
+            i32 b = 1;
+    }
+    return 0;
+}
+
+// caseof string selector with number label
+function caseof_string_selector_with_number_label() -> i32 {
+    caseof ("a") {
+        case 1:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof bool selector with number label
+function caseof_bool_selector_with_number_label() -> i32 {
+    caseof (true) {
+        case 1:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof selector vector
+function caseof_selector_vector() -> i32 {
+    vector<i32> v = [1, 2];
+    caseof (v) {
+        case 1:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof selector undeclared
+function caseof_selector_undeclared() -> i32 {
+    caseof (nothing) {
+        case 1:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof duplicate labels in separate statements
+function caseof_duplicate_labels_in_separate_statements() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 a = 1;
+    }
+    caseof (1) {
+        case 1:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof nested may reuse labels
+function caseof_nested_may_reuse_labels() -> i32 {
+    caseof (1) {
+        case 1:
+            caseof (2) {
+                case 1:
+                    i32 a = 1;
+                case 2:
+                    i32 b = 1;
+            }
+        case 2:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof statements in cases are checked
+function caseof_statements_in_cases_are_checked() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 a = "x";
+        default:
+            b = 1;
+    }
+    return 0;
+}
+
+// caseof selector types
+function caseof_selector_types() -> i32 {
+    i16 s = 1;
+    i64 b = 1;
+    f32 f = 1.5;
+    caseof (s) {
+        case 1:
+            i32 x = 1;
+    }
+    caseof (b) {
+        case 1:
+            i32 x = 1;
+    }
+    caseof (f) {
+        case 1:
+            i32 x = 1;
+        case 2.5:
+            i32 y = 1;
+    }
+    return 0;
+}
+
+// caseof integer selector with float label
+function caseof_integer_selector_with_float_label() -> i32 {
+    caseof (1) {
+        case 1.5:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof label does not fit selector
+function caseof_label_does_not_fit_selector() -> i32 {
+    i16 s = 1;
+    caseof (s) {
+        case 70000:
+            i32 a = 1;
+        case 100:
+            i32 b = 1;
+        case -40000:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof float labels compare as reals
+function caseof_float_labels_compare_as_reals() -> i32 {
+    f64 f = 1.5;
+    caseof (f) {
+        case 1:
+            i32 a = 1;
+        case 1.0:
+            i32 b = 1;
+        case 2:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof leading zeros are the same label
+function caseof_leading_zeros_are_the_same_label() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 a = 1;
+        case 01:
+            i32 b = 1;
+    }
+    return 0;
+}
+
+// caseof sign distinguishes labels
+function caseof_sign_distinguishes_labels() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 a = 1;
+        case -1:
+            i32 b = 1;
+        case +1:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof selector expressions
+function caseof_selector_expressions() -> i32 {
+    i32 n = 3;
+    caseof (n * 2 + 1) {
+        case 7:
+            i32 a = 1;
+    }
+    caseof (n < 2) {
+        case true:
+            i32 b = 1;
+        case false:
+            i32 c = 1;
+    }
+    return 0;
+}
+
+// caseof selector string with bool label
+function caseof_selector_string_with_bool_label() -> i32 {
+    caseof ("a") {
+        case true:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// caseof duplicate bool label
+function caseof_duplicate_bool_label() -> i32 {
+    caseof (true) {
+        case true:
+            i32 a = 1;
+        case true:
+            i32 b = 1;
+    }
+    return 0;
+}
+
+// caseof error selector checks no labels
+function caseof_error_selector_checks_no_labels() -> i32 {
+    caseof ([1, 2]) {
+        case "a":
+            i32 a = 1;
+        case "a":
+            i32 b = 1;
+    }
+    return 0;
+}
+
+// caseof scopes do not leak between cases
+function caseof_scopes_do_not_leak_between_cases() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 q = 1;
+        case 2:
+            q = 2;
+    }
+    return 0;
+}
+
+// caseof default body sees outer variables
+function caseof_default_body_sees_outer_variables() -> i32 {
+    i32 a = 1;
+    caseof (a) {
+        default:
+            a = 2;
+    }
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

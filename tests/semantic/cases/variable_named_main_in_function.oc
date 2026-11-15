@@ -1,0 +1,8 @@
+
+function f() -> i32 {
+    i32 main = 1;
+    return main;
+}
+function main() -> i32 {
+    return 0;
+}

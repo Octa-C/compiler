@@ -1,0 +1,290 @@
+// init conversion at declared name
+function p_init_conversion_at_declared_name() -> i32 {
+    i32 total = "x";
+    return 0;
+}
+
+// assignment conversion at target name
+function p_assignment_conversion_at_target_name() -> i32 {
+    i32 total = 1;
+    total = "x";
+    return 0;
+}
+
+// return conversion at return keyword
+
+function p_return_conversion_at_return_keyword_f() -> i32 {
+    return "x";
+}
+function p_return_conversion_at_return_keyword() -> i32 {
+    return 0;
+}
+
+// argument conversion at function name
+
+function p_argument_conversion_at_function_name_f(i32 a) -> i32 {
+    return a;
+}
+function p_argument_conversion_at_function_name() -> i32 {
+    i32 x = p_argument_conversion_at_function_name_f("s");
+    return x;
+}
+
+// for lower bound at equals sign
+function p_for_lower_bound_at_equals_sign() -> i32 {
+    for (i32 i = "a" ... 3) {
+    }
+    return 0;
+}
+
+// for upper bound at ellipsis
+function p_for_upper_bound_at_ellipsis() -> i32 {
+    for (i32 i = 0 ... "b") {
+    }
+    return 0;
+}
+
+// for in element at loop variable
+function p_for_in_element_at_loop_variable() -> i32 {
+    vector<i32, 2> v = [1, 2];
+    for (bool b in v) {
+    }
+    return 0;
+}
+
+// for in over non array at in
+function p_for_in_over_non_array_at_in() -> i32 {
+    for (i32 x in 5) {
+    }
+    return 0;
+}
+
+// loop variable not integer at name
+function p_loop_variable_not_integer_at_name() -> i32 {
+    for (f64 x = 0 ... 3) {
+    }
+    return 0;
+}
+
+// case label at label
+function p_case_label_at_label() -> i32 {
+    caseof (1) {
+        case "a":
+            i32 q = 1;
+    }
+    return 0;
+}
+
+// caseof on array at keyword
+function p_caseof_on_array_at_keyword() -> i32 {
+    caseof ([1, 2]) {
+        default:
+            i32 q = 1;
+    }
+    return 0;
+}
+
+// condition at keyword
+function p_condition_at_keyword() -> i32 {
+    if (1) {
+    }
+    return 0;
+}
+
+// elseif condition at its keyword
+function p_elseif_condition_at_its_keyword() -> i32 {
+    if (true) {
+    } elseif ("a") {
+    }
+    return 0;
+}
+
+// binary operator at the operator
+function p_binary_operator_at_the_operator() -> i32 {
+    i32 a = 1 + "x";
+    return 0;
+}
+
+// not at the keyword
+function p_not_at_the_keyword() -> i32 {
+    bool a = not 1;
+    return 0;
+}
+
+// unary minus at the operator
+function p_unary_minus_at_the_operator() -> i32 {
+    i32 a = -"x";
+    return 0;
+}
+
+// transpose at the quote
+function p_transpose_at_the_quote() -> i32 {
+    vector<i32, 2> v = [1, 2];
+    matrix<i32> m = v';
+    return 0;
+}
+
+// subscript of scalar at the bracket
+function p_subscript_of_scalar_at_the_bracket() -> i32 {
+    i32 n = 1;
+    i32 a = n[0];
+    return 0;
+}
+
+// non integer index at the bracket
+function p_non_integer_index_at_the_bracket() -> i32 {
+    vector<i32, 2> v = [1, 2];
+    i32 a = v[1.5];
+    return 0;
+}
+
+// empty array at the bracket
+function p_empty_array_at_the_bracket() -> i32 {
+    vector<i32> v = [];
+    return 0;
+}
+
+// invalid array element at the bracket
+function p_invalid_array_element_at_the_bracket() -> i32 {
+    vector<i32> v = [1, "a"];
+    return 0;
+}
+
+// overflow at the operator
+function p_overflow_at_the_operator() -> i32 {
+    i64 a = 9223372036854775807 + 1;
+    return 0;
+}
+
+// division by zero at the operator
+function p_division_by_zero_at_the_operator() -> i32 {
+    i32 a = 4 / 0;
+    return 0;
+}
+
+// compound operator in declaration at the operator
+function p_compound_operator_in_declaration_at_the_operator() -> i32 {
+    i32 a += 1;
+    return 0;
+}
+
+// break at the keyword
+function p_break_at_the_keyword() -> i32 {
+    break;
+    return 0;
+}
+
+// continue at the keyword
+function p_continue_at_the_keyword() -> i32 {
+    continue;
+    return 0;
+}
+
+// unreachable at the first token
+function p_unreachable_at_the_first_token() -> i32 {
+    return 1;
+    i32 a = 1;
+    return 0;
+}
+
+// missing return at the closing brace
+
+function p_missing_return_at_the_closing_brace_f() -> i32 {
+    i32 a = 1;
+}
+function p_missing_return_at_the_closing_brace() -> i32 {
+    return 0;
+}
+
+// arity at the function name
+
+function p_arity_at_the_function_name_f(i32 a) -> i32 {
+    return a;
+}
+function p_arity_at_the_function_name() -> i32 {
+    i32 x = p_arity_at_the_function_name_f(1, 2);
+    return x;
+}
+
+// undeclared function at the name
+function p_undeclared_function_at_the_name() -> i32 {
+    i32 x = nothing(1);
+    return 0;
+}
+
+// redeclaration at the second name
+function p_redeclaration_at_the_second_name() -> i32 {
+    i32 a = 1;
+    i32 a = 2;
+    return 0;
+}
+
+// unknown name at the name
+function p_unknown_name_at_the_name() -> i32 {
+    i32 a = zz;
+    return 0;
+}
+
+// dimension zero at the number
+function p_dimension_zero_at_the_number() -> i32 {
+    vector<i32, 0> v = [1];
+    return 0;
+}
+
+// integer literal too large at the literal
+function p_integer_literal_too_large_at_the_literal() -> i32 {
+    i64 a = 9223372036854775808;
+    return 0;
+}
+
+// constant does not fit at declared name
+function p_constant_does_not_fit_at_declared_name() -> i32 {
+    i16 s = 40000;
+    return 0;
+}
+
+// narrowing wording truncates
+function p_narrowing_wording_truncates() -> i32 {
+    f64 f = 1.5;
+    i32 n = f;
+    return 0;
+}
+
+// narrowing wording may truncate
+function p_narrowing_wording_may_truncate() -> i32 {
+    i64 b = 1;
+    i32 n = b;
+    return 0;
+}
+
+// narrowing wording may lose precision
+function p_narrowing_wording_may_lose_precision() -> i32 {
+    f64 f = 1.5;
+    f32 g = f;
+    return 0;
+}
+
+// case label that does not fit at the label
+function p_case_label_that_does_not_fit_at_the_label() -> i32 {
+    i16 s = 1;
+    caseof (s) {
+        case 40000:
+            i32 q = 1;
+    }
+    return 0;
+}
+
+// duplicate case label message
+function p_duplicate_case_label_message() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 a = 1;
+        case 1:
+            i32 b = 1;
+    }
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

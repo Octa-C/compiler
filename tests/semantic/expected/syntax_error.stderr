@@ -1,0 +1,3 @@
+syntax_error.oc:2:13: error: expected an expression but found ';'
+ 2 |     i32 a = ;
+   |             ^

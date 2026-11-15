@@ -1,0 +1,150 @@
+functions.oc:18:13: error: 'function_call_wrong_argument_count_add' expects 2 arguments, got 1
+ 18 |     i32 x = function_call_wrong_argument_count_add(1);
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:19:13: error: 'function_call_wrong_argument_count_add' expects 2 arguments, got 3
+ 19 |     i32 y = function_call_wrong_argument_count_add(1, 2, 3);
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:20:13: error: 'function_call_wrong_argument_count_add' expects 2 arguments, got 0
+ 20 |     i32 z = function_call_wrong_argument_count_add();
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:21:5: error: 'function_call_wrong_argument_count_add' expects 2 arguments, got 1
+ 21 |     function_call_wrong_argument_count_add(1);
+    |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:31:13: error: cannot convert 'string' to 'i32' in argument 2 of 'function_call_wrong_argument_type_add'
+ 31 |     i32 x = function_call_wrong_argument_type_add(1, "a");
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:32:13: error: cannot convert 'string' to 'i32' in argument 1 of 'function_call_wrong_argument_type_add'
+ 32 |     i32 y = function_call_wrong_argument_type_add("a", "b");
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:32:13: error: cannot convert 'string' to 'i32' in argument 2 of 'function_call_wrong_argument_type_add'
+ 32 |     i32 y = function_call_wrong_argument_type_add("a", "b");
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:43:13: warning: implicit conversion from 'i32' to 'i16' may truncate in argument 1 of 'function_call_argument_narrowing_warns_f'
+ 43 |     i32 x = function_call_argument_narrowing_warns_f(n);
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:44:13: warning: constant 2.5 does not fit in 'i16' in argument 1 of 'function_call_argument_narrowing_warns_f'
+ 44 |     i32 y = function_call_argument_narrowing_warns_f(2.5);
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:70:13: error: cannot convert 'vector<i32, 4>' to 'vector<i32, 3>' in argument 1 of 'function_call_vector_arguments_sum'
+ 70 |     i32 y = function_call_vector_arguments_sum(b);
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:73:13: error: cannot convert 'i32' to 'vector<i32, 3>' in argument 1 of 'function_call_vector_arguments_sum'
+ 73 |     i32 u = function_call_vector_arguments_sum(1);
+    |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:87:9: error: cannot convert 'string' to 'i32' in initialization of 'n'
+ 87 |     i32 n = function_call_result_type_name();
+    |         ^
+functions.oc:89:9: warning: implicit conversion from 'f64' to 'i32' truncates in initialization of 'k'
+ 89 |     i32 k = function_call_result_type_half();
+    |         ^
+functions.oc:90:9: warning: implicit conversion from 'f64' to 'i32' truncates in initialization of 'm'
+ 90 |     i32 m = function_call_result_type_half() + 1;
+    |         ^
+functions.oc:96:13: error: call to undeclared function 'nothing'
+ 96 |     i32 x = nothing(1);
+    |             ^~~~~~~
+functions.oc:97:5: error: call to undeclared function 'nothing'
+ 97 |     nothing();
+    |     ^~~~~~~
+functions.oc:104:12: error: call to undeclared function 'function_call_before_definition_second'
+ 104 |     return function_call_before_definition_second();
+     |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:131:12: error: call to undeclared function 'mutual_recursion_not_possible_odd'
+ 131 |     return mutual_recursion_not_possible_odd(n - 1);
+     |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:148:10: error: redefinition of function 'duplicate_function_f'
+ 148 | function duplicate_function_f() -> i32 {
+     |          ^~~~~~~~~~~~~~~~~~~~
+functions.oc:145:10: note: 'duplicate_function_f' was first defined here
+ 145 | function duplicate_function_f() -> i32 {
+     |          ^~~~~~~~~~~~~~~~~~~~
+functions.oc:157:43: error: redeclaration of 'a'
+ 157 | function duplicate_parameter_f(i32 a, i32 a) -> i32 {
+     |                                           ^
+functions.oc:157:36: note: 'a' was first declared here
+ 157 | function duplicate_parameter_f(i32 a, i32 a) -> i32 {
+     |                                    ^
+functions.oc:167:9: error: redeclaration of 'a'
+ 167 |     i32 a = 2;
+     |         ^
+functions.oc:166:45: note: 'a' was first declared here
+ 166 | function parameter_redeclared_in_body_f(i32 a) -> i32 {
+     |                                             ^
+functions.oc:202:12: error: use of undeclared identifier 'a'
+ 202 |     return a;
+     |            ^
+functions.oc:250:13: error: cannot convert 'string' to 'i32' in argument 1 of 'call_checks_every_argument_even_after_an_error_f'
+ 250 |     i32 x = call_checks_every_argument_even_after_an_error_f("a", "b", "c");
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:250:13: error: cannot convert 'string' to 'i32' in argument 2 of 'call_checks_every_argument_even_after_an_error_f'
+ 250 |     i32 x = call_checks_every_argument_even_after_an_error_f("a", "b", "c");
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:250:13: error: cannot convert 'string' to 'i32' in argument 3 of 'call_checks_every_argument_even_after_an_error_f'
+ 250 |     i32 x = call_checks_every_argument_even_after_an_error_f("a", "b", "c");
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:263:13: error: 'call_argument_count_message_f' expects 1 argument, got 0
+ 263 |     i32 x = call_argument_count_message_f();
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:264:13: error: 'call_argument_count_message_g' expects 2 arguments, got 1
+ 264 |     i32 y = call_argument_count_message_g(1);
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:274:16: error: 'wrong_argument_count_gives_the_return_type_no_cascade_f' expects 1 argument, got 2
+ 274 |     string s = wrong_argument_count_gives_the_return_type_no_cascade_f(1, 2);
+     |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:280:21: error: use of undeclared identifier 'zz'
+ 280 |     i32 x = nothing(zz);
+     |                     ^~
+functions.oc:280:13: error: call to undeclared function 'nothing'
+ 280 |     i32 x = nothing(zz);
+     |             ^~~~~~~
+functions.oc:291:13: error: called object 'local_variable_hides_function_f' is not a function
+ 291 |     i32 x = local_variable_hides_function_f();
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:301:12: error: called object 'parameter_hides_function_f' is not a function
+ 301 |     return parameter_hides_function_f();
+     |            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:313:13: error: 'function_used_as_value_message_f' is a function, not a variable
+ 313 |     i32 a = function_used_as_value_message_f;
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:320:12: error: call to undeclared function 'call_before_definition_message_b'
+ 320 |     return call_before_definition_message_b();
+     |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:347:12: error: 'recursion_with_wrong_arity_f' expects 1 argument, got 2
+ 347 |     return recursion_with_wrong_arity_f(n, 1);
+     |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:359:5: error: cannot convert 'string' to 'i32' in argument 1 of 'calls_as_statements_check_arguments_f'
+ 359 |     calls_as_statements_check_arguments_f("a");
+     |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:360:5: warning: constant 1.5 does not fit in 'i32' in argument 1 of 'calls_as_statements_check_arguments_f'
+ 360 |     calls_as_statements_check_arguments_f(1.5);
+     |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:361:5: error: 'calls_as_statements_check_arguments_f' expects 1 argument, got 2
+ 361 |     calls_as_statements_check_arguments_f(1, 2);
+     |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:362:5: error: call to undeclared function 'nothing'
+ 362 |     nothing();
+     |     ^~~~~~~
+functions.oc:383:16: error: cannot convert 'i32' to 'string' in argument 1 of 'string_parameters_and_results_twice'
+ 383 |     string b = string_parameters_and_results_twice(1);
+     |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:384:9: error: cannot convert 'string' to 'i32' in initialization of 'c'
+ 384 |     i32 c = string_parameters_and_results_twice("x");
+     |         ^
+functions.oc:397:13: error: cannot convert 'i32' to 'bool' in argument 1 of 'many_parameters_of_all_types_f'
+ 397 |     i32 y = many_parameters_of_all_types_f(1, 1, 2, 3, 1.5, 1.5, 1.5, "s", v, m);
+     |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+functions.oc:403:5: error: call to undeclared function 'printf'
+ 403 |     printf("x");
+     |     ^~~~~~
+functions.oc:404:13: error: call to undeclared function 'printf'
+ 404 |     i32 n = printf("x", 1);
+     |             ^~~~~~
+functions.oc:419:5: error: call to undeclared function 'input'
+ 419 |     input();
+     |     ^~~~~
+functions.oc:420:5: error: call to undeclared function 'identity'
+ 420 |     identity(1);
+     |     ^~~~~~~~
+functions.oc:421:5: error: call to undeclared function 'print'
+ 421 |     print("x");
+     |     ^~~~~

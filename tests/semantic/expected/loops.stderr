@@ -1,0 +1,93 @@
+loops.oc:14:14: error: loop variable 'k' must have an integer type, got 'f64'
+ 14 |     for (f64 k = 0 ... 1) {
+    |              ^
+loops.oc:16:15: error: loop variable 'b' must have an integer type, got 'bool'
+ 16 |     for (bool b = 0 ... 1) {
+    |               ^
+loops.oc:23:20: error: cannot convert 'string' to 'i32' in bound of 'i'
+ 23 |     for (i32 i = 0 ... "a") {
+    |                    ^~~
+loops.oc:25:16: error: cannot convert 'string' to 'i32' in bound of 'j'
+ 25 |     for (i32 j = "a" ... 5) {
+    |                ^
+loops.oc:28:20: error: cannot convert 'vector<i32, 2>' to 'i32' in bound of 'k'
+ 28 |     for (i32 k = 0 ... v) {
+    |                    ^~~
+loops.oc:35:17: error: loop variable 's' must have an integer type, got 'string'
+ 35 |     for (string s = 0 ... 5) {
+    |                 ^
+loops.oc:67:16: error: cannot loop over 'i32'
+ 67 |     for (i32 x in 5) {
+    |                ^~
+loops.oc:69:16: error: cannot loop over 'string'
+ 69 |     for (i32 y in "abc") {
+    |                ^~
+loops.oc:77:17: error: cannot convert 'i32' to 'string' in loop variable 's'
+ 77 |     for (string s in v) {
+    |                 ^
+loops.oc:79:15: error: cannot convert 'i32' to 'bool' in loop variable 't'
+ 79 |     for (bool t in v) {
+    |               ^
+loops.oc:87:14: warning: implicit conversion from 'f64' to 'i32' truncates in loop variable 'x'
+ 87 |     for (i32 x in v) {
+    |              ^
+loops.oc:108:14: error: use of undeclared identifier 'done'
+ 108 |     } until (done);
+     |              ^~~~
+loops.oc:132:5: error: 'break' is not inside a loop or caseof
+ 132 |     break;
+     |     ^~~~~
+loops.oc:139:9: error: 'break' is not inside a loop or caseof
+ 139 |         break;
+     |         ^~~~~
+loops.oc:167:5: error: 'continue' is not inside a loop
+ 167 |     continue;
+     |     ^~~~~~~~
+loops.oc:174:9: error: 'continue' is not inside a loop
+ 174 |         continue;
+     |         ^~~~~~~~
+loops.oc:194:13: error: 'continue' is not inside a loop
+ 194 |             continue;
+     |             ^~~~~~~~
+loops.oc:219:5: error: 'break' is not inside a loop or caseof
+ 219 |     break;
+     |     ^~~~~
+loops.oc:226:5: error: 'break' is not inside a loop or caseof
+ 226 |     break;
+     |     ^~~~~
+loops.oc:240:20: warning: implicit conversion from 'i64' to 'i32' may truncate in bound of 'i'
+ 240 |     for (i32 i = 0 ... big) {
+     |                    ^~~
+loops.oc:242:20: warning: constant 100000 does not fit in 'i16' in bound of 'j'
+ 242 |     for (i16 j = 0 ... 100000) {
+     |                    ^~~
+loops.oc:244:20: warning: constant 2.5 does not fit in 'i32' in bound of 'k'
+ 244 |     for (i32 k = 0 ... 2.5) {
+     |                    ^~~
+loops.oc:253:14: error: loop variable 'k' must have an integer type, got 'f64'
+ 253 |     for (f64 k = "a" ... "b") {
+     |              ^
+loops.oc:265:14: error: cannot convert 'vector<i32, 3>' to 'i32' in loop variable 'r'
+ 265 |     for (i32 r in m) {
+     |              ^
+loops.oc:267:25: error: cannot convert 'vector<i32, 3>' to 'vector<i32, 2>' in loop variable 'r'
+ 267 |     for (vector<i32, 2> r in m) {
+     |                         ^
+loops.oc:282:14: warning: constant 1.5 does not fit in 'i32' in loop variable 'z'
+ 282 |     for (i32 z in [1.5, 2.5]) {
+     |              ^
+loops.oc:292:14: error: cannot convert 'bool' to 'i32' in loop variable 'y'
+ 292 |     for (i32 y in b) {
+     |              ^
+loops.oc:299:18: error: use of undeclared identifier 'nothing'
+ 299 |     for (i32 i = nothing ... 3) {
+     |                  ^~~~~~~
+loops.oc:301:19: error: use of undeclared identifier 'nothing'
+ 301 |     for (i32 j in nothing) {
+     |                   ^~~~~~~
+loops.oc:308:24: error: use of undeclared identifier 'i'
+ 308 |     for (i32 i = 0 ... i) {
+     |                        ^
+loops.oc:315:19: error: use of undeclared identifier 'x'
+ 315 |     for (i32 x in x) {
+     |                   ^

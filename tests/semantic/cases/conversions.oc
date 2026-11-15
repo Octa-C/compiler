@@ -1,0 +1,165 @@
+// int to float ok
+function int_to_float_ok() -> i32 {
+    f64 a = 1;
+    f32 b = 1;
+    i64 c = 1;
+    i16 d = 1;
+    return 0;
+}
+
+// bool does not convert to number
+function bool_does_not_convert_to_number() -> i32 {
+    i32 a = true;
+    i16 b = false;
+    f64 c = true;
+    return 0;
+}
+
+// float to int warns
+function float_to_int_warns() -> i32 {
+    i32 a = 1.5;
+    return 0;
+}
+
+// int variable narrowing warns
+function int_variable_narrowing_warns() -> i32 {
+    i64 big = 1;
+    i32 n = big;
+    i16 s = n;
+    return 0;
+}
+
+// float variable narrowing warns
+function float_variable_narrowing_warns() -> i32 {
+    f64 big = 1.5;
+    f32 a = big;
+    f16 b = a;
+    i32 c = big;
+    return 0;
+}
+
+// widening variables ok
+function widening_variables_ok() -> i32 {
+    i16 s = 1;
+    i32 n = s;
+    i64 big = n;
+    f32 f = s;
+    f64 g = f;
+    f64 h = n;
+    return 0;
+}
+
+// number does not convert to bool
+function number_does_not_convert_to_bool() -> i32 {
+    bool b = 5;
+    i32 n = 1;
+    bool c = n;
+    bool d = 1.5;
+    return 0;
+}
+
+// bool to bool ok
+function bool_to_bool_ok() -> i32 {
+    bool b = true;
+    bool c = b;
+    return 0;
+}
+
+// string mismatch
+function string_mismatch() -> i32 {
+    string s = 1;
+    i32 n = "a";
+    bool b = "a";
+    f64 f = "a";
+    return 0;
+}
+
+// string ok
+function string_ok() -> i32 {
+    string s = "hello";
+    string t = s;
+    return 0;
+}
+
+// literal fits
+function literal_fits() -> i32 {
+    i16 a = 100;
+    i16 b = 32767;
+    return 0;
+}
+
+// literal does not fit i16
+function literal_does_not_fit_i16() -> i32 {
+    i16 a = 70000;
+    i16 b = 32768;
+    return 0;
+}
+
+// folded constant does not fit
+function folded_constant_does_not_fit() -> i32 {
+    i16 a = 200 * 200;
+    i16 b = 100 * 100;
+    return 0;
+}
+
+// assignment mismatch
+function assignment_mismatch() -> i32 {
+    string s = "x";
+    s = 1;
+    i32 n = 1;
+    n = "a";
+    return 0;
+}
+
+// assignment narrowing warns
+function assignment_narrowing_warns() -> i32 {
+    i32 n = 1;
+    n = 2.5;
+    i16 s = 1;
+    s = n;
+    return 0;
+}
+
+// compound assignment ok
+function compound_assignment_ok() -> i32 {
+    i32 n = 1;
+    n += 1;
+    n -= 1;
+    n *= 2;
+    n /= 2;
+    return 0;
+}
+
+// compound assignment narrowing warns
+function compound_assignment_narrowing_warns() -> i32 {
+    i16 s = 1;
+    s += 1.5;
+    s *= 2.5;
+    return 0;
+}
+
+// compound assignment on string
+function compound_assignment_on_string() -> i32 {
+    string s = "a";
+    s -= "b";
+    return 0;
+}
+
+// compound assignment type mismatch
+function compound_assignment_type_mismatch() -> i32 {
+    i32 n = 1;
+    n += "a";
+    return 0;
+}
+
+// division by constant zero
+function division_by_constant_zero() -> i32 {
+    i32 a = 1 / 0;
+    i32 b = 1 % 0;
+    i32 c = 7 / 2;
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

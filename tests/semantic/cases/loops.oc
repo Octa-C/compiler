@@ -1,0 +1,341 @@
+// for range ok
+function for_range_ok() -> i32 {
+    for (i32 i = 0 ... 10) {
+    }
+    for (i64 j = 1 ... 5) {
+    }
+    for (i16 k = 0 ... 1) {
+    }
+    return 0;
+}
+
+// for variable must be integer
+function for_variable_must_be_integer() -> i32 {
+    for (f64 k = 0 ... 1) {
+    }
+    for (bool b = 0 ... 1) {
+    }
+    return 0;
+}
+
+// for range bounds must be numbers
+function for_range_bounds_must_be_numbers() -> i32 {
+    for (i32 i = 0 ... "a") {
+    }
+    for (i32 j = "a" ... 5) {
+    }
+    vector<i32> v = [1, 2];
+    for (i32 k = 0 ... v) {
+    }
+    return 0;
+}
+
+// for variable type
+function for_variable_type() -> i32 {
+    for (string s = 0 ... 5) {
+    }
+    return 0;
+}
+
+// for variable is usable in body
+function for_variable_is_usable_in_body() -> i32 {
+    i32 sum = 0;
+    for (i32 i = 0 ... 10) {
+        sum += i;
+    }
+    for (i32 j = 0 ... 3) {
+        i32 w = j * 2;
+    }
+    return 0;
+}
+
+// for in ok
+function for_in_ok() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    for (i32 x in v) {
+    }
+    for (f64 y in v) {
+    }
+    matrix<i32> m = [[1, 2], [3, 4]];
+    for (vector<i32> r in m) {
+    }
+    return 0;
+}
+
+// for in requires vector
+function for_in_requires_vector() -> i32 {
+    for (i32 x in 5) {
+    }
+    for (i32 y in "abc") {
+    }
+    return 0;
+}
+
+// for in element type mismatch
+function for_in_element_type_mismatch() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    for (string s in v) {
+    }
+    for (bool t in v) {
+    }
+    return 0;
+}
+
+// for in narrowing warns
+function for_in_narrowing_warns() -> i32 {
+    vector<f64> v = [1.5, 2.5];
+    for (i32 x in v) {
+    }
+    return 0;
+}
+
+// until loop
+function until_loop() -> i32 {
+    i32 n = 0;
+    until (n >= 3) {
+        n += 1;
+    }
+    do {
+        n -= 1;
+    } until (n <= 0);
+    return 0;
+}
+
+// do until body scope not visible in condition
+function do_until_body_scope_not_visible_in_condition() -> i32 {
+    do {
+        bool done = true;
+    } until (done);
+    return 0;
+}
+
+// break in loops
+function break_in_loops() -> i32 {
+    for (i32 i = 0 ... 3) {
+        break;
+    }
+    until (false) {
+        break;
+    }
+    do {
+        break;
+    } until (false);
+    vector<i32> v = [1];
+    for (i32 x in v) {
+        break;
+    }
+    return 0;
+}
+
+// break outside loop
+function break_outside_loop() -> i32 {
+    break;
+    return 0;
+}
+
+// break in if outside loop
+function break_in_if_outside_loop() -> i32 {
+    if (true) {
+        break;
+    }
+    return 0;
+}
+
+// break in if inside loop
+function break_in_if_inside_loop() -> i32 {
+    until (false) {
+        if (true) {
+            break;
+        }
+    }
+    return 0;
+}
+
+// continue in loops
+function continue_in_loops() -> i32 {
+    for (i32 i = 0 ... 3) {
+        continue;
+    }
+    until (false) {
+        continue;
+    }
+    return 0;
+}
+
+// continue outside loop
+function continue_outside_loop() -> i32 {
+    continue;
+    return 0;
+}
+
+// continue in if outside loop
+function continue_in_if_outside_loop() -> i32 {
+    if (true) {
+        continue;
+    }
+    return 0;
+}
+
+// break in caseof
+function break_in_caseof() -> i32 {
+    caseof (1) {
+        case 1:
+            break;
+        default:
+            break;
+    }
+    return 0;
+}
+
+// continue in caseof without loop
+function continue_in_caseof_without_loop() -> i32 {
+    caseof (1) {
+        case 1:
+            continue;
+        default:
+            i32 a = 1;
+    }
+    return 0;
+}
+
+// continue in caseof inside loop
+function continue_in_caseof_inside_loop() -> i32 {
+    until (false) {
+        caseof (1) {
+            case 1:
+                continue;
+            default:
+                break;
+        }
+    }
+    return 0;
+}
+
+// break after loop ends
+function break_after_loop_ends() -> i32 {
+    until (false) {
+        break;
+    }
+    break;
+    return 0;
+}
+
+// break in function inside loop context
+
+function break_in_function_inside_loop_context_f() -> i32 {
+    break;
+    return 0;
+}
+function break_in_function_inside_loop_context() -> i32 {
+    until (false) {
+        i32 a = break_in_function_inside_loop_context_f();
+        break;
+    }
+    return 0;
+}
+
+// for bounds narrowing
+function for_bounds_narrowing() -> i32 {
+    i64 big = 1;
+    for (i32 i = 0 ... big) {
+    }
+    for (i16 j = 0 ... 100000) {
+    }
+    for (i32 k = 0 ... 2.5) {
+    }
+    for (i64 m = 0 ... big) {
+    }
+    return 0;
+}
+
+// for each error is reported once
+function for_each_error_is_reported_once() -> i32 {
+    for (f64 k = "a" ... "b") {
+    }
+    return 0;
+}
+
+// for in matrix rows
+function for_in_matrix_rows() -> i32 {
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    for (vector<i32, 3> r in m) {
+    }
+    for (vector<f64> r in m) {
+    }
+    for (i32 r in m) {
+    }
+    for (vector<i32, 2> r in m) {
+    }
+    return 0;
+}
+
+// for in over call and literal
+
+function for_in_over_call_and_literal_make() -> vector<i32, 2> {
+    return [1, 2];
+}
+function for_in_over_call_and_literal() -> i32 {
+    for (i32 x in for_in_over_call_and_literal_make()) {
+    }
+    for (i32 y in [1, 2, 3]) {
+    }
+    for (i32 z in [1.5, 2.5]) {
+    }
+    return 0;
+}
+
+// for in variable type bool vector
+function for_in_variable_type_bool_vector() -> i32 {
+    vector<bool, 2> b = [true, false];
+    for (bool x in b) {
+    }
+    for (i32 y in b) {
+    }
+    return 0;
+}
+
+// for header expressions are checked
+function for_header_expressions_are_checked() -> i32 {
+    for (i32 i = nothing ... 3) {
+    }
+    for (i32 j in nothing) {
+    }
+    return 0;
+}
+
+// for bounds cannot see loop variable
+function for_bounds_cannot_see_loop_variable() -> i32 {
+    for (i32 i = 0 ... i) {
+    }
+    return 0;
+}
+
+// for in cannot see loop variable
+function for_in_cannot_see_loop_variable() -> i32 {
+    for (i32 x in x) {
+    }
+    return 0;
+}
+
+// loop variable shadows outer
+function loop_variable_shadows_outer() -> i32 {
+    string i = "outer";
+    for (i32 i = 0 ... 3) {
+        i32 j = i + 1;
+    }
+    string k = i;
+    return 0;
+}
+
+// loop variable is assignable in body
+function loop_variable_is_assignable_in_body() -> i32 {
+    for (i32 i = 0 ... 3) {
+        i = i + 1;
+        i += 1;
+    }
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

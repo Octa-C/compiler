@@ -1,0 +1,205 @@
+// return type ok
+
+function return_type_ok_a() -> i32 {
+    return 1;
+}
+function return_type_ok_b() -> f64 {
+    return 1;
+}
+function return_type_ok_c() -> string {
+    return "x";
+}
+function return_type_ok_d() -> bool {
+    return true;
+}
+function return_type_ok() -> i32 {
+    return 0;
+}
+
+// return type mismatch
+
+function return_type_mismatch_a() -> i32 {
+    return "x";
+}
+function return_type_mismatch_b() -> string {
+    return 1;
+}
+function return_type_mismatch() -> i32 {
+    return 0;
+}
+
+// return narrowing warns
+
+function return_narrowing_warns_a() -> i32 {
+    return 1.5;
+}
+function return_narrowing_warns_b() -> i16 {
+    return 70000;
+}
+function return_narrowing_warns_c() -> bool {
+    return 1;
+}
+function return_narrowing_warns() -> i32 {
+    return 0;
+}
+
+// return vector
+
+function return_vector_a() -> vector<i32, 2> {
+    return [1, 2];
+}
+function return_vector_b() -> vector<i32, 2> {
+    return [1, 2, 3];
+}
+function return_vector_c() -> vector<i32> {
+    return 1;
+}
+function return_vector() -> i32 {
+    return 0;
+}
+
+// missing return warns
+
+function missing_return_warns_f(i32 n) -> i32 {
+    i32 a = n;
+}
+function missing_return_warns() -> i32 {
+    return missing_return_warns_f(1);
+}
+
+// missing return on some path warns
+
+function missing_return_on_some_path_warns_f(i32 n) -> i32 {
+    if (n > 0) {
+        return 1;
+    }
+}
+function missing_return_on_some_path_warns() -> i32 {
+    return missing_return_on_some_path_warns_f(1);
+}
+
+// return on all paths ok
+
+function return_on_all_paths_ok_f(i32 n) -> i32 {
+    if (n > 0) {
+        return 1;
+    } else {
+        return 2;
+    }
+}
+function return_on_all_paths_ok_g(i32 n) -> i32 {
+    if (n > 0) {
+        return 1;
+    } elseif (n < 0) {
+        return 2;
+    } else {
+        return 3;
+    }
+}
+function return_on_all_paths_ok() -> i32 {
+    return return_on_all_paths_ok_f(1) + return_on_all_paths_ok_g(1);
+}
+
+// return in elseif chain without else warns
+
+function return_in_elseif_chain_without_else_warns_g(i32 n) -> i32 {
+    if (n > 0) {
+        return 1;
+    } elseif (n < 0) {
+        return 2;
+    }
+}
+function return_in_elseif_chain_without_else_warns() -> i32 {
+    return return_in_elseif_chain_without_else_warns_g(1);
+}
+
+// return in caseof with default ok
+
+function return_in_caseof_with_default_ok_f(i32 n) -> i32 {
+    caseof (n) {
+        case 1:
+            return 1;
+        default:
+            return 2;
+    }
+}
+function return_in_caseof_with_default_ok() -> i32 {
+    return return_in_caseof_with_default_ok_f(1);
+}
+
+// return in caseof without default warns
+
+function return_in_caseof_without_default_warns_f(i32 n) -> i32 {
+    caseof (n) {
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+    }
+}
+function return_in_caseof_without_default_warns() -> i32 {
+    return return_in_caseof_without_default_warns_f(1);
+}
+
+// break in caseof then missing return warns
+
+function break_in_caseof_then_missing_return_warns_f(i32 n) -> i32 {
+    caseof (n) {
+        case 1:
+            return 1;
+        default:
+            break;
+    }
+}
+function break_in_caseof_then_missing_return_warns() -> i32 {
+    return break_in_caseof_then_missing_return_warns_f(1);
+}
+
+// return inside loop only warns
+
+function return_inside_loop_only_warns_f(i32 n) -> i32 {
+    until (n > 3) {
+        return 1;
+    }
+}
+function return_inside_loop_only_warns() -> i32 {
+    return return_inside_loop_only_warns_f(1);
+}
+
+// return after loop ok
+
+function return_after_loop_ok_f(i32 n) -> i32 {
+    until (n > 3) {
+        n += 1;
+    }
+    return n;
+}
+function return_after_loop_ok() -> i32 {
+    return return_after_loop_ok_f(1);
+}
+
+// return in do until body ok
+
+function return_in_do_until_body_ok_f(i32 n) -> i32 {
+    do {
+        return 1;
+    } until (n > 3);
+}
+function return_in_do_until_body_ok() -> i32 {
+    return return_in_do_until_body_ok_f(1);
+}
+
+// return in for only warns
+
+function return_in_for_only_warns_f() -> i32 {
+    for (i32 i = 0 ... 3) {
+        return i;
+    }
+}
+function return_in_for_only_warns() -> i32 {
+    return return_in_for_only_warns_f();
+}
+
+function main() -> i32 {
+    return 0;
+}
