@@ -1,0 +1,40 @@
+// invalid.oc: every diagnostic the checker gives, one function per topic.
+
+// declarations and scopes
+function redeclared(i32 x, i32 y) -> i32 {
+    i32 x = 1;
+    i32 y2 = 2;
+    i32 y2 = 3;
+    for (i32 i = 0 ... 10) {
+        i32 i = 1;
+    }
+    return x;
+}
+
+function twice(i32 p, i32 p) -> i32 {
+    i32 self = self + 1;
+    return p;
+}
+
+function undeclared() -> i32 {
+    i32 a = b + 1;
+    c = a;
+    if (a > 0) {
+        i32 inside = 1;
+    }
+    a = inside;
+    for (i32 i = 0 ... 10) {
+        a = i;
+    }
+    a = i;
+    do {
+        i32 d = 1;
+    } until (d > 0);
+    a = later;
+    i32 later = 1;
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

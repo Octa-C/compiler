@@ -1,0 +1,45 @@
+invalid.oc:5:9: error: redeclaration of 'x'
+ 5 |     i32 x = 1;
+   |         ^
+invalid.oc:4:25: note: 'x' was first declared here
+ 4 | function redeclared(i32 x, i32 y) -> i32 {
+   |                         ^
+invalid.oc:7:9: error: redeclaration of 'y2'
+ 7 |     i32 y2 = 3;
+   |         ^~
+invalid.oc:6:9: note: 'y2' was first declared here
+ 6 |     i32 y2 = 2;
+   |         ^~
+invalid.oc:9:13: error: redeclaration of 'i'
+ 9 |         i32 i = 1;
+   |             ^
+invalid.oc:8:14: note: 'i' was first declared here
+ 8 |     for (i32 i = 0 ... 10) {
+   |              ^
+invalid.oc:14:27: error: redeclaration of 'p'
+ 14 | function twice(i32 p, i32 p) -> i32 {
+    |                           ^
+invalid.oc:14:20: note: 'p' was first declared here
+ 14 | function twice(i32 p, i32 p) -> i32 {
+    |                    ^
+invalid.oc:15:16: error: use of undeclared identifier 'self'
+ 15 |     i32 self = self + 1;
+    |                ^~~~
+invalid.oc:20:13: error: use of undeclared identifier 'b'
+ 20 |     i32 a = b + 1;
+    |             ^
+invalid.oc:21:5: error: use of undeclared identifier 'c'
+ 21 |     c = a;
+    |     ^
+invalid.oc:25:9: error: use of undeclared identifier 'inside'
+ 25 |     a = inside;
+    |         ^~~~~~
+invalid.oc:29:9: error: use of undeclared identifier 'i'
+ 29 |     a = i;
+    |         ^
+invalid.oc:32:14: error: use of undeclared identifier 'd'
+ 32 |     } until (d > 0);
+    |              ^
+invalid.oc:33:9: error: use of undeclared identifier 'later'
+ 33 |     a = later;
+    |         ^~~~~

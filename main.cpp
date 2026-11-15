@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "arg_parser.hpp"
+#include "checker.hpp"
 #include "diagnostics.hpp"
 #include "file_io.hpp"
 #include "parse_tree.hpp"
@@ -16,6 +17,7 @@ using octac::lexer::Scanner;
 using octac::lexer::Token;
 using octac::parser::ParseNode;
 using octac::parser::Parser;
+using octac::semantic::Checker;
 using octac::utils::ArgParser;
 using octac::utils::DiagnosticReporter;
 
@@ -117,6 +119,10 @@ int main(int argc, char **argv) {
     const std::optional<ParseNode> tree = parser.parse();
     if (emitParseTree && tree) {
         out << *tree;
+    }
+    if (tree && !emitParseTree) {
+        Checker checker(reporter);
+        checker.check(*tree);
     }
     return finish(out, outputPath, reporter);
 }

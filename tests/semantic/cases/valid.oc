@@ -1,0 +1,39 @@
+// valid.oc: a program the checker accepts with no diagnostics, one function per topic.
+
+// scopes: parameters, three nested levels, shadowing, a name reused in sibling blocks
+function scopes(i32 n, vector<f32, 3> v) -> i32 {
+    i32 total = n;
+    if (total > 0) {
+        i32 total = 1;
+        for (i32 i = 0 ... n) {
+            i32 inner = i;
+            if (inner > 2) {
+                i32 total = inner * 2;
+                n = total;
+            }
+            total = total + inner;
+        }
+    } else {
+        i32 inner = 2;
+        total = inner;
+    }
+    for (f32 e in v) {
+        v[0] = e;
+    }
+    caseof (total) {
+        case 1:
+            i32 arm = 1;
+            total = arm;
+        case 2:
+            i32 arm = 2;
+            total = arm;
+        default:
+            i32 arm = 3;
+            total = arm;
+    }
+    return total;
+}
+
+function main() -> i32 {
+    return 0;
+}

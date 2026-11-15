@@ -1,0 +1,67 @@
+#pragma once
+
+#include <cstddef>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "type.hpp"
+
+namespace octac::semantic {
+
+    /**
+     * @brief A declared name and what the checker knows about it.
+     */
+    struct Symbol {
+        std::string name;    ///< the identifier as written
+        Type type;           ///< the declared type
+        std::size_t line;    ///< 1-based line of the declaring identifier
+        std::size_t column;  ///< 1-based column of the declaring identifier
+    };
+
+    /**
+     * @brief The names visible at one point of the program, as a stack of scopes.
+     *
+     * A function body and every braced block opens a scope. Lookup searches from the innermost
+     * scope outwards, so an inner declaration shadows an outer one with the same name.
+     */
+    class SymbolTable {
+    public:
+        /**
+         * @brief Opens a new innermost scope.
+         */
+        void enterScope();
+
+        /**
+         * @brief Closes the innermost scope and forgets the names declared in it.
+         */
+        void exitScope();
+
+        /**
+         * @brief Adds a symbol to the innermost scope.
+         *
+         * @param symbol The symbol. Its name must not already be in the innermost scope.
+         */
+        void declare(const Symbol &symbol);
+
+        /**
+         * @brief Finds a name in the innermost scope only, to detect a redeclaration.
+         *
+         * @param name The name to find.
+         * @return The symbol, or nullptr when the innermost scope does not declare @p name.
+         */
+        const Symbol *lookupCurrent(const std::string &name) const;
+
+        /**
+         * @brief Finds a name in the innermost scope that declares it.
+         *
+         * @param name The name to find.
+         * @return The symbol, or nullptr when no open scope declares @p name.
+         */
+        const Symbol *lookup(const std::string &name) const;
+
+    private:
+        std::vector<std::unordered_map<std::string, Symbol>> scopes;  ///< innermost scope last
+    };
+
+}  // namespace octac::semantic
