@@ -5,6 +5,8 @@ CXXFLAGS  = -std=c++17 -O2 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign
 CXXFLAGS += -Wold-style-cast -Wnon-virtual-dtor -Woverloaded-virtual
 CXXFLAGS += -Wmissing-declarations -Wzero-as-null-pointer-constant -Wextra-semi
 
+LDFLAGS   = -pthread
+
 CPPFLAGS  = -Ilexer/include -Iparser/include -Iutils/include -Isemantic/include -MMD -MP
 
 ifeq ($(OS),Windows_NT)
@@ -28,7 +30,7 @@ FORMAT += $(wildcard utils/*/*.hpp utils/*/*.cpp semantic/*/*.hpp semantic/*/*.c
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CXX) $(OBJS) -o $@
+	$(CXX) $(OBJS) $(LDFLAGS) -o $@
 
 build/%.o: %.cpp
 	@mkdir -p $(@D)

@@ -4,6 +4,10 @@
 #include <string>
 #include <vector>
 
+#if defined(__unix__) || defined(__APPLE__)
+#include <pthread.h>
+#endif
+
 #include "arg_parser.hpp"
 #include "checker.hpp"
 #include "diagnostics.hpp"
@@ -54,7 +58,7 @@ namespace {
 
 }  // namespace
 
-int main(int argc, char **argv) {
+static int run(int argc, char **argv) {
     ArgParser args("octacc", "The OctaC compiler.");
     args.addFlag("emit-tokens", '\0', "Stop after lexical analysis and print the token stream.");
     args.addFlag("emit-parse-tree", '\0', "Stop after parsing and print the parse tree.");
@@ -126,3 +130,46 @@ int main(int argc, char **argv) {
     }
     return finish(out, outputPath, reporter);
 }
+
+#if defined(__unix__) || defined(__APPLE__)
+
+namespace {
+
+    /// The stack of the thread that compiles. The parse tree, the checker and the destructor of the
+    /// tree recurse once per list element, so a long program needs far more than the default stack.
+    constexpr std::size_t kStackBytes = std::size_t{1} << 30;
+
+    struct Job {
+        int argc;
+        char **argv;
+        int status;
+    };
+
+    void *runJob(void *data) {
+        Job *job = static_cast<Job *>(data);
+        job->status = run(job->argc, job->argv);
+        return nullptr;
+    }
+
+}  // namespace
+
+int main(int argc, char **argv) {
+    Job job{argc, argv, 0};
+    pthread_attr_t attributes;
+    pthread_t thread;
+    if (pthread_attr_init(&attributes) == 0 &&
+        pthread_attr_setstacksize(&attributes, kStackBytes) == 0 &&
+        pthread_create(&thread, &attributes, runJob, &job) == 0) {
+        pthread_join(thread, nullptr);
+        return job.status;
+    }
+    return run(argc, argv);
+}
+
+#else
+
+int main(int argc, char **argv) {
+    return run(argc, argv);
+}
+
+#endif
