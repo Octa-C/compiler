@@ -39,7 +39,7 @@ its test suite.
 |---|---|
 | Lexical analysis | Done ([lexer/](lexer/README.md)) |
 | Parsing | Done ([parser/](parser/README.md)) |
-| Semantic analysis | Done ([semantic/](semantic/)) |
+| Semantic analysis | Done, in one pass with the parser ([combined/](combined/)) |
 | Code generation | Not started |
 
 ## Quick Start
@@ -58,7 +58,10 @@ nothing for a valid program and exits with 0; otherwise it prints each error and
 warning with its line and column, and exits with 1 if there was an error.
 `--report` adds a last line that names the kind of errors found (lexical, syntax
 or semantic), or says `octacc: semantic analysis succeeded`. A lexical error
-stops before parsing, and a syntax error stops before checking.
+stops before parsing. Parsing and checking are one pass: `combined::Analyzer`
+is the parser with the semantic actions inside each nonterminal function. Its
+semantic messages are held until the end and dropped if there was a syntax
+error, so a program with a syntax error is never half checked.
 
 `--emit-tokens` stops after lexical analysis and prints each token as
 `<TYPE, value>`, one per line, ending with `<COMPILER_EOF,>`. See the
@@ -112,9 +115,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 │   │   │   └── parse_tree_view.js    # expand, collapse, pan and zoom in the HTML page
 │   │   └── visualize_parse_tree.py   # draws a parse tree as SVG or HTML
 │   └── README.md                     # parse tree format, error recovery and design
+├── combined
+│   ├── include
+│   │   └── analyzer.hpp              # Analyzer: parser + semantic actions, one pass
+│   └── src
+│       └── analyzer.cpp              # one function per nonterminal: parse it, run its actions
 ├── semantic
 │   ├── include
-│   │   ├── checker.hpp               # Checker class, the semantic analyzer
+│   │   ├── checker.hpp               # Checker, the earlier second pass over the parse tree
 │   │   ├── symbol_table.hpp          # Symbol and Function records, SymbolTable
 │   │   └── type.hpp                  # Type struct, conversion and constant helpers
 │   └── src

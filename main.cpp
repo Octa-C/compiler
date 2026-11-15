@@ -8,8 +8,8 @@
 #include <pthread.h>
 #endif
 
+#include "analyzer.hpp"
 #include "arg_parser.hpp"
-#include "checker.hpp"
 #include "diagnostics.hpp"
 #include "file_io.hpp"
 #include "parse_tree.hpp"
@@ -21,7 +21,7 @@ using octac::lexer::Scanner;
 using octac::lexer::Token;
 using octac::parser::ParseNode;
 using octac::parser::Parser;
-using octac::semantic::Checker;
+using octac::combined::Analyzer;
 using octac::utils::ArgParser;
 using octac::utils::DiagnosticReporter;
 
@@ -138,18 +138,21 @@ static int run(int argc, char **argv) {
         return kExitErrors;
     }
 
-    Parser parser(tokens, reporter);
-    const std::optional<ParseNode> tree = parser.parse();
-    if (emitParseTree && tree) {
-        out << *tree;
+    if (emitParseTree) {
+        Parser parser(tokens, reporter);
+        const std::optional<ParseNode> tree = parser.parse();
+        if (tree) {
+            out << *tree;
+        }
+        return finish(out, outputPath, reporter);
     }
-    if (tree && !emitParseTree) {
-        Checker checker(reporter);
-        checker.check(*tree);
-    }
+
+    // one pass: the parser runs the semantic actions as it reads each production
+    Analyzer analyzer(tokens, reporter);
+    const bool parsed = analyzer.analyze();
     if (report) {
-        // the phases never mix: a syntax error stops before the checker runs
-        if (!tree) {
+        // the phases never mix: after a syntax error the semantic diagnostics are dropped
+        if (!parsed) {
             std::cerr << "octacc: " << count(reporter.errorCount(), "syntax error")
                       << "; semantic analysis was not run\n";
         } else if (reporter.errorCount() > 0) {
