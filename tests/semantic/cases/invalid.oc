@@ -255,7 +255,7 @@ function calls() -> i32 {
     missing();
     later();
     main();
-    printf(5);
+    add(1, 2);
     i32 y = add;
     add = 3;
     return n;

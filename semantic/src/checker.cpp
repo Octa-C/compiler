@@ -23,6 +23,24 @@ namespace octac::semantic {
         __extension__ typedef unsigned __int128 UnsignedWide;
 
         /**
+         * @brief Gives a variable the sizes of the value it was initialized with.
+         *
+         * A size that is not written in the declared type, as in `vector<i32> v = [1, 2, 3];`,
+         * is the size of the value, so later uses of the variable must agree with it.
+         *
+         * @param declared The type written in the declaration.
+         * @param value The type of the initial value.
+         * @return @p declared with each unwritten size taken from @p value when both are arrays
+         *         of the same shape, and @p declared otherwise.
+         */
+        Type withSizes(const Type &declared, const Type &value) {
+            if (isArray(declared) && sameShape(declared, value)) {
+                return merge(declared, value);
+            }
+            return declared;
+        }
+
+        /**
          * @brief Tells whether a node is a leaf holding a token of a given type.
          *
          * @param node The node to test.
@@ -100,7 +118,7 @@ namespace octac::semantic {
             case TokenType::GreaterEq: return ">=";
             case TokenType::DotStar:   return ".*";
             case TokenType::DotSlash:  return "./";
-            default: return token.value;  // identifiers, literals, SCALAR and the other operators
+            default:                   return token.value;  // identifiers, literals, SCALAR and the other operators
             }
         }
 
@@ -318,29 +336,39 @@ namespace octac::semantic {
         if (first.type == TokenType::Vector) {
             result.kind = TypeKind::Vector;
             if (sizes.children.size() > 1) {
-                result.cols = dimension(sizes.children[1]);
+                const std::optional<std::size_t> cols = dimension(sizes.children[1]);
+                if (!cols) {
+                    return Type{};  // a bad size makes the whole type an error
+                }
+                result.cols = *cols;
             }
         } else {
             result.kind = TypeKind::Matrix;
             if (sizes.children.size() > 1) {
-                result.rows = dimension(sizes.children[1]);
-                result.cols = dimension(sizes.children[3]);
+                // both sizes are read, so that each bad one is reported
+                const std::optional<std::size_t> rows = dimension(sizes.children[1]);
+                const std::optional<std::size_t> cols = dimension(sizes.children[3]);
+                if (!rows || !cols) {
+                    return Type{};
+                }
+                result.rows = *rows;
+                result.cols = *cols;
             }
         }
         return result;
     }
 
-    std::size_t Checker::dimension(const ParseNode &node) {
+    std::optional<std::size_t> Checker::dimension(const ParseNode &node) {
         const Token &size = node.token();
         // strtoull gives ULLONG_MAX for a value that does not fit, which is also too large
         const unsigned long long value = std::strtoull(size.value.c_str(), nullptr, 10);
         if (value == 0) {
             error(size, "dimension must be a positive integer");
-            return 0;
+            return std::nullopt;
         }
         if (value > INT32_MAX) {
             error(size, "dimension is too large");
-            return 0;
+            return std::nullopt;
         }
         return static_cast<std::size_t>(value);
     }
@@ -466,7 +494,7 @@ namespace octac::semantic {
             } else {
                 convert(value, declared, name, " in initialization of '" + name.value + "'");
             }
-            declare(declared, name);
+            declare(withSizes(declared, value), name);
             return Next;
         }
         const Token &keyword = first.token();  // IF, FOR, RETURN, ... or the ID of an assignment
@@ -564,6 +592,7 @@ namespace octac::semantic {
     // StmtP3: = Expr ... Expr ) { Stmts } | IN Expr ) { Stmts }
     Outcomes Checker::forLoop(const Type &declared, const Token &name, const ParseNode &node) {
         symbols.enterScope();
+        Type loopType = declared;
         const Token &op = node.children[0].token();
         const Type first = expr(node.children[1]);
         if (op.type == TokenType::Assignment) {
@@ -586,10 +615,11 @@ namespace octac::semantic {
             Type each = element(first);
             each.values = first.values;  // every element of a constant is checked
             convert(each, declared, name, " in loop variable '" + name.value + "'");
+            loopType = withSizes(declared, each);
         } else if (!isError(first)) {
             error(op, "cannot loop over '" + typeName(first) + "'");
         }
-        declare(declared, name);
+        declare(loopType, name);
         ++loops;
         const Outcomes body = stmts(node.children[node.children.size() - 2]);  // before }
         --loops;
@@ -862,13 +892,6 @@ namespace octac::semantic {
             return Type{};
         }
         const auto found = functions.find(name.value);
-        if (found == functions.end() && name.value == "printf") {
-            if (arguments.empty() ||
-                (arguments[0].kind != TypeKind::String && !isError(arguments[0]))) {
-                error(name, "'printf' needs a format string as its first argument");
-            }
-            return scalarType(Scalar::I32);
-        }
         if (found == functions.end()) {
             error(name, "call to undeclared function '" + name.value + "'");
             return Type{};
@@ -1033,8 +1056,8 @@ namespace octac::semantic {
         result.values.clear();
 
         const bool divides = name == "/" || name == "%";
-        const bool zero = right.kind == TypeKind::Scalar && !right.values.empty() &&
-                          isZero(right.values[0]);
+        const bool zero =
+            right.kind == TypeKind::Scalar && !right.values.empty() && isZero(right.values[0]);
         if (divides && zero) {
             warning(op, "division by zero");
         }

@@ -1,6 +1,7 @@
 #include "parser.hpp"
 
 #include <algorithm>
+#include <string>
 
 namespace octac::parser {
 
@@ -8,6 +9,27 @@ namespace octac::parser {
     using lexer::TokenType;
 
     namespace {
+
+        /// The most statements and expressions that may be open at once.
+        constexpr std::size_t kMaxNesting = 1000;
+
+        /**
+         * @brief Counts one more open statement or expression while it is in scope.
+         */
+        class NestingGuard {
+        public:
+            explicit NestingGuard(std::size_t &depth) : counter(depth) {
+                ++counter;
+            }
+            ~NestingGuard() {
+                --counter;
+            }
+            NestingGuard(const NestingGuard &) = delete;
+            NestingGuard &operator=(const NestingGuard &) = delete;
+
+        private:
+            std::size_t &counter;
+        };
 
         /**
          * @brief Tells whether a token type can begin a Type.
@@ -156,6 +178,15 @@ namespace octac::parser {
 
     void Parser::fail(const std::string &what) {
         reportExpected(what);
+        throw SyntaxError{};
+    }
+
+    void Parser::tooDeep() {
+        ++errors;
+        const Token &found = peek();
+        reporter.error(found.line, found.column, std::max<std::size_t>(found.value.size(), 1),
+                       "nesting is too deep (more than " + std::to_string(kMaxNesting) +
+                           " levels)");
         throw SyntaxError{};
     }
 
@@ -354,6 +385,10 @@ namespace octac::parser {
     }
 
     ParseNode Parser::stmt() {
+        const NestingGuard guard(nesting);
+        if (nesting > kMaxNesting) {
+            tooDeep();
+        }
         ParseNode node(NonTerminal::Stmt);
         switch (peek().type) {
         case TokenType::Scalar:
@@ -582,6 +617,10 @@ namespace octac::parser {
     }
 
     ParseNode Parser::expr() {
+        const NestingGuard guard(nesting);
+        if (nesting > kMaxNesting) {
+            tooDeep();
+        }
         ParseNode node(NonTerminal::Expr);
         node.children.push_back(andExpr());
         node.children.push_back(exprP());
@@ -616,6 +655,10 @@ namespace octac::parser {
     }
 
     ParseNode Parser::notExpr() {
+        const NestingGuard guard(nesting);
+        if (nesting > kMaxNesting) {
+            tooDeep();
+        }
         ParseNode node(NonTerminal::NotExpr);
         if (check(TokenType::Not)) {
             consume(node);
@@ -701,6 +744,10 @@ namespace octac::parser {
     }
 
     ParseNode Parser::operand() {
+        const NestingGuard guard(nesting);
+        if (nesting > kMaxNesting) {
+            tooDeep();
+        }
         ParseNode node(NonTerminal::Operand);
         if (check(TokenType::PlusMinus)) {
             consume(node);

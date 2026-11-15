@@ -52,6 +52,7 @@ namespace octac::parser {
         std::size_t pos = 0;                      ///< index of the next unread token
         std::size_t errors = 0;                   ///< syntax errors reported so far
         std::size_t braceDepth = 0;               ///< `{` consumed minus `}` consumed
+        std::size_t nesting = 0;                  ///< statements and expressions being parsed
         std::optional<std::size_t> lastErrorPos;  ///< token index of the last reported error
 
         /**
@@ -101,6 +102,16 @@ namespace octac::parser {
          * @throws SyntaxError Always.
          */
         [[noreturn]] void fail(const std::string &what);
+
+        /**
+         * @brief Reports that statements or expressions nest too deeply, then unwinds like fail.
+         *
+         * A deeper tree would need more stack than the parser, the checker and the destructor of
+         * the tree can rely on.
+         *
+         * @throws SyntaxError Always.
+         */
+        [[noreturn]] void tooDeep();
 
         /**
          * @brief Consumes the next token without building a node, keeping braceDepth correct.

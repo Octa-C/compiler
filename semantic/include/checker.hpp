@@ -7,6 +7,7 @@
 #include "type.hpp"
 
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -119,9 +120,9 @@ namespace octac::semantic {
          * Reports a size of 0 and a size too large to be stored.
          *
          * @param node A leaf holding an INT token.
-         * @return The size, or 0 (not written) after an error.
+         * @return The size, or std::nullopt after an error.
          */
-        std::size_t dimension(const parser::ParseNode &node);
+        std::optional<std::size_t> dimension(const parser::ParseNode &node);
 
         /**
          * @brief Declares a variable or parameter in the innermost scope.

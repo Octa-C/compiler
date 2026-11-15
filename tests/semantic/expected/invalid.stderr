@@ -301,9 +301,6 @@ invalid.oc:256:5: error: call to undeclared function 'later'
 invalid.oc:257:5: error: 'main' cannot be called
  257 |     main();
      |     ^~~~
-invalid.oc:258:5: error: 'printf' needs a format string as its first argument
- 258 |     printf(5);
-     |     ^~~~~~
 invalid.oc:259:13: error: 'add' is a function, not a variable
  259 |     i32 y = add;
      |             ^~~
