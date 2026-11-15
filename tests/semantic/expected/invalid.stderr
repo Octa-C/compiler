@@ -271,3 +271,51 @@ invalid.oc:207:9: warning: unreachable code
 invalid.oc:212:5: warning: unreachable code
  212 |     n = 2;
      |     ^
+invalid.oc:221:1: warning: control reaches the end of function 'noReturn' without returning a value; it returns the zero value of 'i32'
+ 221 | }
+     | ^
+invalid.oc:227:1: warning: control reaches the end of function 'loopReturn' without returning a value; it returns the zero value of 'f64'
+ 227 | }
+     | ^
+invalid.oc:238:1: warning: control reaches the end of function 'caseReturn' without returning a value; it returns the zero value of 'string'
+ 238 | }
+     | ^
+invalid.oc:250:13: error: 'add' expects 2 arguments, got 3
+ 250 |     i32 n = add(1, 2, 3);
+     |             ^~~
+invalid.oc:251:13: error: cannot convert 'bool' to 'i32' in argument 1 of 'add'
+ 251 |     i32 m = add(true, 2);
+     |             ^~~
+invalid.oc:252:9: warning: implicit conversion from 'f64' to 'i32' truncates in initialization of 'k'
+ 252 |     i32 k = half(3.0);
+     |         ^
+invalid.oc:254:5: error: called object 'x' is not a function
+ 254 |     x(2);
+     |     ^
+invalid.oc:255:5: error: call to undeclared function 'missing'
+ 255 |     missing();
+     |     ^~~~~~~
+invalid.oc:256:5: error: call to undeclared function 'later'
+ 256 |     later();
+     |     ^~~~~
+invalid.oc:257:5: error: 'main' cannot be called
+ 257 |     main();
+     |     ^~~~
+invalid.oc:258:5: error: 'printf' needs a format string as its first argument
+ 258 |     printf(5);
+     |     ^~~~~~
+invalid.oc:259:13: error: 'add' is a function, not a variable
+ 259 |     i32 y = add;
+     |             ^~~
+invalid.oc:260:5: error: 'add' is a function, not a variable
+ 260 |     add = 3;
+     |     ^~~
+invalid.oc:268:10: error: redefinition of function 'add'
+ 268 | function add(i32 a) -> i32 {
+     |          ^~~
+invalid.oc:241:10: note: 'add' was first defined here
+ 241 | function add(i32 a, i32 b) -> i32 {
+     |          ^~~
+invalid.oc:272:10: error: 'main' must have no parameters and return 'i32'
+ 272 | function main(i32 argc) -> f64 {
+     |          ^~~~

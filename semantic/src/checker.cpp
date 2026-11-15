@@ -238,6 +238,9 @@ namespace octac::semantic {
 
     void Checker::check(const ParseNode &program) {
         function(program);
+        if (end.line != 0 && functions.count("main") == 0) {
+            error(end, "program has no 'main' function");
+        }
     }
 
     // Program, ProgramP: FUNCTION ID ( Params ) -> Type { Stmts } ProgramP
@@ -245,27 +248,55 @@ namespace octac::semantic {
         if (node.children.empty()) {
             return;
         }
-        current = node.children[1].token().value;
+        const Token &name = node.children[1].token();
+        current = name.value;
         returnType = type(node.children[6]);
+        end = node.children[9].token();
         symbols.enterScope();
-        params(node.children[3]);
-        stmts(node.children[8]);
+        // defined before the body is checked, so that the function can call itself
+        define(name, Function{params(node.children[3]), returnType, name.line, name.column});
+        const Outcomes body = stmts(node.children[8]);
         symbols.exitScope();
+        // main is allowed to end without a return: it then returns 0
+        if ((body & Next) != 0 && name.value != "main") {
+            warning(end, "control reaches the end of function '" + name.value +
+                             "' without returning a value; it returns the zero value of '" +
+                             typeName(returnType) + "'");
+        }
         function(node.children[10]);
     }
 
     // Params: ParamList | ε, ParamList: Type ID ParamListP, ParamListP: , Type ID ParamListP | ε
-    void Checker::params(const ParseNode &node) {
+    std::vector<Type> Checker::params(const ParseNode &node) {
+        std::vector<Type> result;
         if (node.children.empty()) {
-            return;
+            return result;
         }
         const ParseNode *list = &node.children[0];
         while (!list->children.empty()) {
             // a ParamListP starts with a comma, a ParamList does not
             const std::size_t first = isToken(list->children[0], TokenType::Comma) ? 1 : 0;
-            declare(type(list->children[first]), list->children[first + 1].token());
+            result.push_back(type(list->children[first]));
+            declare(result.back(), list->children[first + 1].token());
             list = &list->children[first + 2];
         }
+        return result;
+    }
+
+    void Checker::define(const Token &name, const Function &signature) {
+        if (name.value == "main" &&
+            (!signature.params.empty() || signature.result.kind != TypeKind::Scalar ||
+             signature.result.scalar != Scalar::I32)) {
+            error(name, "'main' must have no parameters and return 'i32'");
+        }
+        const auto previous = functions.find(name.value);
+        if (previous != functions.end()) {
+            error(name, "redefinition of function '" + name.value + "'");
+            reporter.note(previous->second.line, previous->second.column, name.value.size(),
+                          "'" + name.value + "' was first defined here");
+            return;
+        }
+        functions.emplace(name.value, signature);
     }
 
     // Type: SCALAR | STRING | VECTOR < SCALAR TypeP | MATRIX < SCALAR TypeP2
@@ -329,7 +360,11 @@ namespace octac::semantic {
         if (symbol != nullptr) {
             return symbol->type;
         }
-        error(name, "use of undeclared identifier '" + name.value + "'");
+        if (functions.count(name.value) != 0) {  // variables and functions share one namespace
+            error(name, "'" + name.value + "' is a function, not a variable");
+        } else {
+            error(name, "use of undeclared identifier '" + name.value + "'");
+        }
         return Type{};
     }
 
@@ -507,7 +542,7 @@ namespace octac::semantic {
     // StmtP5: = Expr ; | [ Expr ] = Expr ;
     void Checker::stmtP(const Token &name, const ParseNode &node) {
         if (isToken(node.children[0], TokenType::LParen)) {
-            args(node.children[1]);  // a call: function names are checked in a later commit
+            call(name, args(node.children[1]));
             return;
         }
         const Type target = use(name);
@@ -794,8 +829,7 @@ namespace octac::semantic {
             if (node.children[1].children.empty()) {
                 return use(first);
             }
-            args(node.children[1].children[1]);
-            return Type{};  // calls are added in a later commit
+            return call(first, args(node.children[1].children[1]));
         case TokenType::LParen:   return expr(node.children[1]);
         case TokenType::LBracket: return arrayLiteral(first, args(node.children[1]));
         default:                  return literal(first);
@@ -816,6 +850,42 @@ namespace octac::semantic {
             rest = &rest->children[2];
         }
         return result;
+    }
+
+    Type Checker::call(const Token &name, const std::vector<Type> &arguments) {
+        if (symbols.lookup(name.value) != nullptr) {  // a variable hides a function
+            error(name, "called object '" + name.value + "' is not a function");
+            return Type{};
+        }
+        if (name.value == "main") {
+            error(name, "'main' cannot be called");
+            return Type{};
+        }
+        const auto found = functions.find(name.value);
+        if (found == functions.end() && name.value == "printf") {
+            if (arguments.empty() ||
+                (arguments[0].kind != TypeKind::String && !isError(arguments[0]))) {
+                error(name, "'printf' needs a format string as its first argument");
+            }
+            return scalarType(Scalar::I32);
+        }
+        if (found == functions.end()) {
+            error(name, "call to undeclared function '" + name.value + "'");
+            return Type{};
+        }
+        const Function &callee = found->second;
+        if (arguments.size() != callee.params.size()) {
+            const std::size_t count = callee.params.size();
+            error(name, "'" + name.value + "' expects " + std::to_string(count) +
+                            (count == 1 ? " argument" : " arguments") + ", got " +
+                            std::to_string(arguments.size()));
+            return callee.result;
+        }
+        for (std::size_t i = 0; i < arguments.size(); ++i) {
+            convert(arguments[i], callee.params[i], name,
+                    " in argument " + std::to_string(i + 1) + " of '" + name.value + "'");
+        }
+        return callee.result;
     }
 
     Type Checker::subscript(const Type &array, const Type &index, const Token &bracket) {

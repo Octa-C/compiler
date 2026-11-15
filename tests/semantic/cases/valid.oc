@@ -155,6 +155,37 @@ function grade(i32 n) -> string {
     }
 }
 
-function main() -> i32 {
+// calls: recursion, arguments converted to parameters, printf
+function factorial(i64 n) -> i64 {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+function scale(vector<f64, 3> v, f64 k) -> vector<f64, 3> {
+    return v * k;
+}
+
+function show(string label) -> i32 {
+    printf("%s\n", label);
     return 0;
+}
+
+function main() -> i32 {
+    i32 n = 5;
+    i64 big = factorial(n);
+    vector<f64, 3> v = [1.0, 2.0, 3.0];
+    vector<f64, 3> w = scale(v, 2);
+    vector<i32, 3> iv = [1, 2, 3];
+    scopes(n, [1.0, 2.0, 3.0]);
+    expressions();
+    conversions(2);
+    arrays();
+    control(iv);
+    sign(1.5);
+    grade(n);
+    show("done");
+    printf("%d %m\n", big, w);
+    return show("again");
 }

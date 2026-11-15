@@ -8,6 +8,7 @@
 
 #include <cstddef>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace octac::semantic {
@@ -52,10 +53,12 @@ namespace octac::semantic {
     private:
         utils::DiagnosticReporter &reporter;  ///< receives semantic errors and warnings
         SymbolTable symbols;                  ///< the names visible at the current node
-        std::string current;                  ///< the name of the function being checked
-        Type returnType;                      ///< the return type of the function being checked
-        int loops = 0;                        ///< how many loops enclose the current statement
-        int caseofs = 0;                      ///< how many caseofs enclose the current statement
+        std::unordered_map<std::string, Function> functions;  ///< functions defined so far
+        lexer::Token end{};   ///< the closing brace of the last function, for a missing main
+        std::string current;  ///< the name of the function being checked
+        Type returnType;      ///< the return type of the function being checked
+        int loops = 0;        ///< how many loops enclose the current statement
+        int caseofs = 0;      ///< how many caseofs enclose the current statement
 
         /**
          * @brief Reports an error and underlines the token where it is.
@@ -76,6 +79,9 @@ namespace octac::semantic {
         /**
          * @brief Checks one function and the functions after it.
          *
+         * A function other than `main` whose body can reach its closing brace gets a warning:
+         * it returns the zero value of its return type there.
+         *
          * @param node A Program or ProgramP node. An empty ProgramP ends the program.
          */
         void function(const parser::ParseNode &node);
@@ -84,8 +90,20 @@ namespace octac::semantic {
          * @brief Declares the parameters of a function in the scope of its body.
          *
          * @param node A Params node.
+         * @return The type of each parameter, in order.
          */
-        void params(const parser::ParseNode &node);
+        std::vector<Type> params(const parser::ParseNode &node);
+
+        /**
+         * @brief Records a function so that later code can call it.
+         *
+         * Reports a second function with the same name, and a `main` that does not take no
+         * parameters and return i32.
+         *
+         * @param name The function name.
+         * @param signature Its parameter types and return type.
+         */
+        void define(const lexer::Token &name, const Function &signature);
 
         /**
          * @brief Reads a written type.
@@ -117,6 +135,9 @@ namespace octac::semantic {
 
         /**
          * @brief Checks that a used name has been declared.
+         *
+         * Variables and functions share one namespace, so a function name used as a value gets
+         * its own message.
          *
          * @param name The identifier token being used.
          * @return The declared type, or the Error type for an undeclared name.
@@ -310,6 +331,18 @@ namespace octac::semantic {
          * @return The type of each argument, in order.
          */
         std::vector<Type> args(const parser::ParseNode &node);
+
+        /**
+         * @brief Checks a call `f(a, b, ...)`.
+         *
+         * A function can only be called after its definition, or from its own body. `printf` is
+         * built in unless the program defines it: it takes a format string and then any values.
+         *
+         * @param name The called name.
+         * @param arguments The type of each argument.
+         * @return The return type of the function, or the Error type.
+         */
+        Type call(const lexer::Token &name, const std::vector<Type> &arguments);
 
         /**
          * @brief Checks one subscript `a[i]`.

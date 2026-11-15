@@ -213,6 +213,62 @@ function unreachable(i32 n) -> i32 {
     return n;
 }
 
-function main() -> i32 {
+// missing return
+function noReturn(i32 n) -> i32 {
+    if (n > 0) {
+        return 1;
+    }
+}
+
+function loopReturn(i32 n) -> f64 {
+    until (n > 0) {
+        return 1.0;
+    }
+}
+
+function caseReturn(i32 n) -> string {
+    caseof (n) {
+        case 1:
+            return "one";
+        case 2:
+            break;
+        default:
+            return "many";
+    }
+}
+
+// functions and calls
+function add(i32 a, i32 b) -> i32 {
+    return a + b;
+}
+
+function half(f64 x) -> f64 {
+    return x / 2;
+}
+
+function calls() -> i32 {
+    i32 n = add(1, 2, 3);
+    i32 m = add(true, 2);
+    i32 k = half(3.0);
+    i32 x = 1;
+    x(2);
+    missing();
+    later();
+    main();
+    printf(5);
+    i32 y = add;
+    add = 3;
+    return n;
+}
+
+function later() -> i32 {
     return 0;
+}
+
+function add(i32 a) -> i32 {
+    return a;
+}
+
+function main(i32 argc) -> f64 {
+    return 0.0;
 }

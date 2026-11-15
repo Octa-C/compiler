@@ -20,6 +20,16 @@ namespace octac::semantic {
     };
 
     /**
+     * @brief A defined function: what a call must pass and what it gets back.
+     */
+    struct Function {
+        std::vector<Type> params;  ///< the type of each parameter, in order
+        Type result;               ///< the return type
+        std::size_t line;          ///< 1-based line of the function name
+        std::size_t column;        ///< 1-based column of the function name
+    };
+
+    /**
      * @brief The names visible at one point of the program, as a stack of scopes.
      *
      * A function body and every braced block opens a scope. Lookup searches from the innermost
