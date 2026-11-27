@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Draw the parse tree printed by `octacc --emit-parse-tree` as an SVG or HTML file.
+Draw the parse tree printed by `octacc -fdump-parse-tree` as an SVG or HTML file.
 
 The input is either a .oc source file, which is run through build/octacc, or a file holding the
 parse tree text, or - for the tree text on standard input. The output format follows the
@@ -443,7 +443,7 @@ def read_tree_text(source, compiler):
         return path.read_text(encoding="utf-8")
     try:
         proc = subprocess.run(
-            [str(compiler), "--emit-parse-tree", str(path)],
+            [str(compiler), "-fdump-parse-tree", str(path)],
             capture_output=True,
             text=True,
             encoding="utf-8",

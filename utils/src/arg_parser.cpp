@@ -27,28 +27,31 @@ namespace octac::utils {
 
     ArgParser::ArgParser(std::string programName, std::string summary)
         : program(std::move(programName)), description(std::move(summary)) {
-        declare("help", 'h', "", "Show this help and exit.", false);
+        declare("help", 'h', "", "Show this help and exit.", false, Dashes::Two);
     }
 
     void ArgParser::declare(const std::string &name, char shortName, const std::string &valueName,
-                            const std::string &help, bool takesValue) {
+                            const std::string &help, bool takesValue, Dashes dashes) {
         if (findLong(name) != nullptr) {
-            throw std::invalid_argument("option '--" + name + "' is declared twice");
+            throw std::invalid_argument("option '" +
+                                        std::string(dashes == Dashes::One ? "-" : "--") + name +
+                                        "' is declared twice");
         }
         if (shortName != '\0' && findShort(shortName) != nullptr) {
             throw std::invalid_argument(std::string("option '-") + shortName +
                                         "' is declared twice");
         }
-        options.push_back({name, shortName, valueName, help, takesValue});
+        options.push_back({name, shortName, valueName, help, takesValue, dashes == Dashes::One});
     }
 
-    void ArgParser::addFlag(const std::string &name, char shortName, const std::string &help) {
-        declare(name, shortName, "", help, false);
+    void ArgParser::addFlag(const std::string &name, char shortName, const std::string &help,
+                            Dashes dashes) {
+        declare(name, shortName, "", help, false, dashes);
     }
 
     void ArgParser::addOption(const std::string &name, char shortName, const std::string &valueName,
-                              const std::string &help) {
-        declare(name, shortName, valueName, help, true);
+                              const std::string &help, Dashes dashes) {
+        declare(name, shortName, valueName, help, true, dashes);
     }
 
     void ArgParser::addPositional(const std::string &name, const std::string &help) {
@@ -123,14 +126,20 @@ namespace octac::utils {
                 continue;
             }
 
-            const bool isLong = arg[1] == '-';
+            const bool twoDashes = arg[1] == '-';
+            const std::size_t dashes = twoDashes ? 2 : 1;
+            const std::size_t eq = arg.find('=');
+            // an option such as -fsyntax-only is written with one dash but has a long name
+            const OptionSpec *named = findLong(arg.substr(dashes, eq - std::min(eq, dashes)));
+            const bool isLong = twoDashes || (named != nullptr && named->singleDash);
             const OptionSpec *spec = nullptr;
             std::optional<std::string> attached;
             std::string shown;
             if (isLong) {
-                const std::size_t eq = arg.find('=');
                 shown = arg.substr(0, eq);
-                spec = findLong(shown.substr(2));
+                if (named != nullptr && named->singleDash == !twoDashes) {
+                    spec = named;
+                }
                 if (eq != std::string::npos) {
                     attached = arg.substr(eq + 1);
                 }
@@ -221,7 +230,7 @@ namespace octac::utils {
         for (const OptionSpec &spec : options) {
             std::string left =
                 spec.shortName != '\0' ? std::string("-") + spec.shortName + ", " : "    ";
-            left += "--" + spec.name;
+            left += (spec.singleDash ? "-" : "--") + spec.name;
             if (spec.takesValue) {
                 left += " <" + spec.valueName + ">";
             }

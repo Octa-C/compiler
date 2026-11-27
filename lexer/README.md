@@ -1,22 +1,22 @@
 # OctaC Lexer
 
 The lexical analyser for the OctaC language. It splits a `.oc` source file into
-tokens, which the compiler driver prints with `--emit-tokens` and the parser
+tokens, which the compiler driver prints with `-fdump-tokens` and the parser
 will consume.
 
 ## Usage
 
 The lexer is built into the compiler driver, which the Makefile in the repository
-root builds as `build/octacc`. The `--emit-tokens` flag stops the compiler after
+root builds as `build/octacc`. The `-fdump-tokens` flag stops the compiler after
 lexical analysis and prints the token stream.
 
 ```sh
-build/octacc --emit-tokens <file.oc>              # print the token stream
-build/octacc --emit-tokens <file.oc> -o <out>     # write the token stream to <out>
+build/octacc -fdump-tokens <file.oc>              # print the token stream
+build/octacc -fdump-tokens <file.oc> -o <out>     # write the token stream to <out>
 build/octacc <file.oc>                            # lex the file and report errors only
 ```
 
-Options can come before or after the file, and `-o` requires `--emit-tokens`.
+Options can come before or after the file, and `-o` requires `-fdump-tokens`.
 Diagnostics go to stderr in every case.
 
 ### Output
@@ -61,7 +61,7 @@ unreadable input file or an output file that cannot be written.
 
 The lexer tests live in `tests/lexer` and run with `make test` from the
 repository root. Each `tests/lexer/cases/<name>.oc` is run through
-`octacc --emit-tokens` as one test, which checks:
+`octacc -fdump-tokens` as one test, which checks:
 
 - the token stream against `tests/lexer/expected/<name>.toks`
 - the diagnostics printed to stderr against

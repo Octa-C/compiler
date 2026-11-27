@@ -49,24 +49,23 @@ Requires `g++`, `make` and Python 3.
 ```sh
 make
 build/octacc tests/semantic/cases/trace_example.oc            # lex, parse and check
-build/octacc --report tests/semantic/cases/trace_example.oc   # the same, then a summary line
-build/octacc --emit-tokens tests/lexer/cases/sample.oc
+build/octacc -v tests/semantic/cases/trace_example.oc          # the same, then a summary line
+build/octacc -fdump-tokens tests/lexer/cases/sample.oc
 ```
 
 Without an option the compiler lexes, parses and checks the program. It prints
 nothing for a valid program and exits with 0; otherwise it prints each error and
 warning with its line and column, and exits with 1 if there was an error.
-`--report` adds a last line that names the kind of errors found (lexical, syntax
-or semantic), or says `octacc: semantic analysis succeeded`. A lexical error
+`-v` adds a last line that counts the errors and warnings. A lexical error
 stops before parsing. Parsing and checking are one pass: `combined::Analyzer`
 is the parser with the semantic actions inside each nonterminal function. Its
 semantic messages are held until the end and dropped if there was a syntax
 error, so a program with a syntax error is never half checked.
 
-`--emit-tokens` stops after lexical analysis and prints each token as
+`-fdump-tokens` stops after lexical analysis and prints each token as
 `<TYPE, value>`, one per line, ending with `<COMPILER_EOF,>`. See the
 [lexer README](lexer/README.md) for the output format, error reporting and how
-the DFA works. `--emit-parse-tree` stops after parsing and prints the parse tree,
+the DFA works. `-fdump-parse-tree` stops after parsing and prints the parse tree,
 described in the [parser README](parser/README.md). Run `build/octacc --help` for
 every option.
 

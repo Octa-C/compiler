@@ -60,7 +60,7 @@ def run_lexer(compiler, case_path):
     Returns (exit code, stdout lines, stderr lines).
     """
     proc = subprocess.run(
-        [str(compiler), "--emit-tokens", case_path.name],
+        [str(compiler), "-fdump-tokens", case_path.name],
         cwd=case_path.parent,
         capture_output=True,
         text=True,

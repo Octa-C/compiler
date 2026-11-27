@@ -15,6 +15,7 @@ namespace octac::utils {
      * Arguments are declared first with addFlag(), addOption() and addPositional(), then parse()
      * reads the command line. The parser understands:
      *  - long options: `--name`, `--name value` and `--name=value`
+     *  - long options written with one dash, as in `-fsyntax-only` and `-fdump-tokens`
      *  - short options: `-n` and `-n value`, and `-nvalue` for options that take a value
      *  - `--` which ends option parsing, so the remaining arguments are positional
      *  - a lone `-`, which is a positional argument
@@ -23,6 +24,14 @@ namespace octac::utils {
      */
     class ArgParser {
     public:
+        /**
+         * @brief How many dashes a long option is written with.
+         */
+        enum class Dashes {
+            Two,  ///< `--name`
+            One   ///< `-name`
+        };
+
         /**
          * @brief The outcome of parse().
          */
@@ -46,9 +55,11 @@ namespace octac::utils {
          * @param name The long name, written without the leading dashes.
          * @param shortName The single character short name, or '\0' for none.
          * @param help The description shown in help().
+         * @param dashes How many dashes the long name is written with.
          * @throws std::invalid_argument If the name or short name is already declared.
          */
-        void addFlag(const std::string &name, char shortName, const std::string &help);
+        void addFlag(const std::string &name, char shortName, const std::string &help,
+                     Dashes dashes = Dashes::Two);
 
         /**
          * @brief Declares an option that takes a value.
@@ -57,10 +68,11 @@ namespace octac::utils {
          * @param shortName The single character short name, or '\0' for none.
          * @param valueName The placeholder for the value shown in help(), such as "file".
          * @param help The description shown in help().
+         * @param dashes How many dashes the long name is written with.
          * @throws std::invalid_argument If the name or short name is already declared.
          */
         void addOption(const std::string &name, char shortName, const std::string &valueName,
-                       const std::string &help);
+                       const std::string &help, Dashes dashes = Dashes::Two);
 
         /**
          * @brief Declares a required positional argument.
@@ -143,6 +155,7 @@ namespace octac::utils {
             std::string valueName;  ///< the value placeholder in help text, empty for flags
             std::string help;       ///< the description shown in help text
             bool takesValue;        ///< true for options, false for flags
+            bool singleDash;        ///< true if the long name is written with one dash
         };
 
         /**
@@ -173,10 +186,11 @@ namespace octac::utils {
          * @param valueName The value placeholder, empty for flags.
          * @param help The description shown in help().
          * @param takesValue true for an option, false for a flag.
+         * @param dashes How many dashes the long name is written with.
          * @throws std::invalid_argument If the name or short name is already declared.
          */
         void declare(const std::string &name, char shortName, const std::string &valueName,
-                     const std::string &help, bool takesValue);
+                     const std::string &help, bool takesValue, Dashes dashes);
 
         /**
          * @brief Finds an option by long name.

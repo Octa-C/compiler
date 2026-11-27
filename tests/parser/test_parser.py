@@ -1,7 +1,7 @@
 """
 Run the compiler on every tests/parser/cases/<name>.oc and compare with tests/parser/expected/.
 
-Each case is one test. It checks the parse tree printed by --emit-parse-tree against <name>.tree
+Each case is one test. It checks the parse tree printed by -fdump-parse-tree against <name>.tree
 (none expected if that file is absent), the diagnostics on stderr against <name>.stderr (none
 expected if that file is absent) and the exit code, which should be 1 when diagnostics are
 expected and 0 otherwise.
@@ -48,7 +48,7 @@ def test_parser(case, compiler, request):
     exp_stderr = read_lines(stderr_file)
 
     proc = subprocess.run(
-        [str(compiler), "--emit-parse-tree", case.name],
+        [str(compiler), "-fdump-parse-tree", case.name],
         cwd=case.parent,
         capture_output=True,
         text=True,

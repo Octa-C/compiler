@@ -45,6 +45,14 @@ namespace {
     }
 
     /**
+     * @brief Prints the number of errors and warnings reported so far.
+     */
+    void summarize(const DiagnosticReporter &reporter) {
+        std::cerr << "octacc: " << count(reporter.errorCount(), "error") << ", "
+                  << count(reporter.warningCount(), "warning") << '\n';
+    }
+
+    /**
      * @brief Flushes the output stream and picks the exit code.
      *
      * @param out The stream the output was written to.
@@ -67,12 +75,12 @@ namespace {
 
 static int run(int argc, char **argv) {
     ArgParser args("octacc", "The OctaC compiler.");
-    args.addFlag("emit-tokens", '\0', "Stop after lexical analysis and print the token stream.");
-    args.addFlag("emit-parse-tree", '\0', "Stop after parsing and print the parse tree.");
+    args.addFlag("fdump-tokens", '\0', "Stop after lexical analysis and print the token stream.",
+                 ArgParser::Dashes::One);
+    args.addFlag("fdump-parse-tree", '\0', "Stop after parsing and print the parse tree.",
+                 ArgParser::Dashes::One);
     args.addOption("output", 'o', "file", "Write the output to <file> instead of standard output.");
-    args.addFlag("report", '\0',
-                 "End with one line that names the kind of errors found, or says that the "
-                 "semantic analysis succeeded.");
+    args.addFlag("verbose", 'v', "End with a line that counts the errors and warnings.");
     args.addPositional("input", "The OctaC source file to compile.");
 
     switch (args.parse(argc, argv)) {
@@ -86,20 +94,16 @@ static int run(int argc, char **argv) {
 
     const std::string &inputPath = args.positional("input");
     const std::optional<std::string> outputPath = args.option("output");
-    const bool emitTokens = args.flag("emit-tokens");
-    const bool emitParseTree = args.flag("emit-parse-tree");
-    const bool report = args.flag("report");
+    const bool dumpTokens = args.flag("fdump-tokens");
+    const bool dumpParseTree = args.flag("fdump-parse-tree");
+    const bool verbose = args.flag("verbose");
 
-    if (emitTokens && emitParseTree) {
-        fatal("options '--emit-tokens' and '--emit-parse-tree' cannot be combined");
+    if (dumpTokens && dumpParseTree) {
+        fatal("options '-fdump-tokens' and '-fdump-parse-tree' cannot be combined");
         return kExitUsage;
     }
-    if (report && (emitTokens || emitParseTree)) {
-        fatal("option '--report' cannot be combined with '--emit-tokens' or '--emit-parse-tree'");
-        return kExitUsage;
-    }
-    if (outputPath && !emitTokens && !emitParseTree) {
-        fatal("option '--output' requires '--emit-tokens' or '--emit-parse-tree'");
+    if (outputPath && !dumpTokens && !dumpParseTree) {
+        fatal("option '-o' requires '-fdump-tokens' or '-fdump-parse-tree'");
         return kExitUsage;
     }
 
@@ -123,45 +127,31 @@ static int run(int argc, char **argv) {
     Scanner scanner(*source, reporter);
     const std::vector<Token> tokens = scanner.tokenize();
 
-    if (emitTokens) {
+    if (dumpTokens) {
         for (const Token &token : tokens) {
             out << token << '\n';
         }
-        return finish(out, outputPath, reporter);
-    }
-
-    if (reporter.errorCount() > 0) {
-        if (report) {
-            std::cerr << "octacc: " << count(reporter.errorCount(), "lexical error")
-                      << "; the program was not parsed\n";
-        }
-        return kExitErrors;
-    }
-
-    if (emitParseTree) {
-        Parser parser(tokens, reporter);
-        const std::optional<ParseNode> tree = parser.parse();
-        if (tree) {
-            out << *tree;
+        if (verbose) {
+            summarize(reporter);
         }
         return finish(out, outputPath, reporter);
     }
 
-    // one pass: the parser runs the semantic actions as it reads each production
-    Analyzer analyzer(tokens, reporter);
-    const bool parsed = analyzer.analyze();
-    if (report) {
-        // the phases never mix: after a syntax error the semantic diagnostics are dropped
-        if (!parsed) {
-            std::cerr << "octacc: " << count(reporter.errorCount(), "syntax error")
-                      << "; semantic analysis was not run\n";
-        } else if (reporter.errorCount() > 0) {
-            std::cerr << "octacc: " << count(reporter.errorCount(), "semantic error") << ", "
-                      << count(reporter.warningCount(), "warning") << '\n';
+    if (reporter.errorCount() == 0) {
+        if (dumpParseTree) {
+            Parser parser(tokens, reporter);
+            const std::optional<ParseNode> tree = parser.parse();
+            if (tree) {
+                out << *tree;
+            }
         } else {
-            out << "octacc: semantic analysis succeeded, "
-                << count(reporter.warningCount(), "warning") << '\n';
+            // one pass: the parser runs the semantic actions as it reads each production
+            Analyzer analyzer(tokens, reporter);
+            analyzer.analyze();
         }
+    }
+    if (verbose) {
+        summarize(reporter);
     }
     return finish(out, outputPath, reporter);
 }

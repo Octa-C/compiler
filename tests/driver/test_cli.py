@@ -35,18 +35,18 @@ def test_help_lists_every_argument(compiler):
         proc = run(compiler, flag)
         assert proc.returncode == 0
         assert proc.stdout.startswith("usage: octacc [options] <input>")
-        for text in ("--emit-tokens", "--emit-parse-tree", "-o, --output <file>", "<input>"):
+        for text in ("-fdump-tokens", "-fdump-parse-tree", "-o, --output <file>", "<input>"):
             assert text in proc.stdout
 
 
-def test_emit_tokens_prints_the_token_stream(compiler, source):
-    proc = run(compiler, "--emit-tokens", str(source))
+def test_dump_tokens_prints_the_token_stream(compiler, source):
+    proc = run(compiler, "-fdump-tokens", str(source))
     assert proc.returncode == 0
     assert proc.stdout.splitlines() == SOURCE_TOKENS
     assert proc.stderr == ""
 
 
-def test_without_an_emit_flag_nothing_is_printed(compiler, tmp_path):
+def test_without_a_dump_flag_nothing_is_printed(compiler, tmp_path):
     path = tmp_path / "prog.oc"
     path.write_text("function main() -> i32 {\n    return 0;\n}\n", encoding="utf-8")
     proc = run(compiler, str(path))
@@ -58,7 +58,7 @@ def test_without_an_emit_flag_nothing_is_printed(compiler, tmp_path):
 @pytest.mark.parametrize("spelling", ["-o", "--output"])
 def test_output_option_writes_to_a_file(compiler, source, tmp_path, spelling):
     out = tmp_path / "tokens.txt"
-    proc = run(compiler, "--emit-tokens", spelling, str(out), str(source))
+    proc = run(compiler, "-fdump-tokens", spelling, str(out), str(source))
     assert proc.returncode == 0
     assert proc.stdout == ""
     assert out.read_text(encoding="utf-8").splitlines() == SOURCE_TOKENS
@@ -66,7 +66,7 @@ def test_output_option_writes_to_a_file(compiler, source, tmp_path, spelling):
 
 def test_options_may_follow_the_input_and_use_equals(compiler, source, tmp_path):
     out = tmp_path / "tokens.txt"
-    proc = run(compiler, str(source), "--emit-tokens", f"--output={out}")
+    proc = run(compiler, str(source), "-fdump-tokens", f"--output={out}")
     assert proc.returncode == 0
     assert out.read_text(encoding="utf-8").splitlines() == SOURCE_TOKENS
 
@@ -74,7 +74,7 @@ def test_options_may_follow_the_input_and_use_equals(compiler, source, tmp_path)
 def test_double_dash_ends_option_parsing(compiler, tmp_path):
     path = tmp_path / "-odd.oc"
     path.write_text(SOURCE, encoding="utf-8")
-    proc = run(compiler, "--emit-tokens", "--", "-odd.oc", cwd=tmp_path)
+    proc = run(compiler, "-fdump-tokens", "--", "-odd.oc", cwd=tmp_path)
     assert proc.returncode == 0
     assert proc.stdout.splitlines() == SOURCE_TOKENS
 
@@ -87,9 +87,9 @@ def test_double_dash_ends_option_parsing(compiler, tmp_path):
         (["-z", "x.oc"], "unknown option '-z'"),
         (["a.oc", "b.oc"], "unexpected argument 'b.oc'"),
         (["x.oc", "-o"], "option '-o' requires a value"),
-        (["--emit-tokens=yes", "x.oc"], "option '--emit-tokens' does not take a value"),
+        (["-fdump-tokens=yes", "x.oc"], "option '-fdump-tokens' does not take a value"),
         (["-o", "a", "-o", "b", "x.oc"], "option '-o' given more than once"),
-        (["-o", "a", "x.oc"], "option '--output' requires '--emit-tokens' or '--emit-parse-tree'"),
+        (["-o", "a", "x.oc"], "option '-o' requires '-fdump-tokens' or '-fdump-parse-tree'"),
     ],
 )
 def test_usage_errors_exit_with_2(compiler, args, message):
@@ -100,27 +100,27 @@ def test_usage_errors_exit_with_2(compiler, args, message):
 
 
 def test_missing_input_file(compiler, tmp_path):
-    proc = run(compiler, "--emit-tokens", str(tmp_path / "absent.oc"))
+    proc = run(compiler, "-fdump-tokens", str(tmp_path / "absent.oc"))
     assert proc.returncode == 2
     assert "cannot read" in proc.stderr
 
 
 def test_unwritable_output_file(compiler, source, tmp_path):
-    proc = run(compiler, "--emit-tokens", "-o", str(tmp_path / "no" / "dir" / "t"), str(source))
+    proc = run(compiler, "-fdump-tokens", "-o", str(tmp_path / "no" / "dir" / "t"), str(source))
     assert proc.returncode == 2
     assert "cannot open" in proc.stderr
 
 
-def test_lexical_errors_exit_with_1_and_still_emit_tokens(compiler, tmp_path):
+def test_lexical_errors_exit_with_1_and_still_dump_tokens(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("i32 x = 1 @ 2;\n", encoding="utf-8")
-    proc = run(compiler, "--emit-tokens", str(path))
+    proc = run(compiler, "-fdump-tokens", str(path))
     assert proc.returncode == 1
     assert "<COMPILER_ERROR,>" in proc.stdout
     assert "unrecognized lexeme '@'" in proc.stderr
 
 
-def test_lexical_errors_exit_with_1_without_emit_tokens(compiler, tmp_path):
+def test_lexical_errors_exit_with_1_without_dump_tokens(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("@\n", encoding="utf-8")
     proc = run(compiler, str(path))
@@ -128,10 +128,10 @@ def test_lexical_errors_exit_with_1_without_emit_tokens(compiler, tmp_path):
     assert proc.stdout == ""
 
 
-def test_emit_parse_tree_prints_the_tree(compiler, tmp_path):
+def test_dump_parse_tree_prints_the_tree(compiler, tmp_path):
     path = tmp_path / "prog.oc"
     path.write_text("function main() -> i32 {\n    return 0;\n}\n", encoding="utf-8")
-    proc = run(compiler, "--emit-parse-tree", str(path))
+    proc = run(compiler, "-fdump-parse-tree", str(path))
     assert proc.returncode == 0
     lines = proc.stdout.splitlines()
     assert lines[0] == "Program"
@@ -141,11 +141,11 @@ def test_emit_parse_tree_prints_the_tree(compiler, tmp_path):
     assert proc.stderr == ""
 
 
-def test_emit_parse_tree_writes_to_a_file(compiler, tmp_path):
+def test_dump_parse_tree_writes_to_a_file(compiler, tmp_path):
     path = tmp_path / "prog.oc"
     path.write_text("function main() -> i32 {\n}\n", encoding="utf-8")
     out = tmp_path / "tree.txt"
-    proc = run(compiler, "--emit-parse-tree", "-o", str(out), str(path))
+    proc = run(compiler, "-fdump-parse-tree", "-o", str(out), str(path))
     assert proc.returncode == 0
     assert proc.stdout == ""
     assert out.read_text(encoding="utf-8").startswith("Program\n")
@@ -154,13 +154,13 @@ def test_emit_parse_tree_writes_to_a_file(compiler, tmp_path):
 def test_syntax_errors_exit_with_1_and_print_no_tree(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("function main() -> i32 {\n    i32 x = ;\n}\n", encoding="utf-8")
-    proc = run(compiler, "--emit-parse-tree", str(path))
+    proc = run(compiler, "-fdump-parse-tree", str(path))
     assert proc.returncode == 1
     assert proc.stdout == ""
     assert "expected an expression but found ';'" in proc.stderr
 
 
-def test_without_an_emit_flag_syntax_errors_still_exit_with_1(compiler, tmp_path):
+def test_without_a_dump_flag_syntax_errors_still_exit_with_1(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("function main() -> i32 {\n", encoding="utf-8")
     proc = run(compiler, str(path))
@@ -171,14 +171,14 @@ def test_without_an_emit_flag_syntax_errors_still_exit_with_1(compiler, tmp_path
 def test_lexical_errors_stop_before_parsing(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("function main() -> i32 { @ }\n", encoding="utf-8")
-    proc = run(compiler, "--emit-parse-tree", str(path))
+    proc = run(compiler, "-fdump-parse-tree", str(path))
     assert proc.returncode == 1
     assert "unrecognized lexeme" in proc.stderr
     assert "expected" not in proc.stderr
 
 
-def test_emit_flags_cannot_be_combined(compiler, source):
-    proc = run(compiler, "--emit-tokens", "--emit-parse-tree", str(source))
+def test_dump_flags_cannot_be_combined(compiler, source):
+    proc = run(compiler, "-fdump-tokens", "-fdump-parse-tree", str(source))
     assert proc.returncode == 2
     assert "cannot be combined" in proc.stderr
 
@@ -189,36 +189,45 @@ def write(tmp_path, text):
     return path
 
 
-def test_report_says_a_valid_program_succeeded(compiler, tmp_path):
+def test_verbose_counts_the_errors_and_warnings_of_a_valid_program(compiler, tmp_path):
     path = write(tmp_path, "function main() -> i32 {\n    return 0;\n}\n")
-    proc = run(compiler, "--report", str(path))
-    assert proc.returncode == 0
-    assert proc.stdout == "octacc: semantic analysis succeeded, 0 warnings\n"
-    assert proc.stderr == ""
+    for flag in ("-v", "--verbose"):
+        proc = run(compiler, flag, str(path))
+        assert proc.returncode == 0
+        assert proc.stdout == ""
+        assert proc.stderr == "octacc: 0 errors, 0 warnings\n"
 
 
-def test_report_names_semantic_errors(compiler, tmp_path):
+def test_verbose_counts_semantic_errors(compiler, tmp_path):
     path = write(tmp_path, "function main() -> i32 {\n    i32 a = b;\n    return 0;\n}\n")
-    proc = run(compiler, "--report", str(path))
+    proc = run(compiler, "-v", str(path))
     assert proc.returncode == 1
-    assert proc.stderr.splitlines()[-1] == "octacc: 1 semantic error, 0 warnings"
+    assert proc.stderr.splitlines()[-1] == "octacc: 1 error, 0 warnings"
 
 
-def test_report_names_syntax_errors(compiler, tmp_path):
+def test_verbose_counts_syntax_errors(compiler, tmp_path):
     path = write(tmp_path, "function main() -> i32 {\n    i32 a = ;\n    return 0;\n}\n")
-    proc = run(compiler, "--report", str(path))
+    proc = run(compiler, "-v", str(path))
     assert proc.returncode == 1
-    assert proc.stderr.splitlines()[-1] == "octacc: 1 syntax error; semantic analysis was not run"
+    assert proc.stderr.splitlines()[-1] == "octacc: 1 error, 0 warnings"
 
 
-def test_report_names_lexical_errors(compiler, tmp_path):
+def test_verbose_counts_lexical_errors(compiler, tmp_path):
     path = write(tmp_path, "function main() -> i32 {\n    i32 a = 1 # 2;\n    return 0;\n}\n")
-    proc = run(compiler, "--report", str(path))
+    proc = run(compiler, "-v", str(path))
     assert proc.returncode == 1
-    assert proc.stderr.splitlines()[-1] == "octacc: 1 lexical error; the program was not parsed"
+    assert proc.stderr.splitlines()[-1] == "octacc: 1 error, 0 warnings"
 
 
-def test_report_cannot_be_combined_with_an_emit_flag(compiler, source):
-    proc = run(compiler, "--report", "--emit-tokens", str(source))
+def test_verbose_can_follow_a_dump_flag(compiler, source):
+    proc = run(compiler, "-v", "-fdump-tokens", str(source))
+    assert proc.returncode == 0
+    assert proc.stdout.splitlines() == SOURCE_TOKENS
+    assert proc.stderr == "octacc: 0 errors, 0 warnings\n"
+
+
+@pytest.mark.parametrize("spelling", ["--fdump-tokens", "--fdump-parse-tree"])
+def test_dump_flags_are_written_with_one_dash(compiler, source, spelling):
+    proc = run(compiler, spelling, str(source))
     assert proc.returncode == 2
-    assert "cannot be combined" in proc.stderr
+    assert f"unknown option '{spelling}'" in proc.stderr

@@ -7,16 +7,16 @@ grammar of the language.
 ## Usage
 
 The parser is built into the compiler driver, which the Makefile in the repository
-root builds as `build/octacc`. The `--emit-parse-tree` flag stops the compiler
+root builds as `build/octacc`. The `-fdump-parse-tree` flag stops the compiler
 after parsing and prints the parse tree.
 
 ```sh
-build/octacc --emit-parse-tree <file.oc>              # print the parse tree
-build/octacc --emit-parse-tree <file.oc> -o <out>     # write the parse tree to <out>
+build/octacc -fdump-parse-tree <file.oc>              # print the parse tree
+build/octacc -fdump-parse-tree <file.oc> -o <out>     # write the parse tree to <out>
 build/octacc <file.oc>                                # parse the file and report errors only
 ```
 
-`--emit-parse-tree` cannot be combined with `--emit-tokens`. Parsing starts only
+`-fdump-parse-tree` cannot be combined with `-fdump-tokens`. Parsing starts only
 when the lexer found no errors.
 
 ### Output
@@ -86,7 +86,7 @@ had lexical or syntax errors, `2` for a usage error or an unreadable file.
 ## Testing
 
 The parser tests live in `tests/parser` and run with `make test` from the repository
-root. Each `tests/parser/cases/<name>.oc` is run through `octacc --emit-parse-tree`
+root. Each `tests/parser/cases/<name>.oc` is run through `octacc -fdump-parse-tree`
 as one test, which checks:
 
 - the tree against `tests/parser/expected/<name>.tree`. When that file does not
