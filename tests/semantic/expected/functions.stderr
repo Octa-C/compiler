@@ -148,3 +148,9 @@ functions.oc:420:5: error: call to undeclared function 'identity'
 functions.oc:421:5: error: call to undeclared function 'print'
  421 |     print("x");
      |     ^~~~~
+functions.oc:425:47: error: parameter 'm' must have a known size, got 'matrix<i32>'
+ 425 | function unsized_matrix_parameter(matrix<i32> m) -> i32 {
+     |                                               ^
+functions.oc:429:10: error: return type of 'unsized_matrix_return' must have a known size, got 'matrix<f64>'
+ 429 | function unsized_matrix_return() -> matrix<f64> {
+     |          ^~~~~~~~~~~~~~~~~~~~~

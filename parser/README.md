@@ -13,7 +13,7 @@ after parsing and prints the parse tree.
 ```sh
 build/octacc -fdump-parse-tree <file.oc>              # print the parse tree
 build/octacc -fdump-parse-tree <file.oc> -o <out>     # write the parse tree to <out>
-build/octacc <file.oc>                                # parse the file and report errors only
+build/octacc <file.oc>                                # parse and check the file, report errors only
 ```
 
 `-fdump-parse-tree` cannot be combined with `-fdump-tokens`. Parsing starts only
@@ -81,7 +81,7 @@ reports many errors. Inside a block it skips to the end of the statement. Elsewh
 it skips to the next `function`. No tree is produced when there was an error.
 
 Exit codes are the ones of the compiler driver: `0` for no errors, `1` when the file
-had lexical or syntax errors, `2` for a usage error or an unreadable file.
+had lexical, syntax or semantic errors, `2` for a usage error or an unreadable file.
 
 ## Testing
 
@@ -106,13 +106,18 @@ lookahead picks every production.
    one returns a `ParseNode`. Two helpers add symbols that several productions share:
    `function` for `FUNCTION ID ( Params ) -> Type { Stmts }` and `bracedStmts` for
    `{ Stmts }`.
-2. **Lookahead.** A function looks at the next token with `peek` and `check`, and
+2. **Action symbols.** Where a production has an action symbol, the function calls the
+   matching function of `semantic::Actions`. An inherited attribute is a parameter of the
+   nonterminal's function and a synthesized attribute is an output parameter. With the
+   `-fdump-parse-tree` flag the parser is given `NoActions`, so the tree is printed
+   without any semantic check.
+3. **Lookahead.** A function looks at the next token with `peek` and `check`, and
    chooses the production from it. An empty production is taken when the next token
    is not the start of the non-empty one.
-3. **Matching terminals.** `match` consumes a token of the required type and adds
+4. **Matching terminals.** `match` consumes a token of the required type and adds
    it to the node as a leaf. `consume` does the same for the token already known to
    be there.
-4. **Errors and recovery.** `match` and the failing branches of a function throw
+5. **Errors and recovery.** `match` and the failing branches of a function throw
    `SyntaxError` after reporting. `stmtsP` catches it and skips the rest of the
    statement, and `program` and `programP` catch it and skip to the next function.
    Brace depth is tracked, so skipping a broken statement leaves the enclosing

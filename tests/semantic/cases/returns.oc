@@ -51,7 +51,7 @@ function return_vector_a() -> vector<i32, 2> {
 function return_vector_b() -> vector<i32, 2> {
     return [1, 2, 3];
 }
-function return_vector_c() -> vector<i32> {
+function return_vector_c() -> vector<i32, 2> {
     return 1;
 }
 function return_vector() -> i32 {

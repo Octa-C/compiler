@@ -98,6 +98,13 @@ namespace octac::semantic {
         return (type.kind == TypeKind::Scalar || isArray(type)) && type.scalar == Scalar::Bool;
     }
 
+    bool isSized(const Type &type) {
+        if (type.kind == TypeKind::Vector) {
+            return type.cols != 0;
+        }
+        return type.kind != TypeKind::Matrix || (type.rows != 0 && type.cols != 0);
+    }
+
     bool sameSize(std::size_t left, std::size_t right) {
         return left == 0 || right == 0 || left == right;
     }
@@ -202,9 +209,9 @@ namespace octac::semantic {
                 return std::isfinite(value.number) && std::fabs(value.number) <= largest(scalar);
             }
             // an integer must be exact: its odd part has to fit in the mantissa
-            unsigned long long magnitude = value.integer < 0
-                                               ? 0ULL - static_cast<unsigned long long>(value.integer)
-                                               : static_cast<unsigned long long>(value.integer);
+            unsigned long long magnitude =
+                value.integer < 0 ? 0ULL - static_cast<unsigned long long>(value.integer)
+                                  : static_cast<unsigned long long>(value.integer);
             if (static_cast<double>(magnitude) > largest(scalar)) {
                 return false;
             }

@@ -7,7 +7,7 @@ CXXFLAGS += -Wmissing-declarations -Wzero-as-null-pointer-constant -Wextra-semi
 
 LDFLAGS   = -pthread
 
-CPPFLAGS  = -Ilexer/include -Iparser/include -Iutils/include -Isemantic/include -Icombined/include -MMD -MP
+CPPFLAGS  = -Ilexer/include -Iparser/include -Iutils/include -Isemantic/include -MMD -MP
 
 ifeq ($(OS),Windows_NT)
   EXE = .exe
@@ -17,14 +17,13 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 TARGET  = build/octacc$(EXE)
 
 SRCS    = main.cpp $(wildcard lexer/src/*.cpp) $(wildcard parser/src/*.cpp)
-SRCS   += $(wildcard utils/src/*.cpp) $(wildcard semantic/src/*.cpp) $(wildcard combined/src/*.cpp)
+SRCS   += $(wildcard utils/src/*.cpp) $(wildcard semantic/src/*.cpp)
 
 OBJS    = $(SRCS:%.cpp=build/%.o)
 DEPS    = $(OBJS:.o=.d)
 
 FORMAT  = main.cpp $(wildcard lexer/*/*.hpp lexer/*/*.cpp parser/*/*.hpp parser/*/*.cpp)
 FORMAT += $(wildcard utils/*/*.hpp utils/*/*.cpp semantic/*/*.hpp semantic/*/*.cpp)
-FORMAT += $(wildcard combined/*/*.hpp combined/*/*.cpp)
 
 .PHONY: all test format clean
 

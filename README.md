@@ -39,7 +39,7 @@ its test suite.
 |---|---|
 | Lexical analysis | Done ([lexer/](lexer/README.md)) |
 | Parsing | Done ([parser/](parser/README.md)) |
-| Semantic analysis | Done, in one pass with the parser ([combined/](combined/)) |
+| Semantic analysis | Done, in one pass with the parser ([semantic/](semantic/README.md)) |
 | Code generation | Not started |
 
 ## Quick Start
@@ -57,10 +57,10 @@ Without an option the compiler lexes, parses and checks the program. It prints
 nothing for a valid program and exits with 0; otherwise it prints each error and
 warning with its line and column, and exits with 1 if there was an error.
 `-v` adds a last line that counts the errors and warnings. A lexical error
-stops before parsing. Parsing and checking are one pass: `combined::Analyzer`
-is the parser with the semantic actions inside each nonterminal function. Its
-semantic messages are held until the end and dropped if there was a syntax
-error, so a program with a syntax error is never half checked.
+stops before parsing. Parsing and checking are one pass: the parser runs the
+semantic actions as it reads each production, and each diagnostic is printed as
+soon as it is found, in the order of the source. See the
+[semantic README](semantic/README.md).
 
 `-fdump-tokens` stops after lexical analysis and prints each token as
 `<TYPE, value>`, one per line, ending with `<COMPILER_EOF,>`. See the
@@ -114,20 +114,20 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 │   │   │   └── parse_tree_view.js    # expand, collapse, pan and zoom in the HTML page
 │   │   └── visualize_parse_tree.py   # draws a parse tree as SVG or HTML
 │   └── README.md                     # parse tree format, error recovery and design
-├── combined
-│   ├── include
-│   │   └── analyzer.hpp              # Analyzer: parser + semantic actions, one pass
-│   └── src
-│       └── analyzer.cpp              # one function per nonterminal: parse it, run its actions
 ├── semantic
 │   ├── include
-│   │   ├── checker.hpp               # Checker, the earlier second pass over the parse tree
+│   │   ├── actions.hpp               # Actions, the action symbols the parser calls
+│   │   ├── fold.hpp                  # Operator, exact folding of constants
+│   │   ├── outcomes.hpp              # Outcomes, how control leaves a statement
+│   │   ├── sema.hpp                  # Sema, the semantic checks
 │   │   ├── symbol_table.hpp          # Symbol and Function records, SymbolTable
 │   │   └── type.hpp                  # Type struct, conversion and constant helpers
-│   └── src
-│       ├── checker.cpp               # one function per nonterminal, every semantic check
-│       ├── symbol_table.cpp          # the stack of scopes
-│       └── type.cpp                  # type names, widening, narrowing, constant fits
+│   ├── src
+│   │   ├── fold.cpp                  # constant folding in 128 bits
+│   │   ├── sema.cpp                  # one function per action symbol
+│   │   ├── symbol_table.cpp          # the stack of scopes
+│   │   └── type.cpp                  # type names, widening, narrowing, constant fits
+│   └── README.md                     # the checks, the diagnostics and the design
 ├── specs
 │   └── tokens.txt                    # the token set, source of truth for the lexer
 ├── tests

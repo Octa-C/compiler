@@ -19,12 +19,12 @@ strings.oc:20:20: error: invalid operands to '%' ('string' and 'string')
 strings.oc:21:20: error: invalid operands to '.*' ('string' and 'string')
  21 |     string g = "x" .* "y";
     |                    ^~
-strings.oc:23:7: error: invalid operands to '*' ('string' and 'i32')
+strings.oc:23:7: error: invalid operands to '*=' ('string' and 'i32')
  23 |     h *= 2;
-    |       ^
-strings.oc:24:7: error: invalid operands to '-' ('string' and 'string')
+    |       ^~
+strings.oc:24:7: error: invalid operands to '-=' ('string' and 'string')
  24 |     h -= "x";
-    |       ^
+    |       ^~
 strings.oc:31:9: error: cannot convert 'string' to 'i32' in initialization of 'n'
  31 |     i32 n = s;
     |         ^

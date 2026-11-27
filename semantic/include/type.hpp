@@ -145,6 +145,14 @@ namespace octac::semantic {
     bool hasBools(const Type &type);
 
     /**
+     * @brief Tells whether every size of a vector or matrix type is known.
+     *
+     * @param type The type to test.
+     * @return false for a vector or matrix with a size that was not written, true otherwise.
+     */
+    bool isSized(const Type &type);
+
+    /**
      * @brief Tells whether two sizes can be the same. A size of 0 was not written.
      *
      * @param left One size.

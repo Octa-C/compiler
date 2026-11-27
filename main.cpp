@@ -8,20 +8,22 @@
 #include <pthread.h>
 #endif
 
-#include "analyzer.hpp"
+#include "actions.hpp"
 #include "arg_parser.hpp"
 #include "diagnostics.hpp"
 #include "file_io.hpp"
 #include "parse_tree.hpp"
 #include "parser.hpp"
 #include "scanner.hpp"
+#include "sema.hpp"
 #include "terminal.hpp"
 
 using octac::lexer::Scanner;
 using octac::lexer::Token;
 using octac::parser::ParseNode;
 using octac::parser::Parser;
-using octac::combined::Analyzer;
+using octac::semantic::NoActions;
+using octac::semantic::Sema;
 using octac::utils::ArgParser;
 using octac::utils::DiagnosticReporter;
 
@@ -138,16 +140,16 @@ static int run(int argc, char **argv) {
     }
 
     if (reporter.errorCount() == 0) {
-        if (dumpParseTree) {
-            Parser parser(tokens, reporter);
-            const std::optional<ParseNode> tree = parser.parse();
-            if (tree) {
-                out << *tree;
-            }
-        } else {
-            // one pass: the parser runs the semantic actions as it reads each production
-            Analyzer analyzer(tokens, reporter);
-            analyzer.analyze();
+        // the parser runs the semantic actions as it reads each production
+        Sema sema(reporter);
+        NoActions syntaxOnly;
+        octac::semantic::Actions &actions =
+            dumpParseTree ? static_cast<octac::semantic::Actions &>(syntaxOnly)
+                          : static_cast<octac::semantic::Actions &>(sema);
+        Parser parser(tokens, reporter, actions);
+        const std::optional<ParseNode> tree = parser.parse();
+        if (dumpParseTree && tree) {
+            out << *tree;
         }
     }
     if (verbose) {
@@ -160,8 +162,8 @@ static int run(int argc, char **argv) {
 
 namespace {
 
-    /// The stack of the thread that compiles. The parse tree, the checker and the destructor of the
-    /// tree recurse once per list element, so a long program needs far more than the default stack.
+    /// The stack of the thread that compiles. The parser and the destructor of the parse tree
+    /// recurse once per list element, so a long program needs far more than the default stack.
     constexpr std::size_t kStackBytes = std::size_t{1} << 30;
 
     struct Job {

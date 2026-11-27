@@ -338,6 +338,43 @@ function caseof_default_body_sees_outer_variables() -> i32 {
     return 0;
 }
 
+function zero_labels(f64 x) -> i32 {
+    caseof (x) {
+        case 0.0:
+            return 0;
+        case -0.0:
+            return 1;
+        case 1:
+            return 2;
+        case 1.0:
+            return 3;
+        default:
+            return 4;
+    }
+}
+
+function bool_labels(bool b) -> i32 {
+    caseof (b) {
+        case true:
+            return 0;
+        case true:
+            return 1;
+        default:
+            return 2;
+    }
+}
+
+function string_labels(string s) -> i32 {
+    caseof (s) {
+        case "a":
+            return 0;
+        case "a":
+            return 1;
+        default:
+            return 2;
+    }
+}
+
 function main() -> i32 {
     return 0;
 }

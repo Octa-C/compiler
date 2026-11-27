@@ -73,12 +73,12 @@ conversions.oc:136:5: warning: implicit conversion from 'f64' to 'i16' truncates
 conversions.oc:137:5: warning: implicit conversion from 'f64' to 'i16' truncates in assignment to 's'
  137 |     s *= 2.5;
      |     ^
-conversions.oc:144:7: error: invalid operands to '-' ('string' and 'string')
+conversions.oc:144:7: error: invalid operands to '-=' ('string' and 'string')
  144 |     s -= "b";
-     |       ^
-conversions.oc:151:7: error: invalid operands to '+' ('i32' and 'string')
+     |       ^~
+conversions.oc:151:7: error: invalid operands to '+=' ('i32' and 'string')
  151 |     n += "a";
-     |       ^
+     |       ^~
 conversions.oc:157:15: warning: division by zero
  157 |     i32 a = 1 / 0;
      |               ^

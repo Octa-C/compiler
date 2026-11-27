@@ -231,3 +231,33 @@ def test_dump_flags_are_written_with_one_dash(compiler, source, spelling):
     proc = run(compiler, spelling, str(source))
     assert proc.returncode == 2
     assert f"unknown option '{spelling}'" in proc.stderr
+
+
+def test_semantic_errors_are_reported_in_source_order_with_syntax_errors(compiler, tmp_path):
+    text = (
+        "function main() -> i32 {\n"
+        "    bool a = 1;\n"
+        "    i32 b = ;\n"
+        "    bool c = 2;\n"
+        "    return 0;\n"
+        "}\n"
+    )
+    proc = run(compiler, str(write(tmp_path, text)))
+    assert proc.returncode == 1
+    lines = [line for line in proc.stderr.splitlines() if ": error: " in line]
+    assert [line.split(": error: ")[1].split(" ")[0] for line in lines] == [
+        "cannot",
+        "expected",
+        "cannot",
+    ]
+
+
+def test_a_skipped_declaration_does_not_cause_an_undeclared_error(compiler, tmp_path):
+    text = "function main() -> i32 {\n    i32 a = ;\n    i32 b = a;\n    return 0;\n}\n"
+    proc = run(compiler, str(write(tmp_path, text)))
+    assert proc.returncode == 1
+    assert [line for line in proc.stderr.splitlines() if ": error: " in line] == [
+        proc.stderr.splitlines()[0]
+    ]
+    assert "expected an expression" in proc.stderr
+    assert "undeclared" not in proc.stderr

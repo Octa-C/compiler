@@ -457,15 +457,15 @@ function unknown_dimension_in_other_variable_stays_independent() -> i32 {
     return 0;
 }
 
-// parameter with unknown dimension accepts any size
+// a parameter must have a known size
 
-function parameter_with_unknown_dimension_accepts_any_size_first(vector<i32> v) -> i32 {
+function unsized_parameter_first(vector<i32> v) -> i32 {
     return v[0];
 }
-function parameter_with_unknown_dimension_accepts_any_size() -> i32 {
+function unsized_parameter() -> i32 {
     vector<i32, 2> a = [1, 2];
     vector<i32, 5> b = [1, 2, 3, 4, 5];
-    i32 x = parameter_with_unknown_dimension_accepts_any_size_first(a) + parameter_with_unknown_dimension_accepts_any_size_first(b);
+    i32 x = unsized_parameter_first(a) + unsized_parameter_first(b);
     return x;
 }
 
@@ -474,14 +474,14 @@ function parameter_with_unknown_dimension_accepts_any_size() -> i32 {
 function return_type_dimensions_two() -> vector<i32, 2> {
     return [1, 2];
 }
-function return_type_dimensions_any() -> vector<i32> {
+function return_type_unsized() -> vector<i32> {
     return [1, 2, 3];
 }
 function return_type_dimensions() -> i32 {
     vector<i32, 2> a = return_type_dimensions_two();
     vector<i32, 3> b = return_type_dimensions_two();
-    vector<i32> c = return_type_dimensions_any();
-    vector<i32, 3> d = return_type_dimensions_any();
+    vector<i32> c = return_type_unsized();
+    vector<i32, 3> d = return_type_unsized();
     return 0;
 }
 
@@ -595,6 +595,12 @@ function dimension_error_makes_the_whole_type_an_error() -> i32 {
     matrix<i32, 0, 0> d = [[1, 2]];
     i32 e = a; 
     i32 f = c[0][0];
+    return 0;
+}
+
+function row_lengths_must_match(vector<i32, 2> v) -> i32 {
+    matrix<i32> a = [v, [1, 2], [1, 2, 3]];
+    matrix<i32> b = [v, [1, 2], [3, 4]];
     return 0;
 }
 

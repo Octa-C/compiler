@@ -49,7 +49,7 @@ arrays.oc:100:23: error: cannot convert 'matrix<i32, 2, 2>' to 'matrix<i32, 3, 2
 arrays.oc:101:23: error: cannot convert 'matrix<i32, 2, 3>' to 'matrix<i32, 3, 3>' in initialization of 'c'
  101 |     matrix<i32, 3, 3> c = [[1, 2, 3], [4, 5, 6]];
      |                       ^
-arrays.oc:107:21: error: invalid element 'vector<i32, 1>' in array literal
+arrays.oc:107:21: error: dimension mismatch in array literal ('vector<i32, 2>' and 'vector<i32, 1>')
  107 |     matrix<i32> a = [[1, 2], [3]];
      |                     ^
 arrays.oc:113:21: error: invalid element 'i32' in array literal
@@ -214,6 +214,12 @@ arrays.oc:447:5: error: cannot convert 'matrix<i32, 2, 3>' to 'matrix<i32, 2, 2>
 arrays.oc:448:23: error: cannot convert 'matrix<i32, 2, 2>' to 'matrix<i32, 2, 3>' in initialization of 'n'
  448 |     matrix<i32, 2, 3> n = m;
      |                       ^
+arrays.oc:462:46: error: parameter 'v' must have a known size, got 'vector<i32>'
+ 462 | function unsized_parameter_first(vector<i32> v) -> i32 {
+     |                                              ^
+arrays.oc:477:10: error: return type of 'return_type_unsized' must have a known size, got 'vector<i32>'
+ 477 | function return_type_unsized() -> vector<i32> {
+     |          ^~~~~~~~~~~~~~~~~~~
 arrays.oc:482:20: error: cannot convert 'vector<i32, 2>' to 'vector<i32, 3>' in initialization of 'b'
  482 |     vector<i32, 3> b = return_type_dimensions_two();
      |                    ^
@@ -226,9 +232,9 @@ arrays.oc:493:5: error: cannot convert 'i32' to 'vector<i32, 3>' in assignment t
 arrays.oc:494:5: warning: constant 1.5 does not fit in 'i32' in assignment to 'm'
  494 |     m[1] = [1.5, 2.5, 3.5];
      |     ^
-arrays.oc:502:10: error: invalid operands to '+' ('i32' and 'string')
+arrays.oc:502:10: error: invalid operands to '+=' ('i32' and 'string')
  502 |     v[0] += "a";
-     |          ^
+     |          ^~
 arrays.oc:503:5: warning: implicit conversion from 'f64' to 'i32' truncates in assignment to 'v'
  503 |     v[1] *= 2.5;
      |     ^
@@ -289,3 +295,6 @@ arrays.oc:595:17: error: dimension must be a positive integer
 arrays.oc:595:20: error: dimension must be a positive integer
  595 |     matrix<i32, 0, 0> d = [[1, 2]];
      |                    ^
+arrays.oc:602:21: error: dimension mismatch in array literal ('vector<i32, 2>' and 'vector<i32, 3>')
+ 602 |     matrix<i32> a = [v, [1, 2], [1, 2, 3]];
+     |                     ^

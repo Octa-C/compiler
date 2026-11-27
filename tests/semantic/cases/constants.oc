@@ -210,6 +210,12 @@ function compound_operator_in_loop_header() -> i32 {
     return 0;
 }
 
+function float_literal_too_large() -> i32 {
+    f64 big = 1e999;
+    f64 largest = 1e308;
+    return 0;
+}
+
 function main() -> i32 {
     return 0;
 }

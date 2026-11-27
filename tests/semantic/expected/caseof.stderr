@@ -82,3 +82,27 @@ caseof.oc:311:5: error: caseof value must be a scalar or a string, got 'vector<i
 caseof.oc:326:13: error: use of undeclared identifier 'q'
  326 |             q = 2;
      |             ^
+caseof.oc:345:14: error: duplicate case label '-0.0'
+ 345 |         case -0.0:
+     |              ^~~~
+caseof.oc:343:14: note: first used here
+ 343 |         case 0.0:
+     |              ^~~
+caseof.oc:349:14: error: duplicate case label '1.0'
+ 349 |         case 1.0:
+     |              ^~~
+caseof.oc:347:14: note: first used here
+ 347 |         case 1:
+     |              ^
+caseof.oc:360:14: error: duplicate case label 'true'
+ 360 |         case true:
+     |              ^~~~
+caseof.oc:358:14: note: first used here
+ 358 |         case true:
+     |              ^~~~
+caseof.oc:371:14: error: duplicate case label '"a"'
+ 371 |         case "a":
+     |              ^~~
+caseof.oc:369:14: note: first used here
+ 369 |         case "a":
+     |              ^~~

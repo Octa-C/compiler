@@ -126,7 +126,7 @@ constants.oc:186:5: warning: implicit conversion from 'f64' to 'f32' may lose pr
      |     ^
 constants.oc:195:7: warning: division by zero
  195 |     n /= 0;
-     |       ^
+     |       ^~
 constants.oc:201:11: error: '+=' cannot be used in a declaration
  201 |     i32 a += 1;
      |           ^~
@@ -136,3 +136,6 @@ constants.oc:202:11: error: '-=' cannot be used in a declaration
 constants.oc:208:16: error: '+=' cannot be used in a declaration
  208 |     for (i32 i += 0 ... 3) {
      |                ^~
+constants.oc:214:15: error: floating-point literal is too large
+ 214 |     f64 big = 1e999;
+     |               ^~~~~

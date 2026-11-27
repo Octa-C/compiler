@@ -16,7 +16,7 @@ returns.oc:40:5: error: cannot convert 'i32' to 'bool' in return from 'return_na
 returns.oc:52:5: error: cannot convert 'vector<i32, 3>' to 'vector<i32, 2>' in return from 'return_vector_b'
  52 |     return [1, 2, 3];
     |     ^~~~~~
-returns.oc:55:5: error: cannot convert 'i32' to 'vector<i32>' in return from 'return_vector_c'
+returns.oc:55:5: error: cannot convert 'i32' to 'vector<i32, 2>' in return from 'return_vector_c'
  55 |     return 1;
     |     ^~~~~~
 returns.oc:65:1: warning: control reaches the end of function 'missing_return_warns_f' without returning a value; it returns the zero value of 'i32'

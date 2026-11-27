@@ -387,12 +387,12 @@ function string_parameters_and_results() -> i32 {
 
 // many parameters of all types
 
-function many_parameters_of_all_types_f(bool a, i16 b, i32 c, i64 d, f16 e, f32 g, f64 h, string s, vector<i32, 2> v, matrix<i32> m) -> i32 {
+function many_parameters_of_all_types_f(bool a, i16 b, i32 c, i64 d, f16 e, f32 g, f64 h, string s, vector<i32, 2> v, matrix<i32, 2, 2> m) -> i32 {
     return c;
 }
 function many_parameters_of_all_types() -> i32 {
     vector<i32, 2> v = [1, 2];
-    matrix<i32> m = [[1]];
+    matrix<i32> m = [[1, 2], [3, 4]];
     i32 x = many_parameters_of_all_types_f(true, 1, 2, 3, 1.5, 1.5, 1.5, "s", v, m);
     i32 y = many_parameters_of_all_types_f(1, 1, 2, 3, 1.5, 1.5, 1.5, "s", v, m);
     return x + y;
@@ -420,6 +420,14 @@ function no_other_predefined_functions() -> i32 {
     identity(1);
     print("x");
     return 0;
+}
+
+function unsized_matrix_parameter(matrix<i32> m) -> i32 {
+    return 0;
+}
+
+function unsized_matrix_return() -> matrix<f64> {
+    return [[1.0]];
 }
 
 function main() -> i32 {
