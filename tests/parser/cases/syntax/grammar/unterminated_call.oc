@@ -1,0 +1,9 @@
+// Leaving out the closing parenthesis of a call.
+function f(i32 a) -> i32 {
+    i32 b = f(1;    // expect-error@16: expected ')' but found ';'
+    return b;
+}
+
+function main() -> i32 {
+    return 0;
+}

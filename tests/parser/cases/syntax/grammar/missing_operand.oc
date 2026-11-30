@@ -1,0 +1,9 @@
+// Leaving out the right operand of +.
+function f() -> i32 {
+    i32 a = 1 + ;    // expect-error@17: expected an expression but found ';'
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

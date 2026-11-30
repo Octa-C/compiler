@@ -1,0 +1,5 @@
+// Trying to initialise an i16 using -40000.
+function main() -> i32 {
+    i16 a = -40000;    // expect-warning@9: constant -40000 does not fit in 'i16' in initialization of 'a'
+    return 0;
+}

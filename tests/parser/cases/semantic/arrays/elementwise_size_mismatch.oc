@@ -1,0 +1,7 @@
+// Trying to multiply a vector of 2 and a vector of 3 element by element.
+function main() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    vector<i32, 3> b = [1, 2, 3];
+    vector<i32, 2> c = a .* b;    // expect-error@26: dimension mismatch in '.*' ('vector<i32, 2>' and 'vector<i32, 3>')
+    return 0;
+}

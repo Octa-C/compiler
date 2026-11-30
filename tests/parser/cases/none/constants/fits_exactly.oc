@@ -1,0 +1,6 @@
+// Initialising an i16 using the largest and smallest values it holds.
+function main() -> i32 {
+    i16 a = 32767;
+    i16 b = -32768;
+    return 0;
+}

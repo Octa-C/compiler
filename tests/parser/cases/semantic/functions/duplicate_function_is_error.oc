@@ -1,0 +1,12 @@
+// Trying to define two functions with the same name.
+function f() -> i32 {    // expect-note@10: 'f' was first defined here
+    return 1;
+}
+
+function f() -> i32 {    // expect-error@10: redefinition of function 'f'
+    return 2;
+}
+
+function main() -> i32 {
+    return 0;
+}

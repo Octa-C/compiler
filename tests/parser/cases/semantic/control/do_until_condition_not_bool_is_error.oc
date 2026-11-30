@@ -1,0 +1,6 @@
+// Trying to use an integer as the condition of a do until.
+function main() -> i32 {
+    do {
+    } until (1);    // expect-error@7: condition must be 'bool', got 'i32'
+    return 0;
+}

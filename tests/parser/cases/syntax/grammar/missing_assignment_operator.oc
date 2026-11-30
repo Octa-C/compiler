@@ -1,0 +1,10 @@
+// Writing a name as a statement by itself.
+function f() -> i32 {
+    i32 a = 1;
+    a;    // expect-error@6: expected '(', '[' or an assignment operator but found ';'
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

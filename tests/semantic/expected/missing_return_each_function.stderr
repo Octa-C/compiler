@@ -1,9 +1,0 @@
-missing_return_each_function.oc:3:1: warning: control reaches the end of function 'f' without returning a value; it returns the zero value of 'i32'
- 3 | }
-   | ^
-missing_return_each_function.oc:5:1: warning: control reaches the end of function 'g' without returning a value; it returns the zero value of 'string'
- 5 | }
-   | ^
-missing_return_each_function.oc:7:1: warning: control reaches the end of function 'h' without returning a value; it returns the zero value of 'vector<i32, 2>'
- 7 | }
-   | ^

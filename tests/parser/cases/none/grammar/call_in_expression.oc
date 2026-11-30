@@ -1,0 +1,12 @@
+// Using calls as operands of an expression.
+function f() -> i32 {
+    return 1;
+}
+
+function g() -> i32 {
+    return f() + f() * 2;
+}
+
+function main() -> i32 {
+    return 0;
+}

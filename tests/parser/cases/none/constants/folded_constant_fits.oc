@@ -1,0 +1,5 @@
+// Initialising an i16 using 100 * 300, which folds to 30000.
+function main() -> i32 {
+    i16 a = 100 * 300;
+    return 0;
+}

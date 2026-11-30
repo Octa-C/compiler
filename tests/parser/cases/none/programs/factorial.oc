@@ -1,0 +1,12 @@
+// Computing a factorial by recursion.
+function factorial(i64 n) -> i64 {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+function main() -> i32 {
+    i64 f = factorial(10);
+    return 0;
+}

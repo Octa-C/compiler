@@ -1,0 +1,7 @@
+// Trying to loop over an f64 vector using an i32 variable.
+function main() -> i32 {
+    vector<f64> v = [1.5, 2.5];
+    for (i32 x in v) {    // expect-warning@14: implicit conversion from 'f64' to 'i32' truncates in loop variable 'x'
+    }
+    return 0;
+}

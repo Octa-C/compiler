@@ -1,0 +1,9 @@
+// Leaving out the value of an initializer.
+function f() -> i32 {
+    i32 a = ;    // expect-error@13: expected an expression but found ';'
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

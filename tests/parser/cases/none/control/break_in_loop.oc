@@ -1,0 +1,7 @@
+// Leaving a loop with break.
+function main() -> i32 {
+    for (i32 i = 0 ... 3) {
+        break;
+    }
+    return 0;
+}

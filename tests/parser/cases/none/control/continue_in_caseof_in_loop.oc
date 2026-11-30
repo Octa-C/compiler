@@ -1,0 +1,10 @@
+// Using continue in a caseof that is inside a loop.
+function main() -> i32 {
+    for (i32 i = 0 ... 3) {
+        caseof (i) {
+            case 1:
+                continue;
+        }
+    }
+    return 0;
+}

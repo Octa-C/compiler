@@ -1,0 +1,8 @@
+// Trying to return a string from a function that returns i32.
+function f() -> i32 {
+    return "x";    // expect-error@5: cannot convert 'string' to 'i32' in return from 'f'
+}
+
+function main() -> i32 {
+    return 0;
+}

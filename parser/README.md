@@ -1,26 +1,30 @@
 # OctaC Parser
 
-The syntax analyser for the OctaC language. It reads the token stream produced by
-the [lexer](../lexer/README.md) and checks it against the LL(1) grammar of the
-language. It calls the semantic actions as it reads each production.
+The syntax and semantic analysis of the OctaC language, in one pass. The parser reads the token
+stream produced by the [lexer](../lexer/README.md) and checks it against the LL(1) grammar of the
+language. At each action symbol of the translation scheme it calls one function of `Actions`, and
+`Sema` implements those functions, so the meaning of the program is checked while it is read.
 
 ## Usage
 
-The parser is built into the compiler driver, which the Makefile in the repository
-root builds as `build/octacc`. The `-fsyntax-only` flag checks only the syntax and stops.
+The parser is built into the compiler driver, which the Makefile in the repository root builds
+as `build/octacc`. Without a dump flag the compiler lexes, parses and checks the file:
 
 ```sh
-build/octacc <file.oc>                   # parse and check the file, report errors only
-build/octacc -fsyntax-only <file.oc>      # check only the syntax
+build/octacc <file.oc>                   # print every error and warning, nothing for a valid program
+build/octacc -v <file.oc>                # the same, then a line that counts errors and warnings
 ```
 
-`-fsyntax-only` cannot be combined with `-fdump-tokens`. Parsing starts only when the lexer
-found no errors.
+Parsing starts only when the lexer found no errors.
+
+A diagnostic is printed as soon as it is found, so the diagnostics come in the order of the
+source. The exit code is `1` when there was an error and `0` otherwise, because a program with
+only warnings still compiles. It is `2` for a usage error or an unreadable file.
 
 ### Errors
 
-A syntax error is written to stderr in the same form as a lexical error, naming the
-token the grammar allows and the token found:
+A syntax error is written to stderr in the same form as a lexical error, naming the token the
+grammar allows and the token found:
 
 ```
 main.oc:2:13: error: expected an expression but found ';'
@@ -28,58 +32,105 @@ main.oc:2:13: error: expected an expression but found ';'
    |             ^
 ```
 
-After an error the parser skips to a point where parsing can continue, so one run
-reports many errors. Inside a block it skips to the end of the statement. Elsewhere
-it skips to the next `function`.
+After an error the parser skips to a point where parsing can continue, so one run reports many
+errors. Inside a block it skips to the end of the statement. Elsewhere it skips to the next
+`function`.
 
-Exit codes are the ones of the compiler driver: `0` for no errors, `1` when the file
-had lexical, syntax or semantic errors, `2` for a usage error or an unreadable file.
+## How the parser works
+
+The parser is a recursive descent parser. The grammar is LL(1), so one token of lookahead picks
+every production.
+
+1. **One function per nonterminal.** `Parser` has a private function for each nonterminal in the
+   grammar, named after it (`stmts`, `exprP`, `stmtP3`, ...). A nonterminal with primes in the
+   grammar is named with `P` instead, followed by the number of primes from two upwards: `Stmt'`
+   is `stmtP`, `Stmt''` is `stmtP2`. Two helpers add symbols that several productions share:
+   `function` for `FUNCTION ID ( Params ) -> Type { Stmts }` and `bracedStmts` for `{ Stmts }`.
+2. **Action symbols.** Where a production has an action symbol, the function calls the matching
+   function of `semantic::Actions`. An inherited attribute is a parameter of the nonterminal's
+   function and a synthesized attribute is an output parameter.
+3. **Lookahead.** A function looks at the next token with `peek` and `check`, and chooses the
+   production from it. An empty production is taken when the next token is not the start of the
+   non-empty one.
+4. **Matching terminals.** `match` consumes a token of the required type and returns it.
+   `consume` does the same for the token already known to be there.
+5. **Errors and recovery.** `match` and the failing branches of a function throw `SyntaxError`
+   after reporting. `stmtsP` catches it and skips the rest of the statement, and `program` and
+   `programP` catch it and skip to the next function. Brace depth is tracked, so skipping a
+   broken statement leaves the enclosing block intact. Two errors at the same token are reported
+   once.
+
+## How the semantic checks work
+
+1. **Action symbols.** `Actions` is the interface the parser calls. Each function is one action
+   symbol, such as `initialize`, `arithmetic`, `call` or `condition`. An expression is described
+   by its `Type`, which also holds the constant value when it is known at compile time.
+2. **Scopes and functions.** `Sema` keeps a `SymbolTable` for the variables and parameters in
+   scope, a table of the functions defined so far, and the context of the statement being read:
+   the current function, how many loops and caseofs enclose it, and the labels of the open
+   caseofs. A function is defined before its body is read, so it can call itself.
+3. **Errors do not cascade.** An expression that already has an error gets the error type, and
+   nothing more is reported about it. A name is declared even when its initial value has an
+   error. After a syntax error, `Sema` does not report an undeclared variable in the rest of that
+   function, and does not report an undeclared function once a function header was skipped,
+   because the declaration may have been in the code the parser skipped.
+4. **Constants are judged by value.** `i16 s = 7;` has no warning because 7 fits in `i16`, while
+   `i16 s = 40000;` warns. `fold.cpp` computes an operator on two scalar constants in 128 bits,
+   so an overflow is reported with its exact value.
+5. **Sizes are known at compile time.** A vector or matrix variable has its sizes written, or
+   takes them from its initial value, as in `vector<i32> v = [1, 2, 3];`. A parameter or a return
+   type must have its sizes written, so `function f(vector<i32> v)` is an error.
+6. **Reachability.** The parser passes `Outcomes` up through the statements: a set of `Next`,
+   `Returns`, `Breaks` and `Continues`. The set decides the warnings for unreachable code and for
+   a function that can end without returning a value.
 
 ## Testing
 
-The parser tests live in `tests/parser` and run with `make test` from the repository
-root. Each `tests/parser/cases/<name>.oc` is run through `octacc -fsyntax-only` as one test,
-which checks:
+The tests run with `make test` from the repository root.
 
-- the diagnostics printed to stderr against
-  `tests/parser/expected/diagnostics/<name>.stderr`. When that file does not exist,
-  no diagnostics are expected.
-- the exit code, which should be `1` when diagnostics are expected and `0` otherwise.
+- **Programs.** Each `tests/parser/cases/<category>/<area>/<name>.oc` is run through `octacc` as
+  one test. The category says which diagnostics the program has: `none`, `syntax` (syntax errors
+  only), `semantic` (semantic errors and warnings only) or `both`. The area groups the cases by
+  what they test, such as `arrays`, `functions`, `control`, `scopes` or `grammar`. Each file
+  tests one behaviour, and it starts with a comment that says which.
 
-## How it works
+  The expected diagnostics are comments on the line where each one is reported:
 
-The parser is a recursive descent parser. The grammar is LL(1), so one token of
-lookahead picks every production.
+  ```
+  i32 a = 2;    // expect-error@9: redeclaration of 'a'
+  ```
 
-1. **One function per nonterminal.** `Parser` has a private function for each
-   nonterminal in the grammar, named after it (`stmts`, `exprP`, `stmtP3`, ...). A
-   nonterminal with primes in the grammar is named with `P` instead, followed by the
-   number of primes from two upwards: `Stmt'` is `stmtP`, `Stmt''` is `stmtP2`. Two helpers add symbols that several productions share:
-   `function` for `FUNCTION ID ( Params ) -> Type { Stmts }` and `bracedStmts` for
-   `{ Stmts }`.
-2. **Action symbols.** Where a production has an action symbol, the function calls the
-   matching function of `semantic::Actions`. An inherited attribute is a parameter of the
-   nonterminal's function and a synthesized attribute is an output parameter. With the
-   `-fsyntax-only` flag the parser is given `NoActions`, so the syntax is checked without any
-   semantic check.
-3. **Lookahead.** A function looks at the next token with `peek` and `check`, and
-   chooses the production from it. An empty production is taken when the next token
-   is not the start of the non-empty one.
-4. **Matching terminals.** `match` consumes a token of the required type and returns it.
-   `consume` does the same for the token already known to be there.
-5. **Errors and recovery.** `match` and the failing branches of a function throw
-   `SyntaxError` after reporting. `stmtsP` catches it and skips the rest of the
-   statement, and `program` and `programP` catch it and skip to the next function.
-   Brace depth is tracked, so skipping a broken statement leaves the enclosing
-   block intact. Two errors at the same token are reported once.
+  The kind is `error`, `warning` or `note`, the number after `@` is the column, and the text is
+  the whole message. A diagnostic reported on another line gives the offset to it before the
+  column, as in `expect-error@+1:1`, which is how one at the end of the input is written. The test
+  checks that the printed diagnostics are exactly the expected ones, that nothing else is
+  printed, the exit code, which should be `1` when an error is expected and `0` otherwise, and
+  that the program is in the folder of its category.
+- **Units.** `tests/unit` holds C++ tests that call the code directly, without the driver:
+  `Sema` through its actions, the `Parser` with a `Recorder` that writes down the actions it
+  receives, and the types, the constant folding, the outcomes and the symbol table. The lexer
+  and the utilities have unit tests there too. `unit_tests --list` prints the name of every test,
+  and `unit_tests <name>` runs one.
+- **Sanitizers.** `make sanitize` builds into `build-asan/` with AddressSanitizer and
+  UndefinedBehaviorSanitizer, and runs the same tests.
 
 ## Layout
 
 ```
 parser
 ├── include
-│   └── parser.hpp   # Parser class
+│   ├── actions.hpp         # Actions
+│   ├── fold.hpp            # Operator, exact folding of constants
+│   ├── outcomes.hpp        # Outcomes and the functions that combine them
+│   ├── parser.hpp          # Parser class
+│   ├── sema.hpp            # Sema
+│   ├── symbol_table.hpp    # Symbol and Function records, SymbolTable
+│   └── type.hpp            # Type, conversions and constant helpers
 ├── src
-│   └── parser.cpp   # one function per nonterminal, error recovery
+│   ├── fold.cpp            # constant folding in 128 bits
+│   ├── parser.cpp          # one function per nonterminal, error recovery
+│   ├── sema.cpp            # one function per action symbol
+│   ├── symbol_table.cpp    # the stack of scopes
+│   └── type.cpp            # type names, widening, narrowing, constant fits
 └── README.md
 ```

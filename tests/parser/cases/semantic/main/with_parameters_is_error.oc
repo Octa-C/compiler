@@ -1,0 +1,4 @@
+// Trying to give main a parameter.
+function main(i32 a) -> i32 {    // expect-error@10: 'main' must have no parameters and return 'i32'
+    return a;
+}

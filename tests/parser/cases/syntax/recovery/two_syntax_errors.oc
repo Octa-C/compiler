@@ -1,0 +1,10 @@
+// Leaving out the semicolon of two declarations in a row.
+function f() -> i32 {
+    i32 a = 1
+    i32 b = 2    // expect-error@5: expected ';' but found 'i32'
+    return a;    // expect-error@5: expected ';' but found 'return'
+}
+
+function main() -> i32 {
+    return 0;
+}

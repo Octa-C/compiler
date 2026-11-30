@@ -1,0 +1,6 @@
+// Reading one element of a vector.
+function main() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    i32 a = v[0];
+    return 0;
+}

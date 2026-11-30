@@ -1,0 +1,7 @@
+// Trying to add an i32 to an i16 variable with +=.
+function main() -> i32 {
+    i16 a = 0;
+    i32 b = 1;
+    a += b;    // expect-warning@5: implicit conversion from 'i32' to 'i16' may truncate in assignment to 'a'
+    return 0;
+}

@@ -1,0 +1,5 @@
+// Trying to negate a bool.
+function main() -> i32 {
+    bool a = -true;    // expect-error@14: invalid operand to unary '-' ('bool')
+    return 0;
+}

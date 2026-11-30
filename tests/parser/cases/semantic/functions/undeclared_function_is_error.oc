@@ -1,0 +1,8 @@
+// Trying to call a function that does not exist.
+function g() -> i32 {
+    return missing(1);    // expect-error@12: call to undeclared function 'missing'
+}
+
+function main() -> i32 {
+    return 0;
+}

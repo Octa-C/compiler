@@ -1,0 +1,7 @@
+// Trying to multiply a 2 by 3 matrix by another 2 by 3 matrix.
+function main() -> i32 {
+    matrix<i32, 2, 3> a = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 2, 3> b = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 2, 3> c = a * b;    // expect-error@29: dimension mismatch in '*' ('matrix<i32, 2, 3>' and 'matrix<i32, 2, 3>')
+    return 0;
+}

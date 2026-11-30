@@ -1,0 +1,12 @@
+// Trying to pass an i32 as an i16 argument.
+function f(i16 a) -> i32 {
+    return a;
+}
+
+function g(i32 n) -> i32 {
+    return f(n);    // expect-warning@12: implicit conversion from 'i32' to 'i16' may truncate in argument 1 of 'f'
+}
+
+function main() -> i32 {
+    return 0;
+}

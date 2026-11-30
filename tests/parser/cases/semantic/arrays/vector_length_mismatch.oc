@@ -1,0 +1,5 @@
+// Trying to initialise a vector of 3 using a literal of 2 elements.
+function main() -> i32 {
+    vector<i32, 3> v = [1, 2];    // expect-error@20: cannot convert 'vector<i32, 2>' to 'vector<i32, 3>' in initialization of 'v'
+    return 0;
+}

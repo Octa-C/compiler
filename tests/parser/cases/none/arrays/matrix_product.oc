@@ -1,0 +1,7 @@
+// Multiplying a 2 by 3 matrix by a 3 by 2 matrix.
+function main() -> i32 {
+    matrix<i32, 2, 3> a = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 3, 2> b = a';
+    matrix<i32, 2, 2> c = a * b;
+    return 0;
+}

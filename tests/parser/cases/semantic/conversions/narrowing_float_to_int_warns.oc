@@ -1,0 +1,6 @@
+// Trying to store an f64 in an i32 variable.
+function main() -> i32 {
+    f64 a = 1.5;
+    i32 b = a;    // expect-warning@9: implicit conversion from 'f64' to 'i32' truncates in initialization of 'b'
+    return 0;
+}

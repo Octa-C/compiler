@@ -1,0 +1,5 @@
+// Trying to use break outside a loop and a caseof.
+function main() -> i32 {
+    break;    // expect-error@5: 'break' is not inside a loop or caseof
+    return 0;
+}

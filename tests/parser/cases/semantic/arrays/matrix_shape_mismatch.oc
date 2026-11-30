@@ -1,0 +1,5 @@
+// Trying to initialise a 2 by 2 matrix using a literal of 2 by 3.
+function main() -> i32 {
+    matrix<i32, 2, 2> m = [[1, 2, 3], [4, 5, 6]];    // expect-error@23: cannot convert 'matrix<i32, 2, 3>' to 'matrix<i32, 2, 2>' in initialization of 'm'
+    return 0;
+}

@@ -1,0 +1,2 @@
+// Writing a program with no functions.
+// expect-error@+1:1: expected 'function' but found end of input

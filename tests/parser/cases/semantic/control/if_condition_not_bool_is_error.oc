@@ -1,0 +1,6 @@
+// Trying to use an integer as the condition of an if.
+function main() -> i32 {
+    if (1) {    // expect-error@5: condition must be 'bool', got 'i32'
+    }
+    return 0;
+}

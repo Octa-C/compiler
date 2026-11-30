@@ -1,0 +1,9 @@
+// Trying to declare a local variable with the name of a parameter.
+function f(i32 a) -> i32 {    // expect-note@16: 'a' was first declared here
+    i32 a = 1;    // expect-error@9: redeclaration of 'a'
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

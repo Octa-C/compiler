@@ -1,0 +1,6 @@
+// Trying to declare the same variable twice in one scope.
+function main() -> i32 {
+    i32 a = 1;    // expect-note@9: 'a' was first declared here
+    i32 a = 2;    // expect-error@9: redeclaration of 'a'
+    return 0;
+}

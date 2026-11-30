@@ -1,0 +1,13 @@
+// Writing a syntax error in one function and a semantic error in the next.
+function f() -> i32 {
+    i32 a = 1
+    return a;    // expect-error@5: expected ';' but found 'return'
+}
+
+function g() -> i32 {
+    return x;    // expect-error@12: use of undeclared identifier 'x'
+}
+
+function main() -> i32 {
+    return 0;
+}

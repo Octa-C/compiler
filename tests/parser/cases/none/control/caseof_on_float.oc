@@ -1,0 +1,8 @@
+// Selecting on a float in a caseof with integer and float labels.
+function main() -> i32 {
+    caseof (0.5) {
+        case 1:
+        case 2.5:
+    }
+    return 0;
+}

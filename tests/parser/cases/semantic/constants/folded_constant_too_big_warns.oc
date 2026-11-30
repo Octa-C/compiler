@@ -1,0 +1,5 @@
+// Trying to initialise an i16 using 200 * 300, which folds to 60000.
+function main() -> i32 {
+    i16 a = 200 * 300;    // expect-warning@9: constant 60000 does not fit in 'i16' in initialization of 'a'
+    return 0;
+}

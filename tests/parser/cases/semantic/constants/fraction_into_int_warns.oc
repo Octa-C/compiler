@@ -1,0 +1,5 @@
+// Trying to initialise an i32 using 1.5.
+function main() -> i32 {
+    i32 a = 1.5;    // expect-warning@9: constant 1.5 does not fit in 'i32' in initialization of 'a'
+    return 0;
+}

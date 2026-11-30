@@ -1,0 +1,5 @@
+// Comparing two strings with <.
+function main() -> i32 {
+    bool a = "a" < "b";
+    return 0;
+}

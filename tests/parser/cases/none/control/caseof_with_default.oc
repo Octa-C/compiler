@@ -1,0 +1,9 @@
+// Writing a caseof with arms and a default.
+function main() -> i32 {
+    caseof (1) {
+        case 1:
+        case 2:
+        default:
+    }
+    return 0;
+}

@@ -1,0 +1,10 @@
+// Declaring the same variable in two arms of a caseof.
+function main() -> i32 {
+    caseof (1) {
+        case 1:
+            i32 a = 1;
+        case 2:
+            i32 a = 2;
+    }
+    return 0;
+}

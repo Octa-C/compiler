@@ -1,0 +1,12 @@
+// Trying to call a function that is defined further down.
+function g() -> i32 {
+    return f();    // expect-error@12: call to undeclared function 'f'
+}
+
+function f() -> i32 {
+    return 1;
+}
+
+function main() -> i32 {
+    return 0;
+}

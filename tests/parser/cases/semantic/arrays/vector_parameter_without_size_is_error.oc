@@ -1,0 +1,8 @@
+// Trying to declare a vector parameter without a size.
+function f(vector<i32> v) -> i32 {    // expect-error@24: parameter 'v' must have a known size, got 'vector<i32>'
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

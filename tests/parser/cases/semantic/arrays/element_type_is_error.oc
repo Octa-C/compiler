@@ -1,0 +1,5 @@
+// Trying to initialise a bool vector using integer elements.
+function main() -> i32 {
+    vector<bool> v = [1, 2];    // expect-error@18: cannot convert 'vector<i32, 2>' to 'vector<bool>' in initialization of 'v'
+    return 0;
+}

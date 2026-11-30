@@ -1,0 +1,6 @@
+// Trying to transpose a scalar.
+function main() -> i32 {
+    i32 a = 1;
+    i32 b = a';    // expect-error@14: cannot transpose 'i32'
+    return 0;
+}

@@ -1,0 +1,7 @@
+// Looping over the elements of a vector.
+function main() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    for (i32 x in v) {
+    }
+    return 0;
+}

@@ -1,0 +1,5 @@
+// Trying to multiply a string by a number.
+function main() -> i32 {
+    string a = "a" * 2;    // expect-error@20: invalid operands to '*' ('string' and 'i32')
+    return 0;
+}

@@ -1,0 +1,8 @@
+// Trying to use continue in a caseof that is not inside a loop.
+function main() -> i32 {
+    caseof (1) {
+        case 1:
+            continue;    // expect-error@13: 'continue' is not inside a loop
+    }
+    return 0;
+}

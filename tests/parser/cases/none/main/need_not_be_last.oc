@@ -1,0 +1,8 @@
+// Defining main before another function.
+function main() -> i32 {
+    return 0;
+}
+
+function f() -> i32 {
+    return 1;
+}

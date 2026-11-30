@@ -1,0 +1,5 @@
+// Trying to divide an integer constant by zero.
+function main() -> i32 {
+    i32 a = 1 / 0;    // expect-warning@15: division by zero
+    return 0;
+}

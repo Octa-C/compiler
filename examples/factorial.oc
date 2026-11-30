@@ -1,0 +1,22 @@
+// Computes a factorial by recursion and by a loop.
+
+function factorial(i64 n) -> i64 {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+function factorialLoop(i64 n) -> i64 {
+    i64 result = 1;
+    for (i64 i = 2 ... n + 1) {
+        result *= i;
+    }
+    return result;
+}
+
+function main() -> i32 {
+    i64 a = factorial(10);
+    i64 b = factorialLoop(10);
+    return 0;
+}

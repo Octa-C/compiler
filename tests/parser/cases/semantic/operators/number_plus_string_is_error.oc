@@ -1,0 +1,5 @@
+// Trying to add a number and a string.
+function main() -> i32 {
+    i32 a = 1 + "a";    // expect-error@15: invalid operands to '+' ('i32' and 'string')
+    return 0;
+}

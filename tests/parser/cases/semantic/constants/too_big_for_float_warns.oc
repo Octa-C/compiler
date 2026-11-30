@@ -1,0 +1,5 @@
+// Trying to initialise an f16 using 100000.0.
+function main() -> i32 {
+    f16 a = 100000.0;    // expect-warning@9: constant 100000 does not fit in 'f16' in initialization of 'a'
+    return 0;
+}

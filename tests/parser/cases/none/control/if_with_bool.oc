@@ -1,0 +1,6 @@
+// Writing an if with a bool condition.
+function main() -> i32 {
+    if (1 < 2) {
+    }
+    return 0;
+}

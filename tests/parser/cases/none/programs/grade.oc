@@ -1,0 +1,14 @@
+// Returning a string from every arm of a caseof.
+function grade(i32 n) -> string {
+    caseof (n) {
+        case 1:
+            return "one";
+        default:
+            return "many";
+    }
+}
+
+function main() -> i32 {
+    string g = grade(1);
+    return 0;
+}

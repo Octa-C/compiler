@@ -1,0 +1,8 @@
+// Leaving out the name of a function.
+function () -> i32 {    // expect-error@10: expected an identifier but found '('
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

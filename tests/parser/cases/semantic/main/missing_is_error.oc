@@ -1,0 +1,4 @@
+// Writing a program with no main.
+function f() -> i32 {
+    return 1;
+}    // expect-error@1: program has no 'main' function

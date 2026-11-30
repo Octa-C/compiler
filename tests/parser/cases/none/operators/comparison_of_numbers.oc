@@ -1,0 +1,5 @@
+// Comparing an integer with a float.
+function main() -> i32 {
+    bool a = 1 < 2.5;
+    return 0;
+}

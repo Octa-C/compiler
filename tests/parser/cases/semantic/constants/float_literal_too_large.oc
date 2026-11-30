@@ -1,0 +1,5 @@
+// Trying to write a float literal larger than every float type.
+function main() -> i32 {
+    f64 a = 1e999;    // expect-error@13: floating-point literal is too large
+    return 0;
+}

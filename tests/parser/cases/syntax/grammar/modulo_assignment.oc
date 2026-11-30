@@ -1,0 +1,10 @@
+// Writing %=, which is not an operator.
+function f() -> i32 {
+    i32 a = 1;
+    a %= 2;    // expect-error@7: expected '(', '[' or an assignment operator but found '%'
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

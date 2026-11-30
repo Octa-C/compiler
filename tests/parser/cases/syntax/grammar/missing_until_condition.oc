@@ -1,0 +1,10 @@
+// Leaving out the condition of a do until.
+function f() -> i32 {
+    do {
+    } until ;    // expect-error@13: expected '(' but found ';'
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

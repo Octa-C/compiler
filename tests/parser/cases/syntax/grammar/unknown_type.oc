@@ -1,0 +1,9 @@
+// Declaring a variable using a type name that does not exist.
+function f() -> i32 {
+    int a = 1;    // expect-error@9: expected '(', '[' or an assignment operator but found 'a'
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

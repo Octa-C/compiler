@@ -1,0 +1,11 @@
+// Declaring a variable in an inner block with the name of a parameter.
+function f(i32 a) -> i32 {
+    if (true) {
+        i32 a = 2;
+    }
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

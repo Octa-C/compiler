@@ -1,0 +1,7 @@
+// Trying to assign an i64 to an i32 variable.
+function main() -> i32 {
+    i32 a = 0;
+    i64 b = 1;
+    a = b;    // expect-warning@5: implicit conversion from 'i64' to 'i32' may truncate in assignment to 'a'
+    return 0;
+}

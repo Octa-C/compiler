@@ -1,0 +1,9 @@
+// Trying to call a variable as a function.
+function g() -> i32 {
+    i32 a = 1;
+    return a(1);    // expect-error@12: called object 'a' is not a function
+}
+
+function main() -> i32 {
+    return 0;
+}

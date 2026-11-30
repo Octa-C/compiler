@@ -1,0 +1,8 @@
+// Trying to return an i64 from a function that returns i32.
+function f(i64 n) -> i32 {
+    return n;    // expect-warning@5: implicit conversion from 'i64' to 'i32' may truncate in return from 'f'
+}
+
+function main() -> i32 {
+    return 0;
+}

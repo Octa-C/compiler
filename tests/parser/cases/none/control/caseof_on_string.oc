@@ -1,0 +1,8 @@
+// Selecting on a string in a caseof.
+function main() -> i32 {
+    caseof ("a") {
+        case "a":
+        case "b":
+    }
+    return 0;
+}

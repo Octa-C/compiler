@@ -1,0 +1,6 @@
+// Writing a declaration outside every function.
+i32 a = 1;    // expect-error@1: expected 'function' but found 'i32'
+
+function main() -> i32 {
+    return 0;
+}

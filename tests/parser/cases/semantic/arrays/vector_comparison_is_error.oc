@@ -1,0 +1,6 @@
+// Trying to compare two vectors with <.
+function main() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    bool b = a < a;    // expect-error@16: invalid operands to '<' ('vector<i32, 2>' and 'vector<i32, 2>')
+    return 0;
+}

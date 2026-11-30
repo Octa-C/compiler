@@ -1,0 +1,6 @@
+// Trying to assign a string to an i32 variable.
+function main() -> i32 {
+    i32 a = 0;
+    a = "x";    // expect-error@5: cannot convert 'string' to 'i32' in assignment to 'a'
+    return 0;
+}

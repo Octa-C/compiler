@@ -1,0 +1,10 @@
+// Nesting blocks three deep.
+function main() -> i32 {
+    if (true) {
+        if (true) {
+            if (true) {
+            }
+        }
+    }
+    return 0;
+}

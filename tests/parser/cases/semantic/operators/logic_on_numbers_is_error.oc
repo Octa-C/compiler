@@ -1,0 +1,5 @@
+// Trying to combine two numbers with and.
+function main() -> i32 {
+    bool a = 1 and 2;    // expect-error@16: invalid operands to 'and' ('i32' and 'i32')
+    return 0;
+}

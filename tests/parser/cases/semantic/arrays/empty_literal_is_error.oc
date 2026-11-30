@@ -1,0 +1,5 @@
+// Trying to initialise a vector using an empty literal.
+function main() -> i32 {
+    vector<i32> v = [];    // expect-error@21: empty array literal
+    return 0;
+}

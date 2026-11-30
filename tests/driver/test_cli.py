@@ -3,9 +3,11 @@ Tests for the command line of the compiler driver: help, usage errors, options a
 """
 
 import subprocess
+from pathlib import Path
 
 import pytest
 
+EXAMPLES = Path(__file__).resolve().parents[2] / "examples"
 SOURCE = "i32 x = 1;\n"
 SOURCE_TOKENS = [
     "<SCALAR, i32>",
@@ -35,7 +37,7 @@ def test_help_lists_every_argument(compiler):
         proc = run(compiler, flag)
         assert proc.returncode == 0
         assert proc.stdout.startswith("usage: octacc [options] <input>")
-        for text in ("-fdump-tokens", "-fsyntax-only", "-o, --output <file>", "<input>"):
+        for text in ("-fdump-tokens", "-o, --output <file>", "<input>"):
             assert text in proc.stdout
 
 
@@ -128,27 +130,10 @@ def test_lexical_errors_exit_with_1_without_dump_tokens(compiler, tmp_path):
     assert proc.stdout == ""
 
 
-def test_syntax_only_prints_nothing_for_a_valid_program(compiler, tmp_path):
-    path = tmp_path / "prog.oc"
-    path.write_text("function main() -> i32 {\n    return 0;\n}\n", encoding="utf-8")
-    proc = run(compiler, "-fsyntax-only", str(path))
-    assert proc.returncode == 0
-    assert proc.stdout == ""
-    assert proc.stderr == ""
-
-
-def test_syntax_only_does_not_check_the_meaning(compiler, tmp_path):
-    path = tmp_path / "prog.oc"
-    path.write_text("function main() -> i32 {\n    i32 a = b;\n    return 0;\n}\n", encoding="utf-8")
-    proc = run(compiler, "-fsyntax-only", str(path))
-    assert proc.returncode == 0
-    assert proc.stderr == ""
-
-
 def test_syntax_errors_exit_with_1(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("function main() -> i32 {\n    i32 x = ;\n}\n", encoding="utf-8")
-    proc = run(compiler, "-fsyntax-only", str(path))
+    proc = run(compiler, str(path))
     assert proc.returncode == 1
     assert proc.stdout == ""
     assert "expected an expression but found ';'" in proc.stderr
@@ -165,16 +150,10 @@ def test_without_a_dump_flag_syntax_errors_still_exit_with_1(compiler, tmp_path)
 def test_lexical_errors_stop_before_parsing(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("function main() -> i32 { @ }\n", encoding="utf-8")
-    proc = run(compiler, "-fsyntax-only", str(path))
+    proc = run(compiler, str(path))
     assert proc.returncode == 1
     assert "unrecognized lexeme" in proc.stderr
     assert "expected" not in proc.stderr
-
-
-def test_dump_flags_cannot_be_combined(compiler, source):
-    proc = run(compiler, "-fdump-tokens", "-fsyntax-only", str(source))
-    assert proc.returncode == 2
-    assert "cannot be combined" in proc.stderr
 
 
 def write(tmp_path, text):
@@ -255,3 +234,22 @@ def test_a_skipped_declaration_does_not_cause_an_undeclared_error(compiler, tmp_
     ]
     assert "expected an expression" in proc.stderr
     assert "undeclared" not in proc.stderr
+
+
+@pytest.mark.parametrize(
+    "example",
+    sorted(p for p in EXAMPLES.glob("*.oc") if p.name != "mistakes.oc"),
+    ids=lambda p: p.name,
+)
+def test_every_example_compiles_without_diagnostics(compiler, example):
+    proc = run(compiler, str(example))
+    assert proc.returncode == 0
+    assert proc.stderr == ""
+    assert proc.stdout == ""
+
+
+def test_the_mistakes_example_reports_two_errors_and_two_warnings(compiler):
+    proc = run(compiler, "-v", str(EXAMPLES / "mistakes.oc"))
+    assert proc.returncode == 1
+    assert proc.stderr.count(": error: ") == 2
+    assert proc.stderr.count(": warning: ") == 2

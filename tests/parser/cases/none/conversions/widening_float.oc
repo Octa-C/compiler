@@ -1,0 +1,6 @@
+// Converting a float to a larger float type.
+function main() -> i32 {
+    f32 a = 1.5;
+    f64 b = a;
+    return 0;
+}

@@ -1,0 +1,10 @@
+// Writing an else with no if before it.
+function f() -> i32 {
+    else {    // expect-error@5: expected a statement or '}' but found 'else'
+    }
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

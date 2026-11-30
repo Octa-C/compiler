@@ -1,0 +1,10 @@
+// Using two undeclared variables in one function.
+function f() -> i32 {
+    i32 a = x;    // expect-error@13: use of undeclared identifier 'x'
+    i32 b = y;    // expect-error@13: use of undeclared identifier 'y'
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

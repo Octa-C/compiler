@@ -1,0 +1,6 @@
+// Initialising a vector without a size using a sized vector.
+function main() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32> b = a;
+    return 0;
+}

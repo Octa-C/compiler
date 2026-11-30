@@ -1,0 +1,5 @@
+// Trying to write an integer literal larger than every integer type.
+function main() -> i32 {
+    i64 a = 99999999999999999999999;    // expect-error@13: integer literal is too large
+    return 0;
+}

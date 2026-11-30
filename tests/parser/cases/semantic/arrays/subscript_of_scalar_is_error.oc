@@ -1,0 +1,6 @@
+// Trying to index into a scalar.
+function main() -> i32 {
+    i32 a = 1;
+    i32 b = a[0];    // expect-error@14: cannot subscript 'i32'
+    return 0;
+}

@@ -1,0 +1,6 @@
+// Trying to assign 40000 to an i16 variable.
+function main() -> i32 {
+    i16 a = 0;
+    a = 40000;    // expect-warning@5: constant 40000 does not fit in 'i16' in assignment to 'a'
+    return 0;
+}

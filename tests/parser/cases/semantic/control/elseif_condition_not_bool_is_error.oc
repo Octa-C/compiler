@@ -1,0 +1,7 @@
+// Trying to use an integer as the condition of an elseif.
+function main() -> i32 {
+    if (true) {
+    } elseif (1) {    // expect-error@7: condition must be 'bool', got 'i32'
+    }
+    return 0;
+}

@@ -1,0 +1,5 @@
+// Trying to compare a string with a number using <.
+function main() -> i32 {
+    bool a = "a" < 1;    // expect-error@18: invalid operands to '<' ('string' and 'i32')
+    return 0;
+}

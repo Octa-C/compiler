@@ -1,0 +1,5 @@
+// Trying to use continue outside a loop.
+function main() -> i32 {
+    continue;    // expect-error@5: 'continue' is not inside a loop
+    return 0;
+}

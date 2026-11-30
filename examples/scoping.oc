@@ -1,0 +1,15 @@
+// An inner block may hide an outer name, and the outer one is visible again after it.
+
+function scale(f64 x, i32 n) -> f64 {
+    f64 total = x * n + 1.5;    // n is promoted to f64
+    if (n > 2) {
+        i32 x = n - 2;          // hides the parameter x inside this block
+        total = total + x;
+    }
+    return total;               // x is the parameter again
+}
+
+function main() -> i32 {
+    f64 r = scale(1.5, 4);
+    return 0;
+}

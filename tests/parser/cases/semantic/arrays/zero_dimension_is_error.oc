@@ -1,0 +1,5 @@
+// Trying to declare a vector of size 0.
+function main() -> i32 {
+    vector<i32, 0> v = [1];    // expect-error@17: dimension must be a positive integer
+    return 0;
+}

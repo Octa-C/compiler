@@ -1,0 +1,5 @@
+// Initialising an i64 using 3000000000 * 3, a product larger than any i32.
+function main() -> i32 {
+    i64 a = 3000000000 * 3;
+    return 0;
+}

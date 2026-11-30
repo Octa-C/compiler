@@ -1,4 +1,0 @@
-
-function main(i32 argc) -> i32 {
-    return 0;
-}

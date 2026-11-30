@@ -1,0 +1,6 @@
+// Trying to subtract from a string with -=.
+function main() -> i32 {
+    string a = "a";
+    a -= "b";    // expect-error@7: invalid operands to '-=' ('string' and 'string')
+    return 0;
+}

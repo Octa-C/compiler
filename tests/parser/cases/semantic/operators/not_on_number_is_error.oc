@@ -1,0 +1,5 @@
+// Trying to apply not to a number.
+function main() -> i32 {
+    bool a = not 1;    // expect-error@14: invalid operand to 'not' ('i32')
+    return 0;
+}

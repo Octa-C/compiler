@@ -1,0 +1,5 @@
+// Trying to declare a vector with an enormous size.
+function main() -> i32 {
+    vector<i32, 99999999999> v = [1];    // expect-error@17: dimension is too large
+    return 0;
+}

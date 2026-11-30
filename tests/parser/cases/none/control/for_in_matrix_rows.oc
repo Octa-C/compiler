@@ -1,0 +1,7 @@
+// Looping over the rows of a matrix.
+function main() -> i32 {
+    matrix<i32, 2, 3> m = [[1, 2, 3], [4, 5, 6]];
+    for (vector<i32, 3> row in m) {
+    }
+    return 0;
+}

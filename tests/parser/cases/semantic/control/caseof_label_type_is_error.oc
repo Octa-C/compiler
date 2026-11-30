@@ -1,0 +1,7 @@
+// Trying to label an arm with a string when selecting on an integer.
+function main() -> i32 {
+    caseof (1) {
+        case "a":    // expect-error@14: case label '"a"' cannot be compared with 'i32'
+    }
+    return 0;
+}

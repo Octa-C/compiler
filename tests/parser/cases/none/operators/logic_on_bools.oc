@@ -1,0 +1,5 @@
+// Combining bools with and, or and not.
+function main() -> i32 {
+    bool a = true and not false or true;
+    return 0;
+}

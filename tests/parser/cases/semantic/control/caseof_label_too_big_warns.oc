@@ -1,0 +1,8 @@
+// Trying to label an arm with 40000 when selecting on an i16.
+function main() -> i32 {
+    i16 s = 1;
+    caseof (s) {
+        case 40000:    // expect-warning@14: constant 40000 does not fit in 'i16' in case label
+    }
+    return 0;
+}

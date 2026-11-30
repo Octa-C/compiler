@@ -1,0 +1,8 @@
+// Trying to call main from another function.
+function main() -> i32 {
+    return 0;
+}
+
+function f() -> i32 {
+    return main();    // expect-error@12: 'main' cannot be called
+}

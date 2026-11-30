@@ -1,0 +1,6 @@
+// Comparing numbers with is and is not.
+function main() -> i32 {
+    bool a = 1 is 1;
+    bool b = 1 is not 2;
+    return 0;
+}

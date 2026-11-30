@@ -1,0 +1,7 @@
+// Trying to store the sum of an i32 and an f32 in an i32 variable.
+function main() -> i32 {
+    i32 a = 1;
+    f32 b = 1.0;
+    i32 c = a + b;    // expect-warning@9: implicit conversion from 'f32' to 'i32' truncates in initialization of 'c'
+    return 0;
+}

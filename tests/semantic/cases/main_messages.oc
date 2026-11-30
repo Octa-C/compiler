@@ -1,4 +1,0 @@
-
-function main(i32 a) -> i32 {
-    return main(1);
-}

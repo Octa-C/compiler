@@ -1,0 +1,9 @@
+// Writing an if with elseif and else branches.
+function main() -> i32 {
+    i32 a = 1;
+    if (a is 1) {
+    } elseif (a is 2) {
+    } else {
+    }
+    return 0;
+}

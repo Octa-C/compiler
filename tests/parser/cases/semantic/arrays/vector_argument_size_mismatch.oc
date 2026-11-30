@@ -1,0 +1,13 @@
+// Trying to pass a vector of 4 as a parameter of 3.
+function f(vector<i32, 3> v) -> i32 {
+    return v[0];
+}
+
+function g() -> i32 {
+    vector<i32, 4> w = [1, 2, 3, 4];
+    return f(w);    // expect-error@12: cannot convert 'vector<i32, 4>' to 'vector<i32, 3>' in argument 1 of 'f'
+}
+
+function main() -> i32 {
+    return 0;
+}

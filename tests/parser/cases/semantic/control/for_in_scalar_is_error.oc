@@ -1,0 +1,6 @@
+// Trying to loop over a scalar.
+function main() -> i32 {
+    for (i32 x in 5) {    // expect-error@16: cannot loop over 'i32'
+    }
+    return 0;
+}

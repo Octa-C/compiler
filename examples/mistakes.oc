@@ -1,0 +1,13 @@
+// A program with errors and warnings, to show the diagnostics.
+
+function half(i32 n) -> i32 {
+    return n / 2;
+}
+
+function main() -> i32 {
+    i16 small = half(10);       // warning: the result is an i32
+    string name = 5;            // error: a number is not a string
+    i32 total = count + 1;      // error: count is never declared
+    return 0;
+    total = 0;                  // warning: unreachable
+}

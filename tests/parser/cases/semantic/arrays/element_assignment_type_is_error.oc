@@ -1,0 +1,6 @@
+// Trying to assign a string to an element of an i32 vector.
+function main() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    v[0] = "a";    // expect-error@5: cannot convert 'string' to 'i32' in assignment to 'v'
+    return 0;
+}

@@ -1,0 +1,8 @@
+// Declaring a function with three parameters.
+function f(i32 a, f64 b, string c) -> i32 {
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

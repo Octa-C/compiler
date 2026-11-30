@@ -1,0 +1,13 @@
+// Naming a local variable like a function.
+function f() -> i32 {
+    return 1;
+}
+
+function g() -> i32 {
+    i32 f = 2;
+    return f;
+}
+
+function main() -> i32 {
+    return 0;
+}

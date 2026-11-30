@@ -1,0 +1,8 @@
+// Leaving out the opening brace of a function body.
+function f() -> i32
+    return 0;    // expect-error@5: expected '{' but found 'return'
+}
+
+function main() -> i32 {
+    return 0;
+}

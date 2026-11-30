@@ -1,0 +1,12 @@
+// Calling a function with the right arguments.
+function add(i32 a, i32 b) -> i32 {
+    return a + b;
+}
+
+function g() -> i32 {
+    return add(1, 2);
+}
+
+function main() -> i32 {
+    return 0;
+}

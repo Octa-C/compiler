@@ -1,0 +1,5 @@
+// Trying to write a literal that holds a number and a string.
+function main() -> i32 {
+    vector<i32> v = [1, "a"];    // expect-error@21: invalid element 'string' in array literal
+    return 0;
+}

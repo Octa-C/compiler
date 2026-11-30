@@ -1,0 +1,8 @@
+// Trying to give two parameters the same name.
+function f(i32 a, i32 a) -> i32 {    // expect-error@23: redeclaration of 'a' expect-note@16: 'a' was first declared here
+    return a;
+}
+
+function main() -> i32 {
+    return 0;
+}

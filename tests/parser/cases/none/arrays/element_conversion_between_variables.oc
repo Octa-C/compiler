@@ -1,0 +1,6 @@
+// Initialising an f64 vector using an i32 vector.
+function main() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    vector<f64, 2> b = a;
+    return 0;
+}

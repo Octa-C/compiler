@@ -1,0 +1,6 @@
+// Trying to initialise an i32 using a bool.
+function main() -> i32 {
+    bool b = true;
+    i32 n = b;    // expect-error@9: cannot convert 'bool' to 'i32' in initialization of 'n'
+    return 0;
+}

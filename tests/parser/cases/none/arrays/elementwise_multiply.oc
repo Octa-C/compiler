@@ -1,0 +1,6 @@
+// Multiplying and dividing vectors element by element.
+function main() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    vector<i32, 3> a = v .* v ./ v;
+    return 0;
+}

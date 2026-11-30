@@ -1,0 +1,5 @@
+// Trying to divide a float constant by zero.
+function main() -> i32 {
+    f64 a = 1.0 / 0.0;    // expect-warning@17: division by zero
+    return 0;
+}

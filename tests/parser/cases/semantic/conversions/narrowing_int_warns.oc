@@ -1,0 +1,6 @@
+// Trying to store an i32 in an i16 variable.
+function main() -> i32 {
+    i32 a = 1;
+    i16 b = a;    // expect-warning@9: implicit conversion from 'i32' to 'i16' may truncate in initialization of 'b'
+    return 0;
+}

@@ -1,0 +1,5 @@
+// Adding two strings.
+function main() -> i32 {
+    string a = "octa" + "c";
+    return 0;
+}

@@ -1,0 +1,7 @@
+// Converting a smaller integer type to larger ones.
+function main() -> i32 {
+    i16 a = 1;
+    i32 b = a;
+    i64 c = b;
+    return 0;
+}

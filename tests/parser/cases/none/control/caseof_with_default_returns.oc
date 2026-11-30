@@ -1,0 +1,13 @@
+// Returning in every arm of a caseof that has a default.
+function f(i32 n) -> i32 {
+    caseof (n) {
+        case 1:
+            return 1;
+        default:
+            return 2;
+    }
+}
+
+function main() -> i32 {
+    return 0;
+}

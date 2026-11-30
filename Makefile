@@ -7,43 +7,61 @@ CXXFLAGS += -Wmissing-declarations -Wzero-as-null-pointer-constant -Wextra-semi
 
 LDFLAGS   = -pthread
 
-CPPFLAGS  = -Ilexer/include -Iparser/include -Iutils/include -Isemantic/include -MMD -MP
+CPPFLAGS  = -Ilexer/include -Iparser/include -Iutils/include -Itests/unit -MMD -MP
+
+# The sanitizer flags. make sanitize builds with them into its own directory.
+SANITIZE  = -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g
+
+BUILD   ?= build
+EXTRA   ?=
+CXXFLAGS += $(EXTRA)
+LDFLAGS  += $(EXTRA)
 
 ifeq ($(OS),Windows_NT)
   EXE = .exe
 endif
 
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
-TARGET  = build/octacc$(EXE)
+TARGET  = $(BUILD)/octacc$(EXE)
+UNIT    = $(BUILD)/unit_tests$(EXE)
 
-SRCS    = main.cpp $(wildcard lexer/src/*.cpp) $(wildcard parser/src/*.cpp)
-SRCS   += $(wildcard utils/src/*.cpp) $(wildcard semantic/src/*.cpp)
+LIBSRCS  = $(wildcard lexer/src/*.cpp) $(wildcard parser/src/*.cpp) $(wildcard utils/src/*.cpp)
+UNITSRCS = $(wildcard tests/unit/*.cpp)
 
-OBJS    = $(SRCS:%.cpp=build/%.o)
-DEPS    = $(OBJS:.o=.d)
+LIBOBJS  = $(LIBSRCS:%.cpp=$(BUILD)/%.o)
+MAINOBJ  = $(BUILD)/main.o
+UNITOBJS = $(UNITSRCS:%.cpp=$(BUILD)/%.o)
+DEPS     = $(LIBOBJS:.o=.d) $(MAINOBJ:.o=.d) $(UNITOBJS:.o=.d)
 
 FORMAT  = main.cpp $(wildcard lexer/*/*.hpp lexer/*/*.cpp parser/*/*.hpp parser/*/*.cpp)
-FORMAT += $(wildcard utils/*/*.hpp utils/*/*.cpp semantic/*/*.hpp semantic/*/*.cpp)
+FORMAT += $(wildcard utils/*/*.hpp utils/*/*.cpp tests/unit/*.hpp tests/unit/*.cpp)
 
-.PHONY: all test format clean
+.PHONY: all test sanitize format clean
 
 all: $(TARGET)
 
-$(TARGET): $(OBJS)
-	$(CXX) $(OBJS) $(LDFLAGS) -o $@
+$(TARGET): $(MAINOBJ) $(LIBOBJS)
+	$(CXX) $^ $(LDFLAGS) -o $@
 
-build/%.o: %.cpp
+$(UNIT): $(UNITOBJS) $(LIBOBJS)
+	$(CXX) $^ $(LDFLAGS) -o $@
+
+$(BUILD)/%.o: %.cpp
 	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
 
 # make test ARGS=-v lists every error in each failing case
-test: $(TARGET)
-	$(PYTHON) -m pytest tests $(ARGS)
+test: $(TARGET) $(UNIT)
+	$(PYTHON) -m pytest tests --compiler=$(TARGET) $(ARGS)
+
+# the same tests, with the program built with AddressSanitizer and UndefinedBehaviorSanitizer
+sanitize:
+	$(MAKE) BUILD=build-asan EXTRA="$(SANITIZE)" test
 
 format:
 	clang-format -i $(FORMAT)
 
 clean:
-	rm -rf build
+	rm -rf build build-asan
 
 -include $(DEPS)

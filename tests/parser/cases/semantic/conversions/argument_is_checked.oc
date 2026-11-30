@@ -1,0 +1,12 @@
+// Trying to pass a string as an i32 argument.
+function f(i32 a) -> i32 {
+    return a;
+}
+
+function g() -> i32 {
+    return f("x");    // expect-error@12: cannot convert 'string' to 'i32' in argument 1 of 'f'
+}
+
+function main() -> i32 {
+    return 0;
+}

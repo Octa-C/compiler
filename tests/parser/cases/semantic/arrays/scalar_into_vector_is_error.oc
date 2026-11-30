@@ -1,0 +1,5 @@
+// Trying to initialise a vector using a scalar.
+function main() -> i32 {
+    vector<i32> v = 1;    // expect-error@17: cannot convert 'i32' to 'vector<i32>' in initialization of 'v'
+    return 0;
+}

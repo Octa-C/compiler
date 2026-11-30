@@ -1,0 +1,6 @@
+// Reading one element of a matrix.
+function main() -> i32 {
+    matrix<i32, 2, 2> m = [[1, 2], [3, 4]];
+    i32 a = m[1][0];
+    return 0;
+}

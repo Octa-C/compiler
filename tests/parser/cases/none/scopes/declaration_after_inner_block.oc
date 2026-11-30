@@ -1,0 +1,8 @@
+// Declaring a variable after an inner block declared the same name.
+function main() -> i32 {
+    if (true) {
+        i32 a = 1;
+    }
+    i32 a = 2;
+    return 0;
+}

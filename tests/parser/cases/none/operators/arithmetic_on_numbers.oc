@@ -1,0 +1,7 @@
+// Combining numbers of different types with arithmetic operators.
+function main() -> i32 {
+    i16 a = 1;
+    i64 b = 2;
+    i64 c = a + b - a * b / a % b;
+    return 0;
+}

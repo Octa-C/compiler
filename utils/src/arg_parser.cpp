@@ -129,7 +129,7 @@ namespace octac::utils {
             const bool twoDashes = arg[1] == '-';
             const std::size_t dashes = twoDashes ? 2 : 1;
             const std::size_t eq = arg.find('=');
-            // an option such as -fsyntax-only is written with one dash but has a long name
+            // an option such as -fdump-tokens is written with one dash but has a long name
             const OptionSpec *named = findLong(arg.substr(dashes, eq - std::min(eq, dashes)));
             const bool isLong = twoDashes || (named != nullptr && named->singleDash);
             const OptionSpec *spec = nullptr;

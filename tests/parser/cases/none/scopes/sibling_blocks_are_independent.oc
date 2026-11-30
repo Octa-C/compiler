@@ -1,0 +1,9 @@
+// Declaring the same variable in the if and the else branch.
+function main() -> i32 {
+    if (true) {
+        i32 a = 1;
+    } else {
+        i32 a = 2;
+    }
+    return 0;
+}

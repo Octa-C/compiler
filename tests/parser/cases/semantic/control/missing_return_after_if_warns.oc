@@ -1,0 +1,10 @@
+// Returning only inside an if that has no else.
+function f(bool b) -> i32 {
+    if (b) {
+        return 1;
+    }
+}    // expect-warning@1: control reaches the end of function 'f' without returning a value; it returns the zero value of 'i32'
+
+function main() -> i32 {
+    return 0;
+}

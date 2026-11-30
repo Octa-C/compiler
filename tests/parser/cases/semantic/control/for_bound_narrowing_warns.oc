@@ -1,0 +1,7 @@
+// Trying to use an i64 as the bound of an i32 for loop.
+function main() -> i32 {
+    i64 n = 10;
+    for (i32 i = 0 ... n) {    // expect-warning@20: implicit conversion from 'i64' to 'i32' may truncate in bound of 'i'
+    }
+    return 0;
+}

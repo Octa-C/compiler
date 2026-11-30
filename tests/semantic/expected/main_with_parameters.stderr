@@ -1,3 +1,0 @@
-main_with_parameters.oc:2:10: error: 'main' must have no parameters and return 'i32'
- 2 | function main(i32 argc) -> i32 {
-   |          ^~~~

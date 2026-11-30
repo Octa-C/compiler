@@ -1,0 +1,9 @@
+// Writing // comments in several places.
+// before
+function f() -> i32 { // after the header
+    return 1; // after a statement
+}
+
+function main() -> i32 {
+    return 0;
+}

@@ -1,0 +1,6 @@
+// Applying a unary operator to a unary operator.
+function main() -> i32 {
+    bool a = not not true;
+    i32 b = - -1;
+    return 0;
+}

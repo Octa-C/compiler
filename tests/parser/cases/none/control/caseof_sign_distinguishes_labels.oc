@@ -1,0 +1,8 @@
+// Giving two arms of a caseof the labels -1 and 1.
+function main() -> i32 {
+    caseof (1) {
+        case -1:
+        case 1:
+    }
+    return 0;
+}

@@ -1,0 +1,5 @@
+// Trying to use a variable that was never declared.
+function main() -> i32 {
+    i32 a = b;    // expect-error@13: use of undeclared identifier 'b'
+    return 0;
+}

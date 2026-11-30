@@ -1,0 +1,6 @@
+// Trying to count a for loop with an f64 variable.
+function main() -> i32 {
+    for (f64 i = 0 ... 10) {    // expect-error@14: loop variable 'i' must have an integer type, got 'f64'
+    }
+    return 0;
+}

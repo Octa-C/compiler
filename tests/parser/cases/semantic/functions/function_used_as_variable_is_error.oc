@@ -1,0 +1,12 @@
+// Trying to use a function name as a value.
+function f() -> i32 {
+    return 1;
+}
+
+function g() -> i32 {
+    return f;    // expect-error@12: 'f' is a function, not a variable
+}
+
+function main() -> i32 {
+    return 0;
+}

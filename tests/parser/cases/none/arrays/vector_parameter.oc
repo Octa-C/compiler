@@ -1,0 +1,8 @@
+// Declaring a function with a sized vector parameter.
+function f(vector<i32, 3> v) -> i32 {
+    return v[0];
+}
+
+function main() -> i32 {
+    return 0;
+}

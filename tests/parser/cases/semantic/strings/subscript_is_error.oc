@@ -1,0 +1,6 @@
+// Trying to index into a string.
+function main() -> i32 {
+    string s = "abc";
+    string c = s[0];    // expect-error@17: cannot subscript 'string'
+    return 0;
+}

@@ -1,0 +1,5 @@
+// Trying to initialise an i32 vector using float elements.
+function main() -> i32 {
+    vector<i32> v = [1.5, 2.5];    // expect-warning@17: constant 1.5 does not fit in 'i32' in initialization of 'v'
+    return 0;
+}

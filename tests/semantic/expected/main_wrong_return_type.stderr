@@ -1,3 +1,0 @@
-main_wrong_return_type.oc:2:10: error: 'main' must have no parameters and return 'i32'
- 2 | function main() -> f64 {
-   |          ^~~~

@@ -1,0 +1,5 @@
+// Initialising a sized vector using a literal of the same length.
+function main() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    return 0;
+}

@@ -1,0 +1,5 @@
+// Trying to negate a string.
+function main() -> i32 {
+    string a = -"a";    // expect-error@16: invalid operand to unary '-' ('string')
+    return 0;
+}

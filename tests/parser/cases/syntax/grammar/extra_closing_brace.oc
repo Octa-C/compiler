@@ -1,0 +1,9 @@
+// Writing a closing brace with no opening brace.
+function f() -> i32 {
+    return 0;
+}
+}    // expect-error@1: expected 'function' or end of input but found '}'
+
+function main() -> i32 {
+    return 0;
+}

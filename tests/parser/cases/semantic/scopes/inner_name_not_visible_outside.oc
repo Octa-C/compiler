@@ -1,0 +1,8 @@
+// Trying to use a variable after the block that declares it.
+function main() -> i32 {
+    if (true) {
+        i32 a = 1;
+    }
+    i32 b = a;    // expect-error@13: use of undeclared identifier 'a'
+    return 0;
+}

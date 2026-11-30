@@ -1,0 +1,8 @@
+// Writing the smallest function.
+function f() -> i32 {
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

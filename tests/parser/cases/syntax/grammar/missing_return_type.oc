@@ -1,0 +1,8 @@
+// Leaving out the return type of a function header.
+function f() -> {    // expect-error@17: expected a type but found '{'
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

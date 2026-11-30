@@ -1,0 +1,12 @@
+// Trying to call a function of two parameters using three arguments.
+function add(i32 a, i32 b) -> i32 {
+    return a + b;
+}
+
+function g() -> i32 {
+    return add(1, 2, 3);    // expect-error@12: 'add' expects 2 arguments, got 3
+}
+
+function main() -> i32 {
+    return 0;
+}

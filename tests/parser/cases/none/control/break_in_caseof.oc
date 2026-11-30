@@ -1,0 +1,8 @@
+// Leaving a caseof arm with break.
+function main() -> i32 {
+    caseof (1) {
+        case 1:
+            break;
+    }
+    return 0;
+}

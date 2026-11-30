@@ -1,0 +1,10 @@
+// Writing two statements after a return.
+function f() -> i32 {
+    return 1;
+    i32 a = 2;    // expect-warning@5: unreachable code
+    i32 b = 3;
+}
+
+function main() -> i32 {
+    return 0;
+}

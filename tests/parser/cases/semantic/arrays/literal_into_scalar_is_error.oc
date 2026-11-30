@@ -1,0 +1,5 @@
+// Trying to initialise a scalar using an array literal.
+function main() -> i32 {
+    i32 a = [1, 2];    // expect-error@9: cannot convert 'vector<i32, 2>' to 'i32' in initialization of 'a'
+    return 0;
+}

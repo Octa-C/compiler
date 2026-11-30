@@ -1,0 +1,5 @@
+// Writing a string literal with escape sequences.
+function main() -> i32 {
+    string s = "a\tb\n";
+    return 0;
+}

@@ -1,0 +1,7 @@
+// Ending a function without a return.
+function f() -> i32 {
+}    // expect-warning@1: control reaches the end of function 'f' without returning a value; it returns the zero value of 'i32'
+
+function main() -> i32 {
+    return 0;
+}

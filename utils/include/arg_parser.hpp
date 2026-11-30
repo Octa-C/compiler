@@ -15,7 +15,7 @@ namespace octac::utils {
      * Arguments are declared first with addFlag(), addOption() and addPositional(), then parse()
      * reads the command line. The parser understands:
      *  - long options: `--name`, `--name value` and `--name=value`
-     *  - long options written with one dash, as in `-fsyntax-only` and `-fdump-tokens`
+     *  - long options written with one dash, as in `-fdump-tokens`
      *  - short options: `-n` and `-n value`, and `-nvalue` for options that take a value
      *  - `--` which ends option parsing, so the remaining arguments are positional
      *  - a lone `-`, which is a positional argument

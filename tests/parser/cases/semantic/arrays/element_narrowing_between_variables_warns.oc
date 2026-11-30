@@ -1,0 +1,6 @@
+// Trying to initialise an i32 vector using an f64 vector.
+function main() -> i32 {
+    vector<f64, 2> a = [1.5, 2.5];
+    vector<i32, 2> b = a;    // expect-warning@20: implicit conversion from 'vector<f64, 2>' to 'vector<i32, 2>' truncates in initialization of 'b'
+    return 0;
+}

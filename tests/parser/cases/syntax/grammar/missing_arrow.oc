@@ -1,0 +1,8 @@
+// Leaving out the -> of a function header.
+function f() i32 {    // expect-error@14: expected '->' but found 'i32'
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

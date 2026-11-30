@@ -1,0 +1,5 @@
+// Initialising a string using a literal.
+function main() -> i32 {
+    string s = "hello";
+    return 0;
+}

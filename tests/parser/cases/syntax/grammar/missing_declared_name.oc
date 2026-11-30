@@ -1,0 +1,9 @@
+// Leaving out the name of a declaration.
+function f() -> i32 {
+    i32 = 1;    // expect-error@9: expected an identifier but found '='
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

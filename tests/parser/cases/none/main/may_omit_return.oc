@@ -1,0 +1,3 @@
+// Ending main without a return.
+function main() -> i32 {
+}

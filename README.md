@@ -38,8 +38,7 @@ its test suite.
 | Stage | State |
 |---|---|
 | Lexical analysis | Done ([lexer/](lexer/README.md)) |
-| Parsing | Done ([parser/](parser/README.md)) |
-| Semantic analysis | Done, in one pass with the parser ([semantic/](semantic/README.md)) |
+| Parsing and semantic analysis | Done, in one pass ([parser/](parser/README.md)) |
 | Code generation | Not started |
 
 ## Quick Start
@@ -48,10 +47,14 @@ Requires `g++`, `make` and Python 3.
 
 ```sh
 make
-build/octacc tests/semantic/cases/trace_example.oc            # lex, parse and check
-build/octacc -v tests/semantic/cases/trace_example.oc          # the same, then a summary line
-build/octacc -fdump-tokens tests/lexer/cases/sample.oc
+build/octacc examples/matrix_multiply.oc            # lex, parse and check: silent when the program is valid
+build/octacc -v examples/matrix_multiply.oc         # the same, then a summary line
+build/octacc examples/mistakes.oc                   # prints each error and warning
+build/octacc -fdump-tokens examples/factorial.oc    # prints the tokens
 ```
+
+The programs in [examples/](examples) show the language: matrix products, loops over vectors,
+recursion, `caseof`, scoping and an `until` loop. `mistakes.oc` has errors and warnings, to show the diagnostics.
 
 Without an option the compiler lexes, parses and checks the program. It prints
 nothing for a valid program and exits with 0; otherwise it prints each error and
@@ -60,22 +63,22 @@ warning with its line and column, and exits with 1 if there was an error.
 stops before parsing. Parsing and checking are one pass: the parser runs the
 semantic actions as it reads each production, and each diagnostic is printed as
 soon as it is found, in the order of the source. See the
-[semantic README](semantic/README.md).
+[parser README](parser/README.md).
 
 `-fdump-tokens` stops after lexical analysis and prints each token as
 `<TYPE, value>`, one per line, ending with `<COMPILER_EOF,>`. See the
 [lexer README](lexer/README.md) for the output format, error reporting and how
-the DFA works. `-fsyntax-only` checks only the syntax and stops. The parser is
-described in the [parser README](parser/README.md). Run `build/octacc --help` for every
-option.
+the DFA works. The parser is described in the [parser README](parser/README.md). Run
+`build/octacc --help` for every option.
 
 ## Building and Testing
 
 ```sh
 make            # builds build/octacc
-make test       # builds, then runs the pytest suite
+make test       # builds, then runs the pytest suite and the C++ unit tests
+make sanitize   # the same tests, built with AddressSanitizer and UndefinedBehaviorSanitizer
 make format     # formats the sources with clang-format
-make clean      # removes build/
+make clean      # removes build/ and build-asan/
 ```
 
 The tests need pytest. Install it into a virtualenv in the repository root,
@@ -91,6 +94,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .
 ├── .github/
 ├── assets/
+├── examples/                         # sample programs
 ├── lexer
 │   ├── include
 │   │   ├── dfa.hpp                   # CharClass, State and Action enums, DFA lookups
@@ -103,31 +107,27 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 │   └── README.md                     # lexer output format and DFA design
 ├── parser
 │   ├── include
-│   │   └── parser.hpp                # Parser class
-│   ├── src
-│   │   └── parser.cpp                # one function per nonterminal, error recovery
-│   └── README.md                     # error recovery and design
-├── semantic
-│   ├── include
 │   │   ├── actions.hpp               # Actions, the action symbols the parser calls
 │   │   ├── fold.hpp                  # Operator, exact folding of constants
 │   │   ├── outcomes.hpp              # Outcomes, how control leaves a statement
+│   │   ├── parser.hpp                # Parser class
 │   │   ├── sema.hpp                  # Sema, the semantic checks
 │   │   ├── symbol_table.hpp          # Symbol and Function records, SymbolTable
 │   │   └── type.hpp                  # Type struct, conversion and constant helpers
 │   ├── src
 │   │   ├── fold.cpp                  # constant folding in 128 bits
+│   │   ├── parser.cpp                # one function per nonterminal, error recovery
 │   │   ├── sema.cpp                  # one function per action symbol
 │   │   ├── symbol_table.cpp          # the stack of scopes
 │   │   └── type.cpp                  # type names, widening, narrowing, constant fits
-│   └── README.md                     # the checks, the diagnostics and the design
+│   └── README.md                     # the grammar, the semantic checks and the tests
 ├── specs
 │   └── tokens.txt                    # the token set, source of truth for the lexer
 ├── tests
 │   ├── driver/                       # command line tests
 │   ├── lexer/                        # token stream and diagnostics tests
-│   ├── parser/                       # syntax diagnostics tests
-│   └── semantic/                     # programs and their expected semantic diagnostics
+│   ├── parser/                       # programs with the diagnostics they expect
+│   └── unit/                         # C++ unit tests of the compiler code
 ├── utils
 │   ├── include
 │   │   ├── arg_parser.hpp            # ArgParser, a command line parser

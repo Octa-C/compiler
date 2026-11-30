@@ -1,0 +1,5 @@
+// Trying to add 1 to the largest i32 constant.
+function main() -> i32 {
+    i32 a = 2147483647 + 1;    // expect-warning@24: overflow in constant expression: 2147483648 does not fit in 'i32'
+    return 0;
+}

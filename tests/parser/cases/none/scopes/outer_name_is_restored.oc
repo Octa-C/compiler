@@ -1,0 +1,9 @@
+// Using an outer variable after an inner block hid it with another type.
+function main() -> i32 {
+    i32 a = 1;
+    if (true) {
+        string a = "x";
+    }
+    i32 b = a;
+    return 0;
+}

@@ -1,0 +1,6 @@
+// Trying to declare a name again with a different type.
+function main() -> i32 {
+    i32 a = 1;    // expect-note@9: 'a' was first declared here
+    string a = "x";    // expect-error@12: redeclaration of 'a'
+    return 0;
+}

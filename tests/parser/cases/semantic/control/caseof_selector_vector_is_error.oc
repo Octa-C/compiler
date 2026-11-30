@@ -1,0 +1,8 @@
+// Trying to select on a vector in a caseof.
+function main() -> i32 {
+    vector<i32, 2> v = [1, 2];
+    caseof (v) {    // expect-error@5: caseof value must be a scalar or a string, got 'vector<i32, 2>'
+        case 1:
+    }
+    return 0;
+}

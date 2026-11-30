@@ -1,0 +1,8 @@
+// Leaving out the type of a parameter.
+function f(a) -> i32 {    // expect-error@12: expected ')' but found 'a'
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

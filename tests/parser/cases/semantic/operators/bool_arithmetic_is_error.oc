@@ -1,0 +1,5 @@
+// Trying to add two bools.
+function main() -> i32 {
+    bool a = true + false;    // expect-error@19: invalid operands to '+' ('bool' and 'bool')
+    return 0;
+}

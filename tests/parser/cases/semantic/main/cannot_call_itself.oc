@@ -1,0 +1,4 @@
+// Trying to call main from its own body.
+function main() -> i32 {
+    return main();    // expect-error@12: 'main' cannot be called
+}

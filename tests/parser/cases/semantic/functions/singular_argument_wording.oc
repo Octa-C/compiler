@@ -1,0 +1,12 @@
+// Trying to call a function of one parameter using no arguments.
+function f(i32 a) -> i32 {
+    return a;
+}
+
+function g() -> i32 {
+    return f();    // expect-error@12: 'f' expects 1 argument, got 0
+}
+
+function main() -> i32 {
+    return 0;
+}

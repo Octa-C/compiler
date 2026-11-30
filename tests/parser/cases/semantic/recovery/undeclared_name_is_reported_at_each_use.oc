@@ -1,0 +1,8 @@
+// Using the same undeclared variable twice.
+function f() -> i32 {
+    return x + x;    // expect-error@12: use of undeclared identifier 'x' expect-error@16: use of undeclared identifier 'x'
+}
+
+function main() -> i32 {
+    return 0;
+}

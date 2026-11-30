@@ -1,0 +1,11 @@
+// Returning in every arm of a caseof that has no default.
+function f(i32 n) -> i32 {
+    caseof (n) {
+        case 1:
+            return 1;
+    }
+}    // expect-warning@1: control reaches the end of function 'f' without returning a value; it returns the zero value of 'i32'
+
+function main() -> i32 {
+    return 0;
+}

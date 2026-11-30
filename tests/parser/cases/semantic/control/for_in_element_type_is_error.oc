@@ -1,0 +1,7 @@
+// Trying to loop over an i32 vector using a string variable.
+function main() -> i32 {
+    vector<i32> v = [1, 2, 3];
+    for (string s in v) {    // expect-error@17: cannot convert 'i32' to 'string' in loop variable 's'
+    }
+    return 0;
+}

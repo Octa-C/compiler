@@ -1,0 +1,11 @@
+// Leaving out the value of a case.
+function f() -> i32 {
+    caseof (1) {
+        case:    // expect-error@13: expected a case value but found ':'
+    }
+    return 0;
+}
+
+function main() -> i32 {
+    return 0;
+}

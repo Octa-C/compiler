@@ -1,0 +1,6 @@
+// Trying to initialise a string using an i32.
+function main() -> i32 {
+    i32 n = 1;
+    string s = n;    // expect-error@12: cannot convert 'i32' to 'string' in initialization of 's'
+    return 0;
+}

@@ -20,7 +20,6 @@
 using octac::lexer::Scanner;
 using octac::lexer::Token;
 using octac::parser::Parser;
-using octac::semantic::NoActions;
 using octac::semantic::Sema;
 using octac::utils::ArgParser;
 using octac::utils::DiagnosticReporter;
@@ -77,7 +76,6 @@ static int run(int argc, char **argv) {
     ArgParser args("octacc", "The OctaC compiler.");
     args.addFlag("fdump-tokens", '\0', "Stop after lexical analysis and print the token stream.",
                  ArgParser::Dashes::One);
-    args.addFlag("fsyntax-only", '\0', "Syntax checking only.", ArgParser::Dashes::One);
     args.addOption("output", 'o', "file", "Write the output to <file> instead of standard output.");
     args.addFlag("verbose", 'v', "End with a line that counts the errors and warnings.");
     args.addPositional("input", "The OctaC source file to compile.");
@@ -94,13 +92,8 @@ static int run(int argc, char **argv) {
     const std::string &inputPath = args.positional("input");
     const std::optional<std::string> outputPath = args.option("output");
     const bool dumpTokens = args.flag("fdump-tokens");
-    const bool syntaxOnly = args.flag("fsyntax-only");
     const bool verbose = args.flag("verbose");
 
-    if (dumpTokens && syntaxOnly) {
-        fatal("options '-fdump-tokens' and '-fsyntax-only' cannot be combined");
-        return kExitUsage;
-    }
     if (outputPath && !dumpTokens) {
         fatal("option '-o' requires '-fdump-tokens'");
         return kExitUsage;
@@ -139,11 +132,7 @@ static int run(int argc, char **argv) {
     if (reporter.errorCount() == 0) {
         // the parser runs the semantic actions as it reads each production
         Sema sema(reporter);
-        NoActions noActions;
-        octac::semantic::Actions &actions = syntaxOnly
-                                                ? static_cast<octac::semantic::Actions &>(noActions)
-                                                : static_cast<octac::semantic::Actions &>(sema);
-        Parser parser(tokens, reporter, actions);
+        Parser parser(tokens, reporter, sema);
         parser.parse();
     }
     if (verbose) {

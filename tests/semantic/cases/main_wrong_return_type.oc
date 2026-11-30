@@ -1,4 +1,0 @@
-
-function main() -> f64 {
-    return 0;
-}

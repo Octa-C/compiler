@@ -1,0 +1,7 @@
+// Skipping to the next iteration with continue.
+function main() -> i32 {
+    for (i32 i = 0 ... 3) {
+        continue;
+    }
+    return 0;
+}

@@ -1,0 +1,6 @@
+// Trying to initialise a matrix using a vector.
+function main() -> i32 {
+    vector<i32> v = [1, 2];
+    matrix<i32> m = v;    // expect-error@17: cannot convert 'vector<i32, 2>' to 'matrix<i32>' in initialization of 'm'
+    return 0;
+}

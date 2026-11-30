@@ -1,0 +1,5 @@
+// Trying to write a matrix literal whose rows have different lengths.
+function main() -> i32 {
+    matrix<i32> m = [[1, 2], [3]];    // expect-error@21: dimension mismatch in array literal ('vector<i32, 2>' and 'vector<i32, 1>')
+    return 0;
+}

@@ -1,0 +1,8 @@
+// Trying to declare a function that returns a vector without a size.
+function f() -> vector<i32> {    // expect-error@10: return type of 'f' must have a known size, got 'vector<i32>'
+    return [1, 2];
+}
+
+function main() -> i32 {
+    return 0;
+}

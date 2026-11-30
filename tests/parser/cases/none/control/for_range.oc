@@ -1,0 +1,6 @@
+// Writing a for loop over a range.
+function main() -> i32 {
+    for (i32 i = 0 ... 10) {
+    }
+    return 0;
+}

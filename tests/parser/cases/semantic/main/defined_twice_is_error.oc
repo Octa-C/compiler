@@ -1,0 +1,8 @@
+// Trying to define main twice.
+function main() -> i32 {    // expect-note@10: 'main' was first defined here
+    return 0;
+}
+
+function main() -> i32 {    // expect-error@10: redefinition of function 'main'
+    return 1;
+}

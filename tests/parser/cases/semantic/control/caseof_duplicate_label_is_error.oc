@@ -1,0 +1,8 @@
+// Trying to give two arms of a caseof the label 1.
+function main() -> i32 {
+    caseof (1) {
+        case 1:    // expect-note@14: first used here
+        case 1:    // expect-error@14: duplicate case label '1'
+    }
+    return 0;
+}

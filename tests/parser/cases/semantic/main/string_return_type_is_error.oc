@@ -1,0 +1,4 @@
+// Trying to make main return a string.
+function main() -> string {    // expect-error@10: 'main' must have no parameters and return 'i32'
+    return "a";
+}

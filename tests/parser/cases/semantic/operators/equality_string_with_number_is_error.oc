@@ -1,0 +1,5 @@
+// Trying to compare a string with a number using is.
+function main() -> i32 {
+    bool a = "a" is 1;    // expect-error@18: invalid operands to 'is' ('string' and 'i32')
+    return 0;
+}
