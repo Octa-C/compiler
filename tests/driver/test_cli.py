@@ -35,7 +35,7 @@ def test_help_lists_every_argument(compiler):
         proc = run(compiler, flag)
         assert proc.returncode == 0
         assert proc.stdout.startswith("usage: octacc [options] <input>")
-        for text in ("-fdump-tokens", "-fdump-parse-tree", "-o, --output <file>", "<input>"):
+        for text in ("-fdump-tokens", "-fsyntax-only", "-o, --output <file>", "<input>"):
             assert text in proc.stdout
 
 
@@ -89,7 +89,7 @@ def test_double_dash_ends_option_parsing(compiler, tmp_path):
         (["x.oc", "-o"], "option '-o' requires a value"),
         (["-fdump-tokens=yes", "x.oc"], "option '-fdump-tokens' does not take a value"),
         (["-o", "a", "-o", "b", "x.oc"], "option '-o' given more than once"),
-        (["-o", "a", "x.oc"], "option '-o' requires '-fdump-tokens' or '-fdump-parse-tree'"),
+        (["-o", "a", "x.oc"], "option '-o' requires '-fdump-tokens'"),
     ],
 )
 def test_usage_errors_exit_with_2(compiler, args, message):
@@ -128,33 +128,27 @@ def test_lexical_errors_exit_with_1_without_dump_tokens(compiler, tmp_path):
     assert proc.stdout == ""
 
 
-def test_dump_parse_tree_prints_the_tree(compiler, tmp_path):
+def test_syntax_only_prints_nothing_for_a_valid_program(compiler, tmp_path):
     path = tmp_path / "prog.oc"
     path.write_text("function main() -> i32 {\n    return 0;\n}\n", encoding="utf-8")
-    proc = run(compiler, "-fdump-parse-tree", str(path))
+    proc = run(compiler, "-fsyntax-only", str(path))
     assert proc.returncode == 0
-    lines = proc.stdout.splitlines()
-    assert lines[0] == "Program"
-    assert lines[1] == "  <FUNCTION,>"
-    assert "  <IDENTIFIER, main>" in lines
-    assert "  ProgramP (empty)" in lines
+    assert proc.stdout == ""
     assert proc.stderr == ""
 
 
-def test_dump_parse_tree_writes_to_a_file(compiler, tmp_path):
+def test_syntax_only_does_not_check_the_meaning(compiler, tmp_path):
     path = tmp_path / "prog.oc"
-    path.write_text("function main() -> i32 {\n}\n", encoding="utf-8")
-    out = tmp_path / "tree.txt"
-    proc = run(compiler, "-fdump-parse-tree", "-o", str(out), str(path))
+    path.write_text("function main() -> i32 {\n    i32 a = b;\n    return 0;\n}\n", encoding="utf-8")
+    proc = run(compiler, "-fsyntax-only", str(path))
     assert proc.returncode == 0
-    assert proc.stdout == ""
-    assert out.read_text(encoding="utf-8").startswith("Program\n")
+    assert proc.stderr == ""
 
 
-def test_syntax_errors_exit_with_1_and_print_no_tree(compiler, tmp_path):
+def test_syntax_errors_exit_with_1(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("function main() -> i32 {\n    i32 x = ;\n}\n", encoding="utf-8")
-    proc = run(compiler, "-fdump-parse-tree", str(path))
+    proc = run(compiler, "-fsyntax-only", str(path))
     assert proc.returncode == 1
     assert proc.stdout == ""
     assert "expected an expression but found ';'" in proc.stderr
@@ -171,14 +165,14 @@ def test_without_a_dump_flag_syntax_errors_still_exit_with_1(compiler, tmp_path)
 def test_lexical_errors_stop_before_parsing(compiler, tmp_path):
     path = tmp_path / "bad.oc"
     path.write_text("function main() -> i32 { @ }\n", encoding="utf-8")
-    proc = run(compiler, "-fdump-parse-tree", str(path))
+    proc = run(compiler, "-fsyntax-only", str(path))
     assert proc.returncode == 1
     assert "unrecognized lexeme" in proc.stderr
     assert "expected" not in proc.stderr
 
 
 def test_dump_flags_cannot_be_combined(compiler, source):
-    proc = run(compiler, "-fdump-tokens", "-fdump-parse-tree", str(source))
+    proc = run(compiler, "-fdump-tokens", "-fsyntax-only", str(source))
     assert proc.returncode == 2
     assert "cannot be combined" in proc.stderr
 

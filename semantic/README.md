@@ -23,7 +23,7 @@ with only warnings still compiles. A lexical error stops the compiler before par
 1. **Action symbols.** `Actions` is the interface the parser calls. Each function is one
    action symbol, such as `initialize`, `arithmetic`, `call` or `condition`. An expression is
    described by its `Type`, which also holds the constant value when it is known at compile
-   time. `NoActions` checks nothing, and the parser uses it for `-fdump-parse-tree`.
+   time. `NoActions` checks nothing, and the parser uses it for `-fsyntax-only`.
 2. **Scopes and functions.** `Sema` keeps a `SymbolTable` for the variables and parameters in
    scope, a table of the functions defined so far, and the context of the statement being
    read: the current function, how many loops and caseofs enclose it, and the labels of the

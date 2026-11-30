@@ -65,9 +65,9 @@ soon as it is found, in the order of the source. See the
 `-fdump-tokens` stops after lexical analysis and prints each token as
 `<TYPE, value>`, one per line, ending with `<COMPILER_EOF,>`. See the
 [lexer README](lexer/README.md) for the output format, error reporting and how
-the DFA works. `-fdump-parse-tree` stops after parsing and prints the parse tree,
-described in the [parser README](parser/README.md). Run `build/octacc --help` for
-every option.
+the DFA works. `-fsyntax-only` checks only the syntax and stops. The parser is
+described in the [parser README](parser/README.md). Run `build/octacc --help` for every
+option.
 
 ## Building and Testing
 
@@ -103,17 +103,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 │   └── README.md                     # lexer output format and DFA design
 ├── parser
 │   ├── include
-│   │   ├── parse_tree.hpp            # NonTerminal enum, ParseNode struct, tree printer
 │   │   └── parser.hpp                # Parser class
 │   ├── src
-│   │   ├── parse_tree.cpp            # nonterminal names and the tree printer
 │   │   └── parser.cpp                # one function per nonterminal, error recovery
-│   ├── tools
-│   │   ├── js
-│   │   │   ├── parse_tree_layout.js  # tree layout used by the HTML page
-│   │   │   └── parse_tree_view.js    # expand, collapse, pan and zoom in the HTML page
-│   │   └── visualize_parse_tree.py   # draws a parse tree as SVG or HTML
-│   └── README.md                     # parse tree format, error recovery and design
+│   └── README.md                     # error recovery and design
 ├── semantic
 │   ├── include
 │   │   ├── actions.hpp               # Actions, the action symbols the parser calls
@@ -133,7 +126,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ├── tests
 │   ├── driver/                       # command line tests
 │   ├── lexer/                        # token stream and diagnostics tests
-│   ├── parser/                       # parse tree, diagnostics and tools tests
+│   ├── parser/                       # syntax diagnostics tests
 │   └── semantic/                     # programs and their expected semantic diagnostics
 ├── utils
 │   ├── include

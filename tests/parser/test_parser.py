@@ -1,10 +1,9 @@
 """
 Run the compiler on every tests/parser/cases/<name>.oc and compare with tests/parser/expected/.
 
-Each case is one test. It checks the parse tree printed by -fdump-parse-tree against <name>.tree
-(none expected if that file is absent), the diagnostics on stderr against <name>.stderr (none
-expected if that file is absent) and the exit code, which should be 1 when diagnostics are
-expected and 0 otherwise.
+Each case is one test. It runs with -fsyntax-only and checks the diagnostics on stderr against
+<name>.stderr (none expected if that file is absent) and the exit code, which should be 1 when
+diagnostics are expected and 0 otherwise.
 """
 
 import difflib
@@ -42,13 +41,11 @@ def all_differences(expected, actual):
 @pytest.mark.parametrize("case", CASES, ids=[p.stem for p in CASES])
 def test_parser(case, compiler, request):
     verbose = request.config.getoption("verbose") > 0
-    tree_file = EXPECTED_DIR / f"{case.stem}.tree"
     stderr_file = EXPECTED_DIR / "diagnostics" / f"{case.stem}.stderr"
-    exp_tree = read_lines(tree_file)
     exp_stderr = read_lines(stderr_file)
 
     proc = subprocess.run(
-        [str(compiler), "-fdump-parse-tree", case.name],
+        [str(compiler), "-fsyntax-only", case.name],
         cwd=case.parent,
         capture_output=True,
         text=True,
@@ -60,7 +57,6 @@ def test_parser(case, compiler, request):
     if proc.returncode != want_code:
         problems.append(f"exit status: expected {want_code}, exited with {proc.returncode}")
     for name, expected, actual in (
-        (tree_file.name, exp_tree, proc.stdout.splitlines()),
         (stderr_file.name, exp_stderr, proc.stderr.splitlines()),
     ):
         diff = all_differences(expected, actual) if verbose else first_difference(expected, actual)

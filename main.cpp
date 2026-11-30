@@ -12,7 +12,6 @@
 #include "arg_parser.hpp"
 #include "diagnostics.hpp"
 #include "file_io.hpp"
-#include "parse_tree.hpp"
 #include "parser.hpp"
 #include "scanner.hpp"
 #include "sema.hpp"
@@ -20,7 +19,6 @@
 
 using octac::lexer::Scanner;
 using octac::lexer::Token;
-using octac::parser::ParseNode;
 using octac::parser::Parser;
 using octac::semantic::NoActions;
 using octac::semantic::Sema;
@@ -79,8 +77,7 @@ static int run(int argc, char **argv) {
     ArgParser args("octacc", "The OctaC compiler.");
     args.addFlag("fdump-tokens", '\0', "Stop after lexical analysis and print the token stream.",
                  ArgParser::Dashes::One);
-    args.addFlag("fdump-parse-tree", '\0', "Stop after parsing and print the parse tree.",
-                 ArgParser::Dashes::One);
+    args.addFlag("fsyntax-only", '\0', "Syntax checking only.", ArgParser::Dashes::One);
     args.addOption("output", 'o', "file", "Write the output to <file> instead of standard output.");
     args.addFlag("verbose", 'v', "End with a line that counts the errors and warnings.");
     args.addPositional("input", "The OctaC source file to compile.");
@@ -97,15 +94,15 @@ static int run(int argc, char **argv) {
     const std::string &inputPath = args.positional("input");
     const std::optional<std::string> outputPath = args.option("output");
     const bool dumpTokens = args.flag("fdump-tokens");
-    const bool dumpParseTree = args.flag("fdump-parse-tree");
+    const bool syntaxOnly = args.flag("fsyntax-only");
     const bool verbose = args.flag("verbose");
 
-    if (dumpTokens && dumpParseTree) {
-        fatal("options '-fdump-tokens' and '-fdump-parse-tree' cannot be combined");
+    if (dumpTokens && syntaxOnly) {
+        fatal("options '-fdump-tokens' and '-fsyntax-only' cannot be combined");
         return kExitUsage;
     }
-    if (outputPath && !dumpTokens && !dumpParseTree) {
-        fatal("option '-o' requires '-fdump-tokens' or '-fdump-parse-tree'");
+    if (outputPath && !dumpTokens) {
+        fatal("option '-o' requires '-fdump-tokens'");
         return kExitUsage;
     }
 
@@ -142,15 +139,12 @@ static int run(int argc, char **argv) {
     if (reporter.errorCount() == 0) {
         // the parser runs the semantic actions as it reads each production
         Sema sema(reporter);
-        NoActions syntaxOnly;
-        octac::semantic::Actions &actions =
-            dumpParseTree ? static_cast<octac::semantic::Actions &>(syntaxOnly)
-                          : static_cast<octac::semantic::Actions &>(sema);
+        NoActions noActions;
+        octac::semantic::Actions &actions = syntaxOnly
+                                                ? static_cast<octac::semantic::Actions &>(noActions)
+                                                : static_cast<octac::semantic::Actions &>(sema);
         Parser parser(tokens, reporter, actions);
-        const std::optional<ParseNode> tree = parser.parse();
-        if (dumpParseTree && tree) {
-            out << *tree;
-        }
+        parser.parse();
     }
     if (verbose) {
         summarize(reporter);
@@ -162,8 +156,8 @@ static int run(int argc, char **argv) {
 
 namespace {
 
-    /// The stack of the thread that compiles. The parser and the destructor of the parse tree
-    /// recurse once per list element, so a long program needs far more than the default stack.
+    /// The stack of the thread that compiles. The parser recurses once per list
+    /// element, so a long program needs far more than the default stack.
     constexpr std::size_t kStackBytes = std::size_t{1} << 30;
 
     struct Job {
