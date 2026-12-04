@@ -1,0 +1,6 @@
+// Assigning to an element of a vector.
+function main() -> i32 {
+    vector<i32, 3> v = [1, 2, 3];
+    v[2] = 9;
+    return 0;
+}

@@ -1,0 +1,19 @@
+function f() -> i32
+  frame %0 = slot i32
+ b0 (body0):
+    %1 = const i32 1
+    store %0, %1
+    br b1
+ b1 (exit1):
+    %2 = load i32 %0
+    ret %2
+function main() -> i32
+  frame %0 = slot i32
+ b0 (body0):
+    %1 = call octac.f
+    %2 = const i32 0
+    store %0, %2
+    br b1
+ b1 (exit1):
+    %3 = load i32 %0
+    ret %3

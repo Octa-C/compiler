@@ -1,0 +1,9 @@
+// Passing a vector to a function and returning one.
+function twice(vector<i32, 2> v) -> vector<i32, 2> {
+    return v + v;
+}
+
+function main() -> i32 {
+    vector<i32, 2> a = twice([1, 2]);
+    return 0;
+}

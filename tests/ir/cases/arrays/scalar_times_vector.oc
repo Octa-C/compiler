@@ -1,0 +1,6 @@
+// Multiplying a vector by a scalar.
+function main() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    vector<i32, 2> b = 3 * a;
+    return 0;
+}

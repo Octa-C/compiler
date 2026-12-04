@@ -1,0 +1,7 @@
+// Combining two bools with and.
+function main() -> i32 {
+    bool a = true;
+    bool b = false;
+    bool c = a and b;
+    return 0;
+}

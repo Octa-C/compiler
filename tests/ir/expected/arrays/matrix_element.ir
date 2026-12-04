@@ -1,0 +1,37 @@
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = buffer i32[2x2]
+  frame %2 = buffer i32[2x2]
+  frame %21 = slot i32
+ b0 (body0):
+    %3 = const i32 1
+    %4 = const i64 0
+    %5 = element %2, %4
+    store %5, %3
+    %6 = const i32 2
+    %7 = const i64 1
+    %8 = element %2, %7
+    store %8, %6
+    %9 = const i32 3
+    %10 = const i64 2
+    %11 = element %2, %10
+    store %11, %9
+    %12 = const i32 4
+    %13 = const i64 3
+    %14 = element %2, %13
+    store %14, %12
+    copy i32[2x2] %1, %2
+    %15 = const i32 1
+    %16 = convert i32 to i64 %15
+    %17 = row %1, %16
+    %18 = const i32 0
+    %19 = convert i32 to i64 %18
+    %20 = element %17, %19
+    %22 = load i32 %20
+    store %21, %22
+    %23 = const i32 0
+    store %0, %23
+    br b1
+ b1 (exit1):
+    %24 = load i32 %0
+    ret %24

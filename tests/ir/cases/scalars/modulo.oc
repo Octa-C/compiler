@@ -1,0 +1,6 @@
+// Taking an integer modulo.
+function main() -> i32 {
+    i32 a = 7;
+    i32 b = a % 3;
+    return 0;
+}

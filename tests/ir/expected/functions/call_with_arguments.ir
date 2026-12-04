@@ -1,0 +1,26 @@
+function add(a:i32, b:i32) -> i32
+  frame %1 = slot i32
+  frame %3 = slot i32
+  frame %4 = slot i32
+  setup store %1, %0
+  setup store %3, %2
+ b0 (body0):
+    %5 = load i32 %3
+    %6 = load i32 %1
+    %7 = add i32 %6, %5
+    store %4, %7
+    br b1
+ b1 (exit1):
+    %8 = load i32 %4
+    ret %8
+function main() -> i32
+  frame %0 = slot i32
+ b0 (body0):
+    %1 = const i32 1
+    %2 = const i32 2
+    %3 = call octac.add %1, %2
+    store %0, %3
+    br b1
+ b1 (exit1):
+    %4 = load i32 %0
+    ret %4

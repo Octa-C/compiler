@@ -10,6 +10,7 @@
 #include "outcomes.hpp"
 #include "token.hpp"
 #include "type.hpp"
+#include "value.hpp"
 
 namespace octac::parser {
 
@@ -273,9 +274,9 @@ namespace octac::parser {
          * @brief Parses `StmtP5 -> = Expr ; | [ Expr ] = Expr ;`.
          *
          * @param name The identifier of the variable that is assigned.
-         * @param row The type of the first element that was selected.
+         * @param row The first element or row that was selected.
          */
-        void stmtP5(const lexer::Token &name, const semantic::Type &row);
+        void stmtP5(const lexer::Token &name, const semantic::Value &row);
 
         /**
          * @brief Parses `ElseIfs -> ElseIfsP`.
@@ -322,153 +323,153 @@ namespace octac::parser {
         /**
          * @brief Parses `Expr -> AndExpr ExprP`.
          *
-         * @param value Receives the type of the expression.
+         * @param value Receives the value of the expression.
          */
-        void expr(semantic::Type &value);
+        void expr(semantic::Value &value);
 
         /**
          * @brief Parses `ExprP -> OR AndExpr ExprP | empty`.
          *
-         * @param in The type of the expression so far.
-         * @param out The type of the whole expression.
+         * @param in The value of the expression so far.
+         * @param out The value of the whole expression.
          */
-        void exprP(const semantic::Type &in, semantic::Type &out);
+        void exprP(const semantic::Value &in, semantic::Value &out);
 
         /**
          * @brief Parses `AndExpr -> NotExpr AndExprP`.
          *
-         * @param value Receives the type of the expression.
+         * @param value Receives the value of the expression.
          */
-        void andExpr(semantic::Type &value);
+        void andExpr(semantic::Value &value);
 
         /**
          * @brief Parses `AndExprP -> AND NotExpr AndExprP | empty`.
          *
-         * @param in The type of the expression so far.
-         * @param out The type of the whole expression.
+         * @param in The value of the expression so far.
+         * @param out The value of the whole expression.
          */
-        void andExprP(const semantic::Type &in, semantic::Type &out);
+        void andExprP(const semantic::Value &in, semantic::Value &out);
 
         /**
          * @brief Parses `NotExpr -> NOT NotExpr | Comp`.
          *
-         * @param value Receives the type of the expression.
+         * @param value Receives the value of the expression.
          */
-        void notExpr(semantic::Type &value);
+        void notExpr(semantic::Value &value);
 
         /**
          * @brief Parses `Comp -> Sum CompP`.
          *
-         * @param value Receives the type of the expression.
+         * @param value Receives the value of the expression.
          */
-        void comp(semantic::Type &value);
+        void comp(semantic::Value &value);
 
         /**
          * @brief Parses `CompP -> < Sum | > Sum | <= Sum | >= Sum | IS CompP2 | empty`.
          *
-         * @param in The type of the left operand.
-         * @param out The type of the comparison, or @p in when there is none.
+         * @param in The left operand.
+         * @param out The comparison, or @p in when there is none.
          */
-        void compP(const semantic::Type &in, semantic::Type &out);
+        void compP(const semantic::Value &in, semantic::Value &out);
 
         /**
          * @brief Parses `CompP2 -> Sum | NOT Sum`.
          *
-         * @param in The type of the left operand.
+         * @param in The left operand.
          * @param op The `is` token.
-         * @param out The type of the comparison.
+         * @param out The comparison.
          */
-        void compP2(const semantic::Type &in, const lexer::Token &op, semantic::Type &out);
+        void compP2(const semantic::Value &in, const lexer::Token &op, semantic::Value &out);
 
         /**
          * @brief Parses `Sum -> Product SumP`.
          *
-         * @param value Receives the type of the expression.
+         * @param value Receives the value of the expression.
          */
-        void sum(semantic::Type &value);
+        void sum(semantic::Value &value);
 
         /**
          * @brief Parses `SumP -> PLUSMINUS Product SumP | empty`.
          *
-         * @param in The type of the sum so far.
-         * @param out The type of the whole sum.
+         * @param in The value of the sum so far.
+         * @param out The value of the whole sum.
          */
-        void sumP(const semantic::Type &in, semantic::Type &out);
+        void sumP(const semantic::Value &in, semantic::Value &out);
 
         /**
          * @brief Parses `Product -> Operand ProductP`.
          *
-         * @param value Receives the type of the expression.
+         * @param value Receives the value of the expression.
          */
-        void product(semantic::Type &value);
+        void product(semantic::Value &value);
 
         /**
          * @brief Parses `ProductP -> STAR_SLASH_MOD Operand ProductP | .* Operand ProductP | ./
          * Operand ProductP | empty`.
          *
-         * @param in The type of the product so far.
-         * @param out The type of the whole product.
+         * @param in The value of the product so far.
+         * @param out The value of the whole product.
          */
-        void productP(const semantic::Type &in, semantic::Type &out);
+        void productP(const semantic::Value &in, semantic::Value &out);
 
         /**
          * @brief Parses `Operand -> PLUSMINUS Operand | IndexedData`.
          *
-         * @param value Receives the type of the operand.
+         * @param value Receives the value of the operand.
          */
-        void operand(semantic::Type &value);
+        void operand(semantic::Value &value);
 
         /**
          * @brief Parses `IndexedData -> Data IndexedDataP`.
          *
-         * @param value Receives the type of the expression.
+         * @param value Receives the value of the expression.
          */
-        void indexedData(semantic::Type &value);
+        void indexedData(semantic::Value &value);
 
         /**
          * @brief Parses `IndexedDataP -> ' IndexedDataP | [ Expr ] IndexedDataP | empty`.
          *
-         * @param in The type of the expression so far.
-         * @param out The type after every transpose and subscript.
+         * @param in The value of the expression so far.
+         * @param out The value after every transpose and subscript.
          */
-        void indexedDataP(const semantic::Type &in, semantic::Type &out);
+        void indexedDataP(const semantic::Value &in, semantic::Value &out);
 
         /**
          * @brief Parses `Data -> ID DataP | INT | FLOAT | STRING_LIT | BOOL_LIT | ( Expr ) | [ Args
          * ]`.
          *
-         * @param value Receives the type of the data.
+         * @param value Receives the value of the data.
          */
-        void data(semantic::Type &value);
+        void data(semantic::Value &value);
 
         /**
          * @brief Parses `DataP -> ( Args ) | empty`.
          *
          * @param name The identifier that was read.
-         * @param out The type of the call, or of the variable when there is no call.
+         * @param out The call, or the variable when there is no call.
          */
-        void dataP(const lexer::Token &name, semantic::Type &out);
+        void dataP(const lexer::Token &name, semantic::Value &out);
 
         /**
          * @brief Parses `Args -> ArgList | empty`.
          *
-         * @param types Receives the type of each argument, in order.
+         * @param values Receives the value of each argument, in order.
          */
-        void args(std::vector<semantic::Type> &types);
+        void args(std::vector<semantic::Value> &values);
 
         /**
          * @brief Parses `ArgList -> Expr ArgListP`.
          *
-         * @param types Receives the type of each argument, in order.
+         * @param values Receives the value of each argument, in order.
          */
-        void argList(std::vector<semantic::Type> &types);
+        void argList(std::vector<semantic::Value> &values);
 
         /**
          * @brief Parses `ArgListP -> , Expr ArgListP | empty`.
          *
-         * @param types Receives the type of each argument, in order.
+         * @param values Receives the value of each argument, in order.
          */
-        void argListP(std::vector<semantic::Type> &types);
+        void argListP(std::vector<semantic::Value> &values);
     };
 
 }  // namespace octac::parser

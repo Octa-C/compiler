@@ -1,0 +1,10 @@
+// Adding, subtracting, multiplying and dividing variables.
+function main() -> i32 {
+    i32 a = 7;
+    i32 b = 2;
+    i32 c = a + b;
+    i32 d = a - b;
+    i32 e = a * b;
+    i32 f = a / b;
+    return 0;
+}

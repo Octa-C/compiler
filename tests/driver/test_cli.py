@@ -37,7 +37,7 @@ def test_help_lists_every_argument(compiler):
         proc = run(compiler, flag)
         assert proc.returncode == 0
         assert proc.stdout.startswith("usage: octacc [options] <input>")
-        for text in ("-fdump-tokens", "-o, --output <file>", "<input>"):
+        for text in ("-fdump-tokens", "-fdump-ir", "-o, --output <file>", "<input>"):
             assert text in proc.stdout
 
 
@@ -91,7 +91,7 @@ def test_double_dash_ends_option_parsing(compiler, tmp_path):
         (["x.oc", "-o"], "option '-o' requires a value"),
         (["-fdump-tokens=yes", "x.oc"], "option '-fdump-tokens' does not take a value"),
         (["-o", "a", "-o", "b", "x.oc"], "option '-o' given more than once"),
-        (["-o", "a", "x.oc"], "option '-o' requires '-fdump-tokens'"),
+        (["-o", "a", "x.oc"], "option '-o' requires '-fdump-tokens' or '-fdump-ir'"),
     ],
 )
 def test_usage_errors_exit_with_2(compiler, args, message):
@@ -199,7 +199,7 @@ def test_verbose_can_follow_a_dump_flag(compiler, source):
     assert proc.stderr == "octacc: 0 errors, 0 warnings\n"
 
 
-@pytest.mark.parametrize("spelling", ["--fdump-tokens", "--fdump-parse-tree"])
+@pytest.mark.parametrize("spelling", ["--fdump-tokens", "--fdump-ir"])
 def test_dump_flags_are_written_with_one_dash(compiler, source, spelling):
     proc = run(compiler, spelling, str(source))
     assert proc.returncode == 2
@@ -253,3 +253,34 @@ def test_the_mistakes_example_reports_two_errors_and_two_warnings(compiler):
     assert proc.returncode == 1
     assert proc.stderr.count(": error: ") == 2
     assert proc.stderr.count(": warning: ") == 2
+
+
+def test_dump_flags_cannot_be_combined(compiler, source):
+    proc = run(compiler, "-fdump-tokens", "-fdump-ir", str(source))
+    assert proc.returncode == 2
+    assert "can be given" in proc.stderr
+
+
+def test_the_ir_is_dumped_with_fdump_ir(compiler, tmp_path):
+    path = write(tmp_path, "function main() -> i32 {\n    return 1;\n}\n")
+    proc = run(compiler, "-fdump-ir", str(path))
+    assert proc.returncode == 0
+    assert proc.stderr == ""
+    assert proc.stdout.startswith("function main() -> i32")
+    assert "ret" in proc.stdout
+
+
+def test_a_dump_of_the_ir_goes_to_the_file_given_with_o(compiler, tmp_path):
+    path = write(tmp_path, "function main() -> i32 {\n    return 1;\n}\n")
+    proc = run(compiler, "-fdump-ir", "-o", str(tmp_path / "ir.txt"), str(path))
+    assert proc.returncode == 0
+    assert proc.stdout == ""
+    assert "function main" in (tmp_path / "ir.txt").read_text(encoding="utf-8")
+
+
+def test_no_ir_is_dumped_when_the_program_has_an_error(compiler, tmp_path):
+    path = write(tmp_path, "function main() -> i32 {\n    i32 a = b;\n    return 0;\n}\n")
+    proc = run(compiler, "-fdump-ir", str(path))
+    assert proc.returncode == 1
+    assert proc.stdout == ""
+    assert "undeclared identifier" in proc.stderr

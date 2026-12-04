@@ -1,0 +1,7 @@
+// Adding an i16 to an i64.
+function main() -> i32 {
+    i16 a = 1;
+    i64 b = 2;
+    i64 c = a + b;
+    return 0;
+}

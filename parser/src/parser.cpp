@@ -9,6 +9,7 @@ namespace octac::parser {
     using lexer::TokenType;
     using semantic::Outcomes;
     using semantic::Type;
+    using semantic::Value;
 
     namespace {
 
@@ -53,7 +54,7 @@ namespace octac::parser {
         };
 
         /**
-         * @brief Enters a loop body when it is made and leaves it when it goes away.
+         * @brief Enters a loop when it is made and leaves it when it goes away.
          */
         class LoopGuard {
         public:
@@ -75,7 +76,7 @@ namespace octac::parser {
          */
         class CaseofGuard {
         public:
-            CaseofGuard(semantic::Actions &target, const Type &subject) : actions(target) {
+            CaseofGuard(semantic::Actions &target, const Value &subject) : actions(target) {
                 actions.enterCaseof(subject);
             }
             ~CaseofGuard() {
@@ -492,7 +493,7 @@ namespace octac::parser {
             type(declared);
             const Token &name = match(TokenType::Identifier);
             const Token &op = match(TokenType::Assignment);
-            Type value;
+            Value value;
             expr(value);
             actions.initialize(declared, name, op, value);
             match(TokenType::Semicolon);
@@ -505,19 +506,23 @@ namespace octac::parser {
             out = semantic::Next;
             break;
         }
-        case TokenType::If: {  // IF ( Expr {@condition} ) Block ElseIfs StmtP2
+        case TokenType::If: {  // IF {@beginIf} ( Expr {@ifCondition} ) Block {@endBranch} ElseIfs
+                               // StmtP2 {@endIf}
             const Token &keyword = consume();
+            actions.beginIf();
             match(TokenType::LParen);
-            Type condition;
+            Value condition;
             expr(condition);
-            actions.condition(condition, keyword);
+            actions.ifCondition(condition, keyword);
             match(TokenType::RParen);
             Outcomes branch = 0;
             bracedStmts(branch, true);
+            actions.endBranch();
             Outcomes elseIfBranches = 0;
             elseIfs(elseIfBranches);
             Outcomes elseBranch = 0;
             stmtP2(elseBranch);
+            actions.endIf();
             out = branch | elseIfBranches | elseBranch;
             break;
         }
@@ -531,31 +536,35 @@ namespace octac::parser {
                 stmtP3(declared, name, out);
             }
             break;
-        case TokenType::Until: {  // UNTIL ( Expr {@condition} ) {@enterLoop} Block {@exitLoop}
+        case TokenType::Until: {  // UNTIL {@enterLoop @beginUntil} ( Expr {@untilCondition} ) Block
+                                  // {@endLoop}
             const Token &keyword = consume();
-            match(TokenType::LParen);
-            Type condition;
-            expr(condition);
-            actions.condition(condition, keyword);
-            match(TokenType::RParen);
             const LoopGuard loop(actions);
+            actions.beginUntil();
+            match(TokenType::LParen);
+            Value condition;
+            expr(condition);
+            actions.untilCondition(condition, keyword);
+            match(TokenType::RParen);
             Outcomes body = 0;
             bracedStmts(body, true);
+            actions.endLoop();
             out = semantic::testedFirst(body);
             break;
         }
-        case TokenType::Do: {  // DO {@enterLoop} Block {@exitLoop} UNTIL ( Expr {@condition} ) ;
+        case TokenType::Do: {  // DO {@enterLoop @beginDo} Block {@endDoBody} UNTIL ( Expr
+                               // {@doCondition} ) ;
             consume();
+            const LoopGuard loop(actions);
+            actions.beginDo();
             Outcomes body = 0;
-            {
-                const LoopGuard loop(actions);
-                bracedStmts(body, true);
-            }
+            bracedStmts(body, true);
+            actions.endDoBody();
             const Token &until = match(TokenType::Until);
             match(TokenType::LParen);
-            Type condition;
+            Value condition;
             expr(condition);
-            actions.condition(condition, until);
+            actions.doCondition(condition, until);
             match(TokenType::RParen);
             match(TokenType::Semicolon);
             out = semantic::testedLast(body);
@@ -564,7 +573,7 @@ namespace octac::parser {
         case TokenType::CaseOf: {  // CASEOF ( Expr {@caseSubject} ) { {@enterCaseof} Cases StmtP4
             const Token &keyword = consume();
             match(TokenType::LParen);
-            Type subject;
+            Value subject;
             expr(subject);
             subject = actions.caseSubject(subject, keyword);
             match(TokenType::RParen);
@@ -579,7 +588,7 @@ namespace octac::parser {
         }
         case TokenType::Return: {  // RETURN Expr {@returnStatement} ;
             const Token &keyword = consume();
-            Type value;
+            Value value;
             expr(value);
             actions.returnStatement(value, keyword);
             match(TokenType::Semicolon);
@@ -606,27 +615,27 @@ namespace octac::parser {
     void Parser::stmtP(const Token &name) {
         switch (peek().type) {
         case TokenType::Assignment: {
-            const Type target = actions.use(name);
+            const Value target = actions.use(name);
             const Token &op = consume();
-            Type value;
+            Value value;
             expr(value);
             actions.assign(target, name, op, value);
             match(TokenType::Semicolon);
             break;
         }
         case TokenType::LBracket: {
-            const Type target = actions.use(name);
+            const Value target = actions.use(name);
             const Token &bracket = consume();
-            Type index;
+            Value index;
             expr(index);
-            const Type row = actions.subscript(target, index, bracket);
+            const Value row = actions.subscript(target, index, bracket);
             match(TokenType::RBracket);
             stmtP5(name, row);
             break;
         }
         case TokenType::LParen: {
             consume();
-            std::vector<Type> arguments;
+            std::vector<Value> arguments;
             args(arguments);
             match(TokenType::RParen);
             actions.call(name, arguments);
@@ -650,14 +659,15 @@ namespace octac::parser {
     // The loop variable and the body share one scope.
     void Parser::stmtP3(const Type &declared, const Token &name, Outcomes &out) {
         const ScopeGuard scope(actions);
+        const LoopGuard loop(actions);
         Type loopType = declared;
         switch (peek().type) {
         case TokenType::Assignment: {
             const Token &op = consume();
-            Type first;
+            Value first;
             expr(first);
             const Token &ellipsis = match(TokenType::Ellipsis);
-            Type last;
+            Value last;
             expr(last);
             loopType = actions.forBounds(declared, name, op, first, ellipsis, last);
             match(TokenType::RParen);
@@ -665,7 +675,7 @@ namespace octac::parser {
         }
         case TokenType::In: {
             const Token &in = consume();
-            Type collection;
+            Value collection;
             expr(collection);
             loopType = actions.forElements(declared, name, in, collection);
             match(TokenType::RParen);
@@ -674,9 +684,9 @@ namespace octac::parser {
         default: fail("an assignment operator or 'in'");
         }
         actions.declareLoopVariable(loopType, name);
-        const LoopGuard loop(actions);
         Outcomes body = 0;
         bracedStmts(body, false);
+        actions.endLoop();
         out = semantic::testedFirst(body);
     }
 
@@ -704,11 +714,11 @@ namespace octac::parser {
     }
 
     // StmtP5 -> = Expr {@assign} ; | [ Expr ] {@subscript} = Expr {@assign} ;
-    void Parser::stmtP5(const Token &name, const Type &row) {
+    void Parser::stmtP5(const Token &name, const Value &row) {
         switch (peek().type) {
         case TokenType::Assignment: {
             const Token &op = consume();
-            Type value;
+            Value value;
             expr(value);
             actions.assign(row, name, op, value);
             match(TokenType::Semicolon);
@@ -716,12 +726,12 @@ namespace octac::parser {
         }
         case TokenType::LBracket: {
             const Token &bracket = consume();
-            Type index;
+            Value index;
             expr(index);
-            const Type cell = actions.subscript(row, index, bracket);
+            const Value cell = actions.subscript(row, index, bracket);
             match(TokenType::RBracket);
             const Token &op = match(TokenType::Assignment);
-            Type value;
+            Value value;
             expr(value);
             actions.assign(cell, name, op, value);
             match(TokenType::Semicolon);
@@ -735,17 +745,18 @@ namespace octac::parser {
         elseIfsP(out);
     }
 
-    // ElseIfsP -> ELSEIF ( Expr {@condition} ) Block ElseIfsP | empty
+    // ElseIfsP -> ELSEIF ( Expr {@ifCondition} ) Block {@endBranch} ElseIfsP | empty
     void Parser::elseIfsP(Outcomes &out) {
         if (check(TokenType::ElseIf)) {
             const Token &keyword = consume();
             match(TokenType::LParen);
-            Type condition;
+            Value condition;
             expr(condition);
-            actions.condition(condition, keyword);
+            actions.ifCondition(condition, keyword);
             match(TokenType::RParen);
             Outcomes branch = 0;
             bracedStmts(branch, true);
+            actions.endBranch();
             Outcomes rest = 0;
             elseIfsP(rest);
             out = branch | rest;
@@ -769,6 +780,7 @@ namespace octac::parser {
                 const ScopeGuard scope(actions);
                 stmts(arm);
             }
+            actions.endCase();
             Outcomes rest = 0;
             casesP(rest);
             out = semantic::leaveArm(arm) | rest;
@@ -802,44 +814,46 @@ namespace octac::parser {
         }
     }
 
-    // Expr -> AndExpr {ExprP.in = AndExpr.type} ExprP
-    void Parser::expr(Type &value) {
+    // Expr -> AndExpr {ExprP.in = AndExpr.value} ExprP
+    void Parser::expr(Value &value) {
         const NestingGuard guard(nesting);
         if (nesting > kMaxNesting) {
             tooDeep();
         }
-        Type left;
+        Value left;
         andExpr(left);
         exprP(left, value);
     }
 
-    // ExprP -> OR AndExpr {ExprP1.in = @logical(ExprP.in, AndExpr.type)} ExprP1 | empty
-    void Parser::exprP(const Type &in, Type &out) {
+    // ExprP -> OR {@beginLogical} AndExpr {ExprP1.in = @logical(ExprP.in, AndExpr.value)} ExprP1
+    //        | empty
+    void Parser::exprP(const Value &in, Value &out) {
         if (check(TokenType::Or)) {
             const Token &op = consume();
-            Type right;
+            actions.beginLogical(in, op);
+            Value right;
             andExpr(right);
-            const Type combined = actions.logical(in, right, op);
+            const Value combined = actions.logical(in, right, op);
             exprP(combined, out);
         } else {
             out = in;
         }
     }
 
-    void Parser::andExpr(Type &value) {
-        Type left;
+    void Parser::andExpr(Value &value) {
+        Value left;
         notExpr(left);
         andExprP(left, value);
     }
 
-    // AndExprP -> AND NotExpr {AndExprP1.in = @logical(AndExprP.in, NotExpr.type)} AndExprP1 |
-    // empty
-    void Parser::andExprP(const Type &in, Type &out) {
+    // AndExprP -> AND {@beginLogical} NotExpr {AndExprP1.in = @logical(...)} AndExprP1 | empty
+    void Parser::andExprP(const Value &in, Value &out) {
         if (check(TokenType::And)) {
             const Token &op = consume();
-            Type right;
+            actions.beginLogical(in, op);
+            Value right;
             notExpr(right);
-            const Type combined = actions.logical(in, right, op);
+            const Value combined = actions.logical(in, right, op);
             andExprP(combined, out);
         } else {
             out = in;
@@ -847,14 +861,14 @@ namespace octac::parser {
     }
 
     // NotExpr -> NOT NotExpr1 {@logicalNot} | Comp
-    void Parser::notExpr(Type &value) {
+    void Parser::notExpr(Value &value) {
         const NestingGuard guard(nesting);
         if (nesting > kMaxNesting) {
             tooDeep();
         }
         if (check(TokenType::Not)) {
             const Token &op = consume();
-            Type operand;
+            Value operand;
             notExpr(operand);
             value = actions.logicalNot(operand, op);
         } else {
@@ -862,23 +876,23 @@ namespace octac::parser {
         }
     }
 
-    void Parser::comp(Type &value) {
-        Type left;
+    void Parser::comp(Value &value) {
+        Value left;
         sum(left);
         compP(left, value);
     }
 
     // CompP -> < Sum {@comparison} | > Sum | <= Sum | >= Sum | IS CompP2 | empty
-    void Parser::compP(const Type &in, Type &out) {
+    void Parser::compP(const Value &in, Value &out) {
         switch (peek().type) {
         case TokenType::Less:
         case TokenType::Greater:
         case TokenType::LessEq:
         case TokenType::GreaterEq: {
             const Token &op = consume();
-            Type right;
+            Value right;
             sum(right);
-            out = actions.comparison(in, right, op);
+            out = actions.comparison(in, right, op, false);
             break;
         }
         case TokenType::Is: {
@@ -891,51 +905,52 @@ namespace octac::parser {
     }
 
     // CompP2 -> Sum {@comparison} | NOT Sum {@comparison}
-    void Parser::compP2(const Type &in, const Token &op, Type &out) {
-        if (check(TokenType::Not)) {
+    void Parser::compP2(const Value &in, const Token &op, Value &out) {
+        const bool negated = check(TokenType::Not);
+        if (negated) {
             consume();
         }
-        Type right;
+        Value right;
         sum(right);
-        out = actions.comparison(in, right, op);
+        out = actions.comparison(in, right, op, negated);
     }
 
-    void Parser::sum(Type &value) {
-        Type left;
+    void Parser::sum(Value &value) {
+        Value left;
         product(left);
         sumP(left, value);
     }
 
-    // SumP -> PLUSMINUS Product {SumP1.in = @arithmetic(SumP.in, Product.type)} SumP1 | empty
-    void Parser::sumP(const Type &in, Type &out) {
+    // SumP -> PLUSMINUS Product {SumP1.in = @arithmetic(SumP.in, Product.value)} SumP1 | empty
+    void Parser::sumP(const Value &in, Value &out) {
         if (check(TokenType::PlusMinus)) {
             const Token &op = consume();
-            Type right;
+            Value right;
             product(right);
-            const Type combined = actions.arithmetic(in, right, op);
+            const Value combined = actions.arithmetic(in, right, op);
             sumP(combined, out);
         } else {
             out = in;
         }
     }
 
-    void Parser::product(Type &value) {
-        Type left;
+    void Parser::product(Value &value) {
+        Value left;
         operand(left);
         productP(left, value);
     }
 
     // ProductP -> STAR_SLASH_MOD Operand {ProductP1.in = @arithmetic(...)} ProductP1
     //           | .* Operand ... | ./ Operand ... | empty
-    void Parser::productP(const Type &in, Type &out) {
+    void Parser::productP(const Value &in, Value &out) {
         switch (peek().type) {
         case TokenType::StarSlashMod:
         case TokenType::DotStar:
         case TokenType::DotSlash:     {
             const Token &op = consume();
-            Type right;
+            Value right;
             operand(right);
-            const Type combined = actions.arithmetic(in, right, op);
+            const Value combined = actions.arithmetic(in, right, op);
             productP(combined, out);
             break;
         }
@@ -944,14 +959,14 @@ namespace octac::parser {
     }
 
     // Operand -> PLUSMINUS Operand1 {@sign} | IndexedData
-    void Parser::operand(Type &value) {
+    void Parser::operand(Value &value) {
         const NestingGuard guard(nesting);
         if (nesting > kMaxNesting) {
             tooDeep();
         }
         if (check(TokenType::PlusMinus)) {
             const Token &op = consume();
-            Type inner;
+            Value inner;
             operand(inner);
             value = actions.sign(inner, op);
         } else {
@@ -959,26 +974,26 @@ namespace octac::parser {
         }
     }
 
-    void Parser::indexedData(Type &value) {
-        Type left;
+    void Parser::indexedData(Value &value) {
+        Value left;
         data(left);
         indexedDataP(left, value);
     }
 
     // IndexedDataP -> ' {@transpose} IndexedDataP1 | [ Expr ] {@subscript} IndexedDataP1 | empty
-    void Parser::indexedDataP(const Type &in, Type &out) {
+    void Parser::indexedDataP(const Value &in, Value &out) {
         switch (peek().type) {
         case TokenType::Transpose: {
             const Token &op = consume();
-            const Type transposed = actions.transpose(in, op);
+            const Value transposed = actions.transpose(in, op);
             indexedDataP(transposed, out);
             break;
         }
         case TokenType::LBracket: {
             const Token &bracket = consume();
-            Type index;
+            Value index;
             expr(index);
-            const Type element = actions.subscript(in, index, bracket);
+            const Value element = actions.subscript(in, index, bracket);
             match(TokenType::RBracket);
             indexedDataP(element, out);
             break;
@@ -987,9 +1002,9 @@ namespace octac::parser {
         }
     }
 
-    // Data -> ID {DataP.name = ID} DataP | INT | FLOAT | STRING_LIT | BOOL_LIT | ( Expr )
+    // Data -> ID {DataP.name = ID} DataP | INT | FLOAT | STRING_LIT | BOOL_LIT | ( Expr ) {@group}
     //       | [ Args ] {@arrayLiteral}
-    void Parser::data(Type &value) {
+    void Parser::data(Value &value) {
         switch (peek().type) {
         case TokenType::Identifier: {
             const Token &name = consume();
@@ -1004,10 +1019,11 @@ namespace octac::parser {
             consume();
             expr(value);
             match(TokenType::RParen);
+            value = actions.group(value);
             break;
         case TokenType::LBracket: {
             const Token &bracket = consume();
-            std::vector<Type> elements;
+            std::vector<Value> elements;
             args(elements);
             match(TokenType::RBracket);
             value = actions.arrayLiteral(bracket, elements);
@@ -1018,10 +1034,10 @@ namespace octac::parser {
     }
 
     // DataP -> ( Args ) {@call} | empty {@use}
-    void Parser::dataP(const Token &name, Type &out) {
+    void Parser::dataP(const Token &name, Value &out) {
         if (check(TokenType::LParen)) {
             consume();
-            std::vector<Type> arguments;
+            std::vector<Value> arguments;
             args(arguments);
             match(TokenType::RParen);
             out = actions.call(name, arguments);
@@ -1030,26 +1046,26 @@ namespace octac::parser {
         }
     }
 
-    void Parser::args(std::vector<Type> &types) {
+    void Parser::args(std::vector<Value> &values) {
         if (startsExpression(peek().type)) {
-            argList(types);
+            argList(values);
         }
     }
 
-    void Parser::argList(std::vector<Type> &types) {
-        Type first;
+    void Parser::argList(std::vector<Value> &values) {
+        Value first;
         expr(first);
-        types.push_back(first);
-        argListP(types);
+        values.push_back(first);
+        argListP(values);
     }
 
-    void Parser::argListP(std::vector<Type> &types) {
+    void Parser::argListP(std::vector<Value> &values) {
         if (check(TokenType::Comma)) {
             consume();
-            Type next;
+            Value next;
             expr(next);
-            types.push_back(next);
-            argListP(types);
+            values.push_back(next);
+            argListP(values);
         }
     }
 

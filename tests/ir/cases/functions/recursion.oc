@@ -1,0 +1,12 @@
+// Calling a function from its own body.
+function fact(i64 n) -> i64 {
+    if (n <= 1) {
+        return 1;
+    }
+    return n * fact(n - 1);
+}
+
+function main() -> i32 {
+    i64 a = fact(5);
+    return 0;
+}

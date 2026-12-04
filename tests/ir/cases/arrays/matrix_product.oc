@@ -1,0 +1,6 @@
+// Multiplying two matrices.
+function main() -> i32 {
+    matrix<i32, 2, 2> a = [[1, 2], [3, 4]];
+    matrix<i32, 2, 2> b = a * a;
+    return 0;
+}

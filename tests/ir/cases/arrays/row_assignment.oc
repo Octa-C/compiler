@@ -1,0 +1,7 @@
+// Assigning a vector to a row of a matrix.
+function main() -> i32 {
+    matrix<i32, 2, 2> m = [[1, 2], [3, 4]];
+    vector<i32, 2> r = [5, 6];
+    m[0] = r;
+    return 0;
+}

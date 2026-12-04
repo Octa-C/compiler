@@ -1,0 +1,6 @@
+// Applying not to a bool.
+function main() -> i32 {
+    bool a = true;
+    bool b = not a;
+    return 0;
+}

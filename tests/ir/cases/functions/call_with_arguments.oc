@@ -1,0 +1,8 @@
+// Calling a function with two arguments.
+function add(i32 a, i32 b) -> i32 {
+    return a + b;
+}
+
+function main() -> i32 {
+    return add(1, 2);
+}

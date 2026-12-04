@@ -5,6 +5,7 @@
 #include <unordered_map>
 #include <vector>
 
+#include "ir.hpp"
 #include "type.hpp"
 
 namespace octac::semantic {
@@ -21,12 +22,13 @@ namespace octac::semantic {
      * @brief A declared name and what the checker knows about it.
      */
     struct Symbol {
-        std::string name;    ///< the identifier as written
-        SymbolKind kind;     ///< a variable or a parameter
-        Type type;           ///< the declared type
-        std::size_t level;   ///< the scope it is declared in; 0 is the function scope
-        std::size_t line;    ///< 1-based line of the declaring identifier
-        std::size_t column;  ///< 1-based column of the declaring identifier
+        std::string name;                 ///< the identifier as written
+        SymbolKind kind;                  ///< a variable or a parameter
+        Type type;                        ///< the declared type
+        std::size_t level;                ///< the scope it is declared in; 0 is the function scope
+        std::size_t line;                 ///< 1-based line of the declaring identifier
+        std::size_t column;               ///< 1-based column of the declaring identifier
+        ir::ValueId storage = ir::kNone;  ///< the slot of a scalar, the address of an array
     };
 
     /**
@@ -86,6 +88,14 @@ namespace octac::semantic {
          * @return The symbol, or nullptr when no open scope declares @p name.
          */
         const Symbol *lookup(const std::string &name) const;
+
+        /**
+         * @brief Records where a variable of the innermost scope lives in the IR.
+         *
+         * @param name The name, which the innermost scope must declare.
+         * @param storage The slot of a scalar, or the address of an array.
+         */
+        void setStorage(const std::string &name, ir::ValueId storage);
 
     private:
         std::vector<std::unordered_map<std::string, Symbol>> scopes;  ///< innermost scope last

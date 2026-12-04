@@ -1,0 +1,12 @@
+// Choosing between three branches with if, elseif and else.
+function main() -> i32 {
+    i32 a = 1;
+    if (a is 1) {
+        a = 2;
+    } elseif (a is 2) {
+        a = 3;
+    } else {
+        a = 4;
+    }
+    return 0;
+}

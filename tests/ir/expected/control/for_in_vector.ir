@@ -1,0 +1,53 @@
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = buffer i32[3]
+  frame %2 = buffer i32[3]
+  frame %12 = slot i32
+  frame %14 = slot i32
+  frame %15 = slot i64
+ b0 (body0):
+    %3 = const i32 1
+    %4 = const i64 0
+    %5 = element %2, %4
+    store %5, %3
+    %6 = const i32 2
+    %7 = const i64 1
+    %8 = element %2, %7
+    store %8, %6
+    %9 = const i32 3
+    %10 = const i64 2
+    %11 = element %2, %10
+    store %11, %9
+    copy i32[3] %1, %2
+    %13 = const i32 0
+    store %12, %13
+    %16 = const i64 2
+    %17 = const i64 0
+    store %15, %17
+    br b2
+ b1 (exit1):
+    %29 = load i32 %0
+    ret %29
+ b2 (fbody2):
+    %18 = load i64 %15
+    %19 = element %1, %18
+    %20 = load i32 %19
+    store %14, %20
+    %21 = load i32 %14
+    %22 = load i32 %12
+    %23 = add i32 %22, %21
+    store %12, %23
+    br b3
+ b3 (flatch3):
+    %24 = load i64 %15
+    %25 = cmp eq i64 %24, %16
+    br %25, b4, b5
+ b4 (fexit4):
+    %28 = const i32 0
+    store %0, %28
+    br b1
+ b5 (fstep5):
+    %26 = const i64 1
+    %27 = add i64 %24, %26
+    store %15, %27
+    br b2

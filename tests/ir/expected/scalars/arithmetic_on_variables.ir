@@ -1,0 +1,35 @@
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = slot i32
+  frame %3 = slot i32
+  frame %8 = slot i32
+  frame %12 = slot i32
+  frame %16 = slot i32
+  frame %20 = slot i32
+ b0 (body0):
+    %2 = const i32 7
+    store %1, %2
+    %4 = const i32 2
+    store %3, %4
+    %5 = load i32 %3
+    %6 = load i32 %1
+    %7 = add i32 %6, %5
+    store %8, %7
+    %9 = load i32 %3
+    %10 = load i32 %1
+    %11 = sub i32 %10, %9
+    store %12, %11
+    %13 = load i32 %3
+    %14 = load i32 %1
+    %15 = mul i32 %14, %13
+    store %16, %15
+    %17 = load i32 %3
+    %18 = load i32 %1
+    %19 = div i32 %18, %17
+    store %20, %19
+    %21 = const i32 0
+    store %0, %21
+    br b1
+ b1 (exit1):
+    %22 = load i32 %0
+    ret %22

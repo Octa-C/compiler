@@ -1,0 +1,9 @@
+// Calling a function and ignoring its result.
+function f() -> i32 {
+    return 1;
+}
+
+function main() -> i32 {
+    f();
+    return 0;
+}

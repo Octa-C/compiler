@@ -1,0 +1,6 @@
+// Reading a row of a matrix.
+function main() -> i32 {
+    matrix<i32, 2, 2> m = [[1, 2], [3, 4]];
+    vector<i32, 2> r = m[1];
+    return 0;
+}

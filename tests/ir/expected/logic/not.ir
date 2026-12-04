@@ -1,0 +1,16 @@
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = slot bool
+  frame %5 = slot bool
+ b0 (body0):
+    %2 = const bool 1
+    store %1, %2
+    %3 = load bool %1
+    %4 = not %3
+    store %5, %4
+    %6 = const i32 0
+    store %0, %6
+    br b1
+ b1 (exit1):
+    %7 = load i32 %0
+    ret %7

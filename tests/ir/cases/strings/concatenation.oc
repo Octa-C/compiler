@@ -1,0 +1,6 @@
+// Adding two strings.
+function main() -> i32 {
+    string a = "x";
+    string b = a + "y";
+    return 0;
+}

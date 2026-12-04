@@ -1,0 +1,7 @@
+// Adding and multiplying floats.
+function main() -> i32 {
+    f64 a = 1.5;
+    f64 b = a + 2.0;
+    f64 c = a * b;
+    return 0;
+}

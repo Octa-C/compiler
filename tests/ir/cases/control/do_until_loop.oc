@@ -1,0 +1,8 @@
+// Looping with do until.
+function main() -> i32 {
+    i32 a = 0;
+    do {
+        a += 1;
+    } until (a > 3);
+    return 0;
+}

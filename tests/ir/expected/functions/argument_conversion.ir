@@ -1,0 +1,29 @@
+function f(n:i64) -> i64
+  frame %1 = slot i64
+  frame %2 = slot i64
+  setup store %1, %0
+ b0 (body0):
+    %3 = load i64 %1
+    store %2, %3
+    br b1
+ b1 (exit1):
+    %4 = load i64 %2
+    ret %4
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = slot i16
+  frame %7 = slot i64
+ b0 (body0):
+    %2 = const i32 1
+    %3 = convert i32 to i16 %2
+    store %1, %3
+    %4 = load i16 %1
+    %5 = convert i16 to i64 %4
+    %6 = call octac.f %5
+    store %7, %6
+    %8 = const i32 0
+    store %0, %8
+    br b1
+ b1 (exit1):
+    %9 = load i32 %0
+    ret %9

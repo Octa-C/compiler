@@ -1,0 +1,5 @@
+// Initialising a variable using a constant expression, which is folded.
+function main() -> i32 {
+    i32 a = 2 + 3 * 4;
+    return 0;
+}

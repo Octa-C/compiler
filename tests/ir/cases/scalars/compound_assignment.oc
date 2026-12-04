@@ -1,0 +1,7 @@
+// Using += and *= on a variable.
+function main() -> i32 {
+    i32 a = 1;
+    a += 2;
+    a *= 3;
+    return 0;
+}

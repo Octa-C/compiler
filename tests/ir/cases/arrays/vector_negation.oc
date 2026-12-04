@@ -1,0 +1,6 @@
+// Negating a vector.
+function main() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    vector<i32, 2> b = -a;
+    return 0;
+}

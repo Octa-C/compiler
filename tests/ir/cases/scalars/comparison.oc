@@ -1,0 +1,8 @@
+// Comparing two variables with < and is.
+function main() -> i32 {
+    i32 a = 1;
+    i32 b = 2;
+    bool c = a < b;
+    bool d = a is b;
+    return 0;
+}

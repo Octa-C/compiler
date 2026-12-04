@@ -7,6 +7,7 @@
 #include "symbol_table.hpp"
 #include "token.hpp"
 #include "type.hpp"
+#include "value.hpp"
 
 namespace octac::semantic {
 
@@ -15,8 +16,8 @@ namespace octac::semantic {
      *
      * The parser calls one function here at each point of a production where the translation
      * scheme has an action symbol. Inherited attributes arrive as parameters and synthesized
-     * attributes leave as return values. An expression is described by its Type, which also
-     * carries the constant value when it is known.
+     * attributes leave as return values. An expression is described by its Value: its type, with
+     * the constant value when it is known, and where it is in the IR.
      */
     class Actions {
     public:
@@ -71,12 +72,12 @@ namespace octac::semantic {
         virtual void exitScope() = 0;
 
         /**
-         * @brief Enters the body of a loop.
+         * @brief Enters a loop, whose body `break` and `continue` may leave.
          */
         virtual void enterLoop() = 0;
 
         /**
-         * @brief Leaves the body of a loop.
+         * @brief Leaves a loop.
          */
         virtual void exitLoop() = 0;
 
@@ -137,10 +138,10 @@ namespace octac::semantic {
          * @param declared The declared type.
          * @param name The identifier of the variable.
          * @param op The assignment operator that follows the identifier.
-         * @param value The type of the initial value.
+         * @param value The initial value.
          */
         virtual void initialize(const Type &declared, const lexer::Token &name,
-                                const lexer::Token &op, const Type &value) = 0;
+                                const lexer::Token &op, const Value &value) = 0;
 
         /**
          * @brief Checks the bounds of a counting `for` loop.
@@ -148,14 +149,14 @@ namespace octac::semantic {
          * @param declared The declared type of the loop variable.
          * @param name The identifier of the loop variable.
          * @param op The assignment operator after the identifier.
-         * @param first The type of the first bound.
+         * @param first The first bound.
          * @param ellipsis The `...` token.
-         * @param last The type of the last bound.
+         * @param last The last bound.
          * @return The type of the loop variable.
          */
         virtual Type forBounds(const Type &declared, const lexer::Token &name,
-                               const lexer::Token &op, const Type &first,
-                               const lexer::Token &ellipsis, const Type &last) = 0;
+                               const lexer::Token &op, const Value &first,
+                               const lexer::Token &ellipsis, const Value &last) = 0;
 
         /**
          * @brief Checks the collection of a `for ... in` loop.
@@ -163,14 +164,16 @@ namespace octac::semantic {
          * @param declared The declared type of the loop variable.
          * @param name The identifier of the loop variable.
          * @param in The `in` token.
-         * @param collection The type of the collection.
+         * @param collection The collection.
          * @return The type of the loop variable.
          */
         virtual Type forElements(const Type &declared, const lexer::Token &name,
-                                 const lexer::Token &in, const Type &collection) = 0;
+                                 const lexer::Token &in, const Value &collection) = 0;
 
         /**
-         * @brief Declares the variable of a `for` loop in the scope of the loop.
+         * @brief Declares the variable of a `for` loop and starts the loop.
+         *
+         * The bounds or the collection of the loop were given to forBounds or forElements.
          *
          * @param type The type of the loop variable.
          * @param name The identifier of the loop variable.
@@ -185,28 +188,84 @@ namespace octac::semantic {
         virtual void unreachable(const lexer::Token &first) = 0;
 
         /**
-         * @brief Checks that a condition is a bool.
-         *
-         * @param type The type of the condition.
-         * @param keyword The keyword of the statement that has the condition.
+         * @brief Starts an `if` statement.
          */
-        virtual void condition(const Type &type, const lexer::Token &keyword) = 0;
+        virtual void beginIf() = 0;
+
+        /**
+         * @brief Checks the condition of an `if` or an `elseif` and starts its branch.
+         *
+         * @param condition The condition.
+         * @param keyword The `if` or `elseif` keyword.
+         */
+        virtual void ifCondition(const Value &condition, const lexer::Token &keyword) = 0;
+
+        /**
+         * @brief Ends the branch of an `if` or an `elseif`.
+         */
+        virtual void endBranch() = 0;
+
+        /**
+         * @brief Ends an `if` statement, after its last branch and its `else` block.
+         */
+        virtual void endIf() = 0;
+
+        /**
+         * @brief Starts an `until` loop, before its condition.
+         */
+        virtual void beginUntil() = 0;
+
+        /**
+         * @brief Checks the condition of an `until` loop and starts its body.
+         *
+         * @param condition The condition.
+         * @param keyword The `until` keyword.
+         */
+        virtual void untilCondition(const Value &condition, const lexer::Token &keyword) = 0;
+
+        /**
+         * @brief Starts a `do ... until` loop, before its body.
+         */
+        virtual void beginDo() = 0;
+
+        /**
+         * @brief Ends the body of a `do ... until` loop, before its condition.
+         */
+        virtual void endDoBody() = 0;
+
+        /**
+         * @brief Checks the condition of a `do ... until` loop and ends the loop.
+         *
+         * @param condition The condition.
+         * @param keyword The `until` keyword.
+         */
+        virtual void doCondition(const Value &condition, const lexer::Token &keyword) = 0;
+
+        /**
+         * @brief Ends a loop whose body has been read: an `until` or a `for` loop.
+         */
+        virtual void endLoop() = 0;
 
         /**
          * @brief Checks the value of a `caseof`.
          *
-         * @param type The type of the value.
+         * @param value The value.
          * @param keyword The `caseof` keyword.
-         * @return The type the labels are compared with, or the error type.
+         * @return The value the labels are compared with, or the error type.
          */
-        virtual Type caseSubject(const Type &type, const lexer::Token &keyword) = 0;
+        virtual Value caseSubject(const Value &value, const lexer::Token &keyword) = 0;
 
         /**
          * @brief Enters the arms of a `caseof`.
          *
          * @param subject The result of caseSubject.
          */
-        virtual void enterCaseof(const Type &subject) = 0;
+        virtual void enterCaseof(const Value &subject) = 0;
+
+        /**
+         * @brief Ends the statements of a `case` arm.
+         */
+        virtual void endCase() = 0;
 
         /**
          * @brief Leaves a `caseof`.
@@ -224,10 +283,10 @@ namespace octac::semantic {
         /**
          * @brief Checks a `return` statement.
          *
-         * @param value The type of the returned expression.
+         * @param value The returned expression.
          * @param keyword The `return` keyword.
          */
-        virtual void returnStatement(const Type &value, const lexer::Token &keyword) = 0;
+        virtual void returnStatement(const Value &value, const lexer::Token &keyword) = 0;
 
         /**
          * @brief Checks a `break` statement.
@@ -248,116 +307,134 @@ namespace octac::semantic {
         /**
          * @brief Checks an assignment to a variable or an element.
          *
-         * @param target The type of the target.
+         * @param target The variable or the element.
          * @param name The identifier of the variable.
          * @param op The assignment operator.
-         * @param value The type of the assigned expression.
+         * @param value The assigned expression.
          */
-        virtual void assign(const Type &target, const lexer::Token &name, const lexer::Token &op,
-                            const Type &value) = 0;
+        virtual void assign(const Value &target, const lexer::Token &name, const lexer::Token &op,
+                            const Value &value) = 0;
 
         /**
-         * @brief Gives the type of a literal.
+         * @brief Gives the value of a literal.
          *
          * @param token The literal.
-         * @return The type, with the constant value when it has one.
+         * @return The value, with its constant.
          */
-        virtual Type literal(const lexer::Token &token) = 0;
+        virtual Value literal(const lexer::Token &token) = 0;
 
         /**
-         * @brief Gives the type of a variable that is used.
+         * @brief Gives the value of a variable that is used.
          *
          * @param name The identifier.
-         * @return The declared type, or the error type.
+         * @return The variable, or the error type.
          */
-        virtual Type use(const lexer::Token &name) = 0;
+        virtual Value use(const lexer::Token &name) = 0;
 
         /**
          * @brief Checks a call.
          *
          * @param name The identifier of the function.
-         * @param arguments The type of each argument, in order.
-         * @return The return type of the function, or the error type.
+         * @param arguments The arguments, in order.
+         * @return The result of the function, or the error type.
          */
-        virtual Type call(const lexer::Token &name, const std::vector<Type> &arguments) = 0;
+        virtual Value call(const lexer::Token &name, const std::vector<Value> &arguments) = 0;
 
         /**
-         * @brief Gives the type of an element of a vector or a row of a matrix.
+         * @brief Gives an element of a vector or a row of a matrix.
          *
-         * @param array The type that is indexed.
-         * @param index The type of the index.
+         * @param array The value that is indexed.
+         * @param index The index.
          * @param bracket The `[` token.
-         * @return The element type, or the error type.
+         * @return The element, or the error type.
          */
-        virtual Type subscript(const Type &array, const Type &index,
-                               const lexer::Token &bracket) = 0;
+        virtual Value subscript(const Value &array, const Value &index,
+                                const lexer::Token &bracket) = 0;
 
         /**
-         * @brief Gives the type of a transposed matrix.
+         * @brief Gives a transposed matrix.
          *
-         * @param operand The type that is transposed.
+         * @param operand The value that is transposed.
          * @param op The transpose token.
-         * @return The transposed type, or the error type.
+         * @return The transposed value, or the error type.
          */
-        virtual Type transpose(const Type &operand, const lexer::Token &op) = 0;
+        virtual Value transpose(const Value &operand, const lexer::Token &op) = 0;
 
         /**
-         * @brief Gives the type of an array literal.
+         * @brief Gives an array literal.
          *
          * @param bracket The `[` token.
-         * @param elements The type of each element.
-         * @return The vector or matrix type, or the error type.
+         * @param elements The elements, in order.
+         * @return The vector or matrix, or the error type.
          */
-        virtual Type arrayLiteral(const lexer::Token &bracket,
-                                  const std::vector<Type> &elements) = 0;
+        virtual Value arrayLiteral(const lexer::Token &bracket,
+                                   const std::vector<Value> &elements) = 0;
 
         /**
-         * @brief Gives the type of `left or right` and `left and right`.
+         * @brief Marks an expression that was written in parentheses.
          *
-         * @param left The type of the left operand.
-         * @param right The type of the right operand.
+         * @param value The expression.
+         * @return The same value, marked.
+         */
+        virtual Value group(const Value &value) = 0;
+
+        /**
+         * @brief Starts the right operand of `and` and `or`, which runs only when needed.
+         *
+         * @param left The left operand.
+         * @param op The operator token.
+         */
+        virtual void beginLogical(const Value &left, const lexer::Token &op) = 0;
+
+        /**
+         * @brief Gives `left or right` and `left and right`, after beginLogical.
+         *
+         * @param left The left operand.
+         * @param right The right operand.
          * @param op The operator token.
          * @return bool, or the error type.
          */
-        virtual Type logical(const Type &left, const Type &right, const lexer::Token &op) = 0;
+        virtual Value logical(const Value &left, const Value &right, const lexer::Token &op) = 0;
 
         /**
-         * @brief Gives the type of `not operand`.
+         * @brief Gives `not operand`.
          *
-         * @param operand The type of the operand.
+         * @param operand The operand.
          * @param op The `not` token.
          * @return bool, or the error type.
          */
-        virtual Type logicalNot(const Type &operand, const lexer::Token &op) = 0;
+        virtual Value logicalNot(const Value &operand, const lexer::Token &op) = 0;
 
         /**
-         * @brief Gives the type of a comparison.
+         * @brief Gives a comparison.
          *
-         * @param left The type of the left operand.
-         * @param right The type of the right operand.
+         * @param left The left operand.
+         * @param right The right operand.
          * @param op The operator token.
+         * @param negated Whether the operator is `is not`.
          * @return bool, or the error type.
          */
-        virtual Type comparison(const Type &left, const Type &right, const lexer::Token &op) = 0;
+        virtual Value comparison(const Value &left, const Value &right, const lexer::Token &op,
+                                 bool negated) = 0;
 
         /**
-         * @brief Gives the type of a binary arithmetic operation.
+         * @brief Gives a binary arithmetic operation.
          *
-         * @param left The type of the left operand.
-         * @param right The type of the right operand.
+         * @param left The left operand.
+         * @param right The right operand.
          * @param op The operator token.
-         * @return The result type, with the constant value when both operands are constants.
+         * @return The result, with the constant when both operands are constants.
          */
-        virtual Type arithmetic(const Type &left, const Type &right, const lexer::Token &op) = 0;
+        virtual Value arithmetic(const Value &left, const Value &right, const lexer::Token &op) = 0;
 
         /**
-         * @brief Gives the type of a unary plus or minus.
+         * @brief Gives a unary plus or minus.
          *
-         * @param operand The type of the operand.
+         * @param operand The operand.
          * @param op The sign token.
-         * @return The result type, or the error type.
+         * @return The result, or the error type.
          */
-        virtual Type sign(const Type &operand, const lexer::Token &op) = 0;
+        virtual Value sign(const Value &operand, const lexer::Token &op) = 0;
     };
 
 }  // namespace octac::semantic

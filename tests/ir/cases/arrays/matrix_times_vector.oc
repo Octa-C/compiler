@@ -1,0 +1,7 @@
+// Multiplying a matrix by a vector.
+function main() -> i32 {
+    matrix<i32, 2, 2> a = [[1, 2], [3, 4]];
+    vector<i32, 2> v = [1, 2];
+    vector<i32, 2> r = a * v;
+    return 0;
+}

@@ -1,0 +1,6 @@
+// Comparing two strings.
+function main() -> i32 {
+    string a = "x";
+    bool b = a is "x";
+    return 0;
+}

@@ -1,0 +1,7 @@
+// Adding an integer to a float.
+function main() -> i32 {
+    i32 a = 1;
+    f64 b = 0.5;
+    f64 c = a + b;
+    return 0;
+}

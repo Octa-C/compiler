@@ -10,7 +10,9 @@
 
 #include "actions.hpp"
 #include "arg_parser.hpp"
+#include "builder.hpp"
 #include "diagnostics.hpp"
+#include "dump.hpp"
 #include "file_io.hpp"
 #include "parser.hpp"
 #include "scanner.hpp"
@@ -76,6 +78,8 @@ static int run(int argc, char **argv) {
     ArgParser args("octacc", "The OctaC compiler.");
     args.addFlag("fdump-tokens", '\0', "Stop after lexical analysis and print the token stream.",
                  ArgParser::Dashes::One);
+    args.addFlag("fdump-ir", '\0', "Stop after building the IR and print it.",
+                 ArgParser::Dashes::One);
     args.addOption("output", 'o', "file", "Write the output to <file> instead of standard output.");
     args.addFlag("verbose", 'v', "End with a line that counts the errors and warnings.");
     args.addPositional("input", "The OctaC source file to compile.");
@@ -92,10 +96,15 @@ static int run(int argc, char **argv) {
     const std::string &inputPath = args.positional("input");
     const std::optional<std::string> outputPath = args.option("output");
     const bool dumpTokens = args.flag("fdump-tokens");
+    const bool dumpIr = args.flag("fdump-ir");
     const bool verbose = args.flag("verbose");
 
-    if (outputPath && !dumpTokens) {
-        fatal("option '-o' requires '-fdump-tokens'");
+    if (dumpTokens && dumpIr) {
+        fatal("only one of '-fdump-tokens' and '-fdump-ir' can be given");
+        return kExitUsage;
+    }
+    if (outputPath && !dumpTokens && !dumpIr) {
+        fatal("option '-o' requires '-fdump-tokens' or '-fdump-ir'");
         return kExitUsage;
     }
 
@@ -129,11 +138,17 @@ static int run(int argc, char **argv) {
         return finish(out, outputPath, reporter);
     }
 
+    octac::ir::Module module;
+    octac::ir::Builder builder(module);
     if (reporter.errorCount() == 0) {
-        // the parser runs the semantic actions as it reads each production
-        Sema sema(reporter);
+        // the parser runs the semantic actions as it reads each production, and Sema writes
+        // the IR of every construct it accepts
+        Sema sema(reporter, &builder);
         Parser parser(tokens, reporter, sema);
         parser.parse();
+    }
+    if (dumpIr && reporter.errorCount() == 0) {
+        out << octac::ir::dump(module);
     }
     if (verbose) {
         summarize(reporter);

@@ -113,13 +113,15 @@ TEST(parser_subtraction_is_left_associative) {
 TEST(parser_parentheses_change_the_order) {
     Run run;
     parse("function main() -> i32 { i32 x = (1 + 2) * 3; return 0; }", run);
-    CHECK_CONTAINS(run.trace, "literal(1) literal(2) arithmetic(+) literal(3) arithmetic(*)");
+    CHECK_CONTAINS(run.trace, "literal(1) literal(2) arithmetic(+) group literal(3) arithmetic(*)");
 }
 
 TEST(parser_and_binds_tighter_than_or) {
     Run run;
     parse("function main() -> i32 { bool x = a or b and c; return 0; }", run);
-    CHECK_CONTAINS(run.trace, "use(a) use(b) use(c) logical(and) logical(or)");
+    CHECK_CONTAINS(
+        run.trace,
+        "use(a) beginLogical(or) use(b) beginLogical(and) use(c) logical(and) logical(or)");
 }
 
 TEST(parser_not_applies_to_a_comparison) {
@@ -131,7 +133,7 @@ TEST(parser_not_applies_to_a_comparison) {
 TEST(parser_is_not_is_one_comparison) {
     Run run;
     parse("function main() -> i32 { bool x = a is not b; return 0; }", run);
-    CHECK_CONTAINS(run.trace, "use(a) use(b) comparison(is)");
+    CHECK_CONTAINS(run.trace, "use(a) use(b) comparison(not is)");
 }
 
 TEST(parser_a_sign_applies_to_its_operand) {
@@ -183,9 +185,12 @@ TEST(parser_if_elseif_else_checks_every_condition) {
     parse("function main() -> i32 { if (a) { } elseif (b) { } elseif (c) { } else { } return 0; }",
           run);
     CHECK(run.ok);
-    CHECK_EQ(run.actions.count("condition"), 3u);
-    CHECK_CONTAINS(run.trace, "condition(if)");
-    CHECK_CONTAINS(run.trace, "condition(elseif)");
+    CHECK_EQ(run.actions.count("beginIf"), 1u);
+    CHECK_EQ(run.actions.count("ifCondition"), 3u);
+    CHECK_EQ(run.actions.count("endBranch"), 3u);
+    CHECK_EQ(run.actions.count("endIf"), 1u);
+    CHECK_CONTAINS(run.trace, "ifCondition(if)");
+    CHECK_CONTAINS(run.trace, "ifCondition(elseif)");
 }
 
 TEST(parser_each_block_has_its_own_scope) {
@@ -202,22 +207,27 @@ TEST(parser_until_and_do_until_enter_a_loop) {
     CHECK(run.ok);
     CHECK_EQ(run.actions.count("enterLoop"), 2u);
     CHECK_EQ(run.actions.count("exitLoop"), 2u);
-    CHECK_EQ(run.actions.count("condition"), 2u);
+    CHECK_EQ(run.actions.count("untilCondition"), 1u);
+    CHECK_EQ(run.actions.count("doCondition"), 1u);
+    CHECK_EQ(run.actions.count("endLoop"), 1u);
+    CHECK_EQ(run.actions.count("endDoBody"), 1u);
 }
 
 TEST(parser_for_over_bounds) {
     Run run;
     parse("function main() -> i32 { for (i32 i = 1 ... 5) { } return 0; }", run);
     CHECK(run.ok);
-    CHECK_CONTAINS(run.trace,
-                   "literal(1) literal(5) forBounds(i) declareLoopVariable(i) enterLoop");
+    CHECK_CONTAINS(
+        run.trace,
+        "enterLoop literal(1) literal(5) forBounds(i) declareLoopVariable(i) endLoop exitLoop");
 }
 
 TEST(parser_for_over_elements) {
     Run run;
     parse("function main() -> i32 { for (f32 x in v) { } return 0; }", run);
     CHECK(run.ok);
-    CHECK_CONTAINS(run.trace, "use(v) forElements(x) declareLoopVariable(x) enterLoop");
+    CHECK_CONTAINS(run.trace,
+                   "enterLoop use(v) forElements(x) declareLoopVariable(x) endLoop exitLoop");
 }
 
 TEST(parser_the_loop_variable_and_the_body_share_one_scope) {

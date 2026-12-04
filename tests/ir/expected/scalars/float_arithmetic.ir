@@ -1,0 +1,22 @@
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = slot f64
+  frame %6 = slot f64
+  frame %10 = slot f64
+ b0 (body0):
+    %2 = const f64 1.500000
+    store %1, %2
+    %3 = const f64 2.000000
+    %4 = load f64 %1
+    %5 = add f64 %4, %3
+    store %6, %5
+    %7 = load f64 %6
+    %8 = load f64 %1
+    %9 = mul f64 %8, %7
+    store %10, %9
+    %11 = const i32 0
+    store %0, %11
+    br b1
+ b1 (exit1):
+    %12 = load i32 %0
+    ret %12

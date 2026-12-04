@@ -1,0 +1,14 @@
+// Leaving a loop with break and skipping with continue.
+function main() -> i32 {
+    i32 t = 0;
+    for (i32 i = 0 ... 5) {
+        if (i is 1) {
+            continue;
+        }
+        if (i is 3) {
+            break;
+        }
+        t += i;
+    }
+    return 0;
+}

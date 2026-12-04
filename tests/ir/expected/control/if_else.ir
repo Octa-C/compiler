@@ -1,0 +1,25 @@
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = slot i32
+ b0 (body0):
+    %2 = const i32 1
+    store %1, %2
+    %3 = const i32 0
+    %4 = load i32 %1
+    %5 = cmp gt i32 %4, %3
+    br %5, b3, b4
+ b1 (exit1):
+    %9 = load i32 %0
+    ret %9
+ b2 (endif2):
+    %8 = const i32 0
+    store %0, %8
+    br b1
+ b3 (then3):
+    %6 = const i32 2
+    store %1, %6
+    br b2
+ b4 (else4):
+    %7 = const i32 3
+    store %1, %7
+    br b2

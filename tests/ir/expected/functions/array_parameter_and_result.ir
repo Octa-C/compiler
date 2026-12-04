@@ -1,0 +1,31 @@
+function twice(v:ptr<i32[2]>) -> void<i32[2]>
+  frame %3 = buffer i32[2]
+  setup %2 = alias %1
+ b0 (body0):
+    elementwise add i32[2] %3, %2, %2
+    copy i32[2] %0, %3
+    br b1
+ b1 (exit1):
+    ret
+function main() -> i32
+  frame %0 = slot i32
+  frame %1 = buffer i32[2]
+  frame %2 = buffer i32[2]
+  frame %9 = buffer i32[2]
+ b0 (body0):
+    %3 = const i32 1
+    %4 = const i64 0
+    %5 = element %2, %4
+    store %5, %3
+    %6 = const i32 2
+    %7 = const i64 1
+    %8 = element %2, %7
+    store %8, %6
+    call octac.twice %1, %2
+    copy i32[2] %9, %1
+    %10 = const i32 0
+    store %0, %10
+    br b1
+ b1 (exit1):
+    %11 = load i32 %0
+    ret %11

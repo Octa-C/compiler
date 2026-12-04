@@ -1,0 +1,10 @@
+// Passing an i16 to an i64 parameter.
+function f(i64 n) -> i64 {
+    return n;
+}
+
+function main() -> i32 {
+    i16 a = 1;
+    i64 b = f(a);
+    return 0;
+}

@@ -1,0 +1,12 @@
+// Selecting an arm of a caseof on a string.
+function main() -> i32 {
+    string s = "b";
+    i32 a = 0;
+    caseof (s) {
+        case "a":
+            a = 1;
+        case "b":
+            a = 2;
+    }
+    return 0;
+}

@@ -1,0 +1,10 @@
+// Choosing between two branches with if and else.
+function main() -> i32 {
+    i32 a = 1;
+    if (a > 0) {
+        a = 2;
+    } else {
+        a = 3;
+    }
+    return 0;
+}

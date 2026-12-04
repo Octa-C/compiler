@@ -1,0 +1,13 @@
+// Selecting an arm of a caseof on an integer.
+function main() -> i32 {
+    i32 a = 1;
+    caseof (a) {
+        case 1:
+            a = 10;
+        case 2:
+            a = 20;
+        default:
+            a = 30;
+    }
+    return 0;
+}

@@ -18,6 +18,13 @@ namespace octac::semantic {
         scopes.back().emplace(symbol.name, symbol);
     }
 
+    void SymbolTable::setStorage(const std::string &name, ir::ValueId storage) {
+        const auto found = scopes.back().find(name);
+        if (found != scopes.back().end()) {
+            found->second.storage = storage;
+        }
+    }
+
     const Symbol *SymbolTable::lookupCurrent(const std::string &name) const {
         const auto found = scopes.back().find(name);
         return found == scopes.back().end() ? nullptr : &found->second;
