@@ -1,0 +1,20 @@
+// Passing and returning an array. 
+// The function changes its own copy, not the caller's array.
+
+// If a function modifies an array a local copy is made 
+function modify(vector<i32, 3> v) -> vector<i32, 3> {
+    v[0] = 0;
+    return v;
+}
+
+// If the function only uses it, then it is not copied
+function use(vector<i32, 3> v) -> i32 {
+    return v[0];
+}
+
+function main() -> i32 {
+    vector<i32, 3> a = [1, 2, 3];
+    vector<i32, 3> b = modify(a);    // a is still [1, 2, 3], b is [0, 2, 3]
+    i32 first = use(a);              // first is 1
+    return 0;
+}

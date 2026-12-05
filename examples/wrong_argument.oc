@@ -1,0 +1,11 @@
+// An array argument whose length differs from the parameter.
+
+function first(vector<i32, 3> v) -> i32 {
+    return v[0];
+}
+
+function main() -> i32 {
+    vector<i32, 2> a = [1, 2];
+    i32 x = first(a);               // error: a has 2 elements, but 3 are expected
+    return 0;
+}

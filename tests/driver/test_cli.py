@@ -236,23 +236,20 @@ def test_a_skipped_declaration_does_not_cause_an_undeclared_error(compiler, tmp_
     assert "undeclared" not in proc.stderr
 
 
-@pytest.mark.parametrize(
-    "example",
-    sorted(p for p in EXAMPLES.glob("*.oc") if p.name != "mistakes.oc"),
-    ids=lambda p: p.name,
-)
-def test_every_example_compiles_without_diagnostics(compiler, example):
-    proc = run(compiler, str(example))
+@pytest.mark.parametrize("name", ["array_passing.oc", "matrix_multiply.oc", "type_conversion.oc"])
+def test_every_valid_example_compiles_without_diagnostics(compiler, name):
+    proc = run(compiler, str(EXAMPLES / name))
     assert proc.returncode == 0
     assert proc.stderr == ""
     assert proc.stdout == ""
 
 
-def test_the_mistakes_example_reports_two_errors_and_two_warnings(compiler):
-    proc = run(compiler, "-v", str(EXAMPLES / "mistakes.oc"))
+@pytest.mark.parametrize("name", ["shape_mismatch.oc", "wrong_argument.oc"])
+def test_every_example_with_a_mistake_reports_it(compiler, name):
+    proc = run(compiler, "-v", str(EXAMPLES / name))
     assert proc.returncode == 1
-    assert proc.stderr.count(": error: ") == 2
-    assert proc.stderr.count(": warning: ") == 2
+    assert proc.stderr.count(": error: ") == 1
+    assert proc.stderr.count(": warning: ") == 0
 
 
 def test_dump_flags_cannot_be_combined(compiler, source):

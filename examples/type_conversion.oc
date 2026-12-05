@@ -1,0 +1,8 @@
+// Implicit conversions to a wider type.
+
+function main() -> i32 {
+    i16 small = 100;
+    i32 medium = small;             // i16 to i32
+    f64 real = medium * 0.5;        // i32 to f64
+    return 0;
+}

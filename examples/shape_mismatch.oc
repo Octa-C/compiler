@@ -1,0 +1,7 @@
+// A product of two matrices whose shapes do not fit.
+
+function main() -> i32 {
+    matrix<i32, 2, 3> a = [[1, 2, 3], [4, 5, 6]];
+    matrix<i32, 2, 2> c = a * a;    // error: (2x3) * (2x3) has no product
+    return 0;
+}

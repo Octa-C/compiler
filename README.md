@@ -49,16 +49,17 @@ Requires `g++`, `make` and Python 3.
 
 ```sh
 make
-build/octacc examples/matrix_multiply.oc            # lex, parse and check: silent when the program is valid
-build/octacc -v examples/matrix_multiply.oc         # the same, then a summary line
-build/octacc examples/mistakes.oc                   # prints each error and warning
-build/octacc -fdump-ir examples/factorial.oc        # prints the IR
-build/octacc -fdump-tokens examples/factorial.oc    # prints the tokens
+build/octacc examples/matrix_multiply.oc             # lex, parse and check: silent when the program is valid
+build/octacc -v examples/matrix_multiply.oc          # the same, then a summary line
+build/octacc examples/shape_mismatch.oc              # prints each error and warning
+build/octacc -fdump-ir examples/array_passing.oc     # prints the IR
+build/octacc -fdump-tokens examples/matrix_multiply.oc# prints the tokens
 ```
 
-The programs in [examples/](examples) show the language: matrix products, loops over vectors,
-recursion, `caseof`, scoping and an `until` loop. `mistakes.oc` has errors and warnings, to show
-the diagnostics.
+The programs in [examples/](examples) each show one feature of the language. `matrix_multiply.oc`,
+`type_conversion.oc` and `array_passing.oc` are valid, and their annotated IR is in
+[examples/ir/](examples/ir). `shape_mismatch.oc` and `wrong_argument.oc` have an error, to show the
+diagnostics.
 
 Without an option the compiler lexes, parses and checks the program, and builds its IR. It
 prints nothing for a valid program and exits with 0; otherwise it prints each error and
